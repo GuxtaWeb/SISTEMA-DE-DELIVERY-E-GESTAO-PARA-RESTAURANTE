@@ -1,0 +1,51 @@
+/* Quem usa define onde o vapor fica. */
+.steam {
+  pointer-events: none;
+  color: color-mix(in oklab, #fff 70%, var(--scene-glow));
+}
+
+/*
+ * O desfoque é fixo e só transform e opacity se movem: o fio é desenhado uma
+ * vez e a placa de vídeo cuida do resto.
+ */
+.wisp {
+  position: absolute;
+  bottom: 0;
+  left: var(--left);
+  width: 20%;
+  height: 100%;
+  overflow: visible;
+  filter: blur(9px);
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: rise var(--duration) var(--delay) linear infinite;
+}
+
+/* Nasce fino na comida, sobe alargando e se desfaz. */
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6, 0.3);
+  }
+
+  30% {
+    opacity: 0.42;
+  }
+
+  64% {
+    opacity: 0.22;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), -16%, 0) scale(1.7, 1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wisp {
+    opacity: 0.2;
+    transform: scale(1.1, 0.85);
+    animation: none;
+  }
+}

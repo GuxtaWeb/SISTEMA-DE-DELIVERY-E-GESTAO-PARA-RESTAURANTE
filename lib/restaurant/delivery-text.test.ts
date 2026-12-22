@@ -1,0 +1,79 @@
+import { describe, expect, test } from "vitest";
+import type { DeliveryArea, DeliveryZone } from "@/types/restaurant";
+import { listZones, summarizeDelivery } from "./delivery-text";
+
+const zone = (name: string, changes: Partial<DeliveryZone> = {}) => ({
+  id: name,
+  name,
+  neighborhoods: [],
+  cepRanges: [],
+  feeCents: null,
+  minOrderCents: null,
+  etaMinutes: null,
+  isActive: true,
+  ...changes,
+});
+
+const area = (...zones: DeliveryZone[]): DeliveryArea => ({
+  cityCepRanges: [],
+  zones,
+  defaultFeeCents: 800,
+  defaultMinOrderCents: 2500,
+});
+
+describe("listZones", () => {
+  test("completa com os valores padrão e esconde a região desligada", () => {
+    const zones = listZones(
+      area(
+        zone("Centro", { feeCents: 500, etaMinutes: 35 }),
+        zone("Jardins"),
+        zone("Longe", { isActive: false }),
+      ),
+    );
+    expect(zones).toEqual([
+      {
+        id: "Centro",
+        name: "Centro",
+        neighborhoods: [],
+        feeCents: 500,
+        minOrderCents: 2500,
+        etaMinutes: 35,
+      },
+      {
+        id: "Jardins",
+        name: "Jardins",
+        neighborhoods: [],
+        feeCents: 800,
+        minOrderCents: 2500,
+        etaMinutes: null,
+      },
+    ]);
+  });
+});
+
+describe("summarizeDelivery", () => {
+  test("do menor ao maior prazo e a menor taxa", () => {
+    const summary = summarizeDelivery(
+      area(
+        zone("a", { feeCents: 500, etaMinutes: 35 }),
+        zone("b", { feeCents: 1200, etaMinutes: 60 }),
+        zone("c"),
+      ),
+    );
+    expect(summary).toEqual({ time: "35 a 60 min", lowestFeeCents: 500 });
+  });
+
+  test("um prazo só", () => {
+    expect(summarizeDelivery(area(zone("a", { etaMinutes: 40 })))?.time).toBe(
+      "40 min",
+    );
+  });
+
+  test("sem prazo informado, não inventa", () => {
+    expect(summarizeDelivery(area(zone("a")))?.time).toBeNull();
+  });
+
+  test("sem região ativa, não há entrega", () => {
+    expect(summarizeDelivery(area())).toBeNull();
+  });
+});

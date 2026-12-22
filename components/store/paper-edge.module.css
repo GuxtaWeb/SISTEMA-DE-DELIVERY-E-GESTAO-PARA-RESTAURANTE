@@ -1,0 +1,18 @@
+/* Borda picotada, como a da comanda arrancada do bloco. */
+.edge {
+  --tooth: 1.125rem;
+  height: calc(var(--tooth) / 2);
+  background: currentColor;
+  mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg)
+    50% 0 / var(--tooth) 100%;
+}
+
+.edge[data-side="bottom"] {
+  mask: conic-gradient(
+      from -45deg at bottom,
+      #0000,
+      #000 1deg 89deg,
+      #0000 90deg
+    )
+    50% 0 / var(--tooth) 100%;
+}

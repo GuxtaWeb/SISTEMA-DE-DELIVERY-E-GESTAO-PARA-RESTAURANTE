@@ -1,0 +1,64 @@
+/*
+ * Herda as duas linhas do palco: a parede ocupa a primeira, e o horizonte
+ * acompanha a base do tacho seja qual for a altura do texto.
+ */
+.backdrop,
+.layer {
+  grid-area: 1 / 1 / -1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+}
+
+.backdrop {
+  overflow: hidden;
+}
+
+/*
+ * A cena nova aparece por cima. A anterior continua inteira até a nova cobrir
+ * tudo e só então some; assim o fundo nunca fica transparente no meio da troca.
+ */
+.layer {
+  background: var(--scene-stage);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0s calc(var(--scene-delay) + var(--scene-duration)),
+    visibility 0s calc(var(--scene-delay) + var(--scene-duration));
+}
+
+.layer[data-active] {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--scene-duration) var(--scene-delay) ease-in-out,
+    visibility 0s;
+}
+
+/* Parede iluminada pela comida, terminando em curva como fundo de estúdio. */
+.wall {
+  grid-area: 1 / 1;
+  margin-bottom: -4cqh;
+  background: radial-gradient(
+    58% 97% at 50% 59%,
+    var(--scene-glow) 0,
+    color-mix(in oklab, var(--scene-glow) 55%, var(--scene-backdrop)) 34%,
+    var(--scene-backdrop) 68%,
+    color-mix(in oklab, var(--scene-backdrop) 62%, var(--scene-stage)) 100%
+  );
+  mask-image: radial-gradient(150% 100% at 50% 0, #000 84%, transparent 100%);
+}
+
+/* Poça de luz no piso, em volta da base do tacho. */
+.floor {
+  grid-area: 1 / 1;
+  align-self: end;
+  height: 18cqh;
+  margin: 0 2% -6cqh;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    color-mix(in oklab, var(--scene-glow) 62%, transparent) 0,
+    color-mix(in oklab, var(--scene-glow) 24%, transparent) 46%,
+    transparent 100%
+  );
+}

@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { CopperPot } from "@/components/brand/copper-pot";
+import { Button, buttonVariants } from "@/components/ui/button";
+import type { CartView } from "@/hooks/use-cart";
+import { sceneStyle } from "@/lib/scenes/scene-style";
+import { scenes } from "@/lib/scenes/scenes";
+
+type Props = {
+  status: Exclude<CartView["status"], "ready">;
+  retry: () => void;
+  onLeave?: () => void;
+};
+
+/** O carrinho sem itens para mostrar: vazio, chegando ou com falha. */
+export function CartNotice({ status, retry, onLeave }: Props) {
+  if (status === "loading") return <CartSkeleton />;
+
+  return (
+    <div className="m-auto grid max-w-sm justify-items-center px-6 py-10 text-center">
+      <div
+        style={sceneStyle(scenes.brasa.palette)}
+        className="mb-6 grid aspect-square w-52 place-items-center rounded-full bg-radial from-scene-glow to-scene-backdrop to-75%"
+      >
+        <CopperPot className="mt-6 w-[84%]" />
+      </div>
+      {status === "empty" ? (
+        <>
+          <p className="font-display text-2xl/tight text-balance">
+            Seu carrinho está vazio
+          </p>
+          <p className="mt-2 mb-6 text-muted-foreground">
+            Escolha um prato e ele aparece aqui.
+          </p>
+          <Link
+            href="/cardapio"
+            onClick={onLeave}
+            className={buttonVariants({ size: "lg" })}
+          >
+            Ver o cardápio
+          </Link>
+        </>
+      ) : (
+        <>
+          <p className="font-display text-2xl/tight text-balance">
+            Não deu para buscar os preços
+          </p>
+          <p className="mt-2 mb-6 text-muted-foreground">
+            Seus itens continuam guardados. Confira a internet e tente de novo.
+          </p>
+          <Button size="lg" onClick={retry}>
+            Tentar de novo
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function CartSkeleton() {
+  return (
+    <div role="status" aria-label="Carregando o carrinho">
+      {[1, 2, 3].map((row) => (
+        <div
+          key={row}
+          className="grid animate-pulse grid-cols-[4.75rem_1fr] gap-x-4 py-6"
+        >
+          <div className="aspect-square rounded-[1.15rem] bg-muted" />
+          <div className="space-y-3 pt-1">
+            <div className="h-4 w-3/4 rounded bg-muted" />
+            <div className="h-4 w-1/2 rounded bg-muted" />
+            <div className="ml-auto h-10 w-28 rounded-full bg-muted" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

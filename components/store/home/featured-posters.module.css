@@ -1,0 +1,70 @@
+/* Pôster: um palco em pé, com o prato saindo por cima. */
+.poster {
+  position: relative;
+  display: grid;
+  grid-template-rows: 16.5rem auto;
+  height: 100%;
+  border-radius: 1.75rem;
+  background: var(--scene-stage);
+  color: var(--scene-ink);
+}
+
+.wall {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 17.5rem;
+  border-radius: inherit;
+  background: radial-gradient(
+    64% 84% at 50% 66%,
+    var(--scene-glow) 0,
+    color-mix(in oklab, var(--scene-glow) 50%, var(--scene-backdrop)) 36%,
+    var(--scene-backdrop) 74%
+  );
+  mask-image: radial-gradient(150% 100% at 50% 0, #000 78%, transparent 100%);
+}
+
+.dish {
+  position: relative;
+  margin: -1.75rem 9% 0;
+  min-height: 0;
+  transform-origin: 50% 100%;
+  transition: transform 520ms var(--ease-settle);
+}
+
+.dish::before {
+  content: "";
+  position: absolute;
+  inset: auto 6% -4%;
+  height: 12%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--scene-stage) 35%, #000) 0,
+    transparent 100%
+  );
+  opacity: 0.6;
+}
+
+.dish img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+@media (width >= 80rem) {
+  .poster {
+    grid-template-rows: 20rem auto;
+  }
+
+  .wall {
+    height: 21rem;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .poster:hover .dish {
+    transform: translateY(-0.35rem) scale(1.05) rotate(-1.5deg);
+  }
+}

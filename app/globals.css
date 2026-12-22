@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-dela), var(--font-figtree), sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Cores da cena em volta. Ver lib/scenes/scene-style.ts. */
+  --color-scene-stage: var(--scene-stage);
+  --color-scene-backdrop: var(--scene-backdrop);
+  --color-scene-glow: var(--scene-glow);
+  --color-scene-ink: var(--scene-ink);
+  --color-scene-muted: var(--scene-muted);
+  --color-scene-accent: var(--scene-accent);
+  --color-scene-accent-ink: var(--scene-accent-ink);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 2);
+
+  /* Chega rápido e assenta devagar. */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* O selo do carrinho quando a conta muda. */
+  --animate-pop: pop 420ms cubic-bezier(0.34, 1.7, 0.5, 1);
+
+  /* Barra que sobe do rodapé da tela. */
+  --animate-rise: rise 360ms var(--ease-settle);
+
+  /* Valor que mudou: o novo entra por baixo. */
+  --animate-roll: roll 260ms var(--ease-settle);
+
+  @keyframes roll {
+    from {
+      opacity: 0;
+      translate: 0 0.45em;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      scale: 0.4;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 110%;
+    }
+  }
+}
+
+:root {
+  /* Troca simples de cena. O banner atrasa e encurta a dele. */
+  --scene-duration: 700ms;
+  --scene-delay: 0ms;
+
+  /* Altura do cabeçalho. O banner não deixa nada invadir essa faixa. */
+  --header: 4rem;
+  /* Altura do aviso de demonstração. O layout liga quando precisa. */
+  --notice: 0rem;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --header: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --scene-duration: 200ms;
+  }
+}
+
+/* Loja: papel claro para ler, digitar e pagar. As cenas cuidam do resto. */
+[data-theme="salao"] {
+  --background: #fffbf3;
+  --foreground: #2a1a12;
+  --card: #ffffff;
+  --card-foreground: #2a1a12;
+  --popover: #ffffff;
+  --popover-foreground: #2a1a12;
+  --primary: #a83f12;
+  --primary-foreground: #fffbf3;
+  --secondary: #f6eadb;
+  --secondary-foreground: #2a1a12;
+  --muted: #f6eadb;
+  --muted-foreground: #6b5446;
+  --accent: #ffe9c9;
+  --accent-foreground: #2a1a12;
+  --destructive: #b3261e;
+  --border: color-mix(in oklab, #2a1a12 14%, transparent);
+  --input: color-mix(in oklab, #2a1a12 28%, transparent);
+  --ring: #a83f12;
+  --radius: 0.875rem;
+}
+
+/* Painel: inox, denso e quieto. */
+[data-theme="cozinha"] {
+  --background: #f5f7f8;
+  --foreground: #1d2429;
+  --card: #ffffff;
+  --card-foreground: #1d2429;
+  --popover: #ffffff;
+  --popover-foreground: #1d2429;
+  --primary: #b84a17;
+  --primary-foreground: #ffffff;
+  --secondary: #e8ecee;
+  --secondary-foreground: #1d2429;
+  --muted: #edf0f2;
+  --muted-foreground: #56626a;
+  --accent: #fbeae2;
+  --accent-foreground: #7a2d0a;
+  --destructive: #b3261e;
+  --border: #d9dfe3;
+  --input: #b9c3c9;
+  --ring: #b84a17;
+  --radius: 0.625rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Faixa de conteúdo da loja: margem igual em todas as seções. */
+@utility section {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+/*
+ * Aparece subindo conforme a página rola. Só CSS: onde o navegador não sabe
+ * fazer, ou com menos movimento, o conteúdo já está lá.
+ */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(18rem, 60%);
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 2.25rem;
+  }
+}

@@ -1,0 +1,130 @@
+/*
+ * Cada categoria é um tacho visto de cima, como o símbolo da marca: anel de
+ * cobre, duas alças e a cor da comida dentro.
+ */
+.pots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.75rem 0.625rem;
+}
+
+.link {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  border-radius: 1.25rem;
+  text-align: center;
+}
+
+.pot {
+  position: relative;
+  display: grid;
+  width: min(100%, 8.5rem);
+  aspect-ratio: 1;
+  place-items: center;
+}
+
+.metal {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 215deg,
+    #6e1e0a,
+    #d67f4a 12%,
+    #ffc9a0 20%,
+    #c96f3c 34%,
+    #7e2c10 50%,
+    #d67f4a 64%,
+    #ffe2c6 72%,
+    #c96f3c 84%,
+    #6e1e0a
+  );
+  rotate: -32deg;
+  transition: rotate 700ms var(--ease-settle);
+}
+
+/* Alças */
+.metal::before,
+.metal::after {
+  content: "";
+  position: absolute;
+  top: 36%;
+  z-index: -1;
+  width: 26%;
+  height: 28%;
+  border: 0.32rem solid #b8602f;
+  border-radius: 1rem;
+}
+
+.metal::before {
+  left: -11%;
+}
+
+.metal::after {
+  right: -11%;
+}
+
+.food {
+  position: absolute;
+  inset: 15%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 62%,
+    var(--scene-glow),
+    var(--scene-backdrop) 78%
+  );
+  box-shadow: inset 0 0.3rem 0.6rem rgb(0 0 0 / 0.35);
+}
+
+/* Fora do fluxo, para um copo alto não esticar o tacho. */
+.dishes {
+  position: absolute;
+  inset: 3% 11% 17%;
+  transition: transform 420ms var(--ease-settle);
+}
+
+.dishes img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Três juntos: dois atrás e um na frente. */
+.dishes img:first-child:not(:only-child) {
+  inset: 6% auto auto -8%;
+  width: 62%;
+  height: 62%;
+}
+
+.dishes img:nth-child(2) {
+  inset: 2% -8% auto auto;
+  width: 62%;
+  height: 62%;
+}
+
+.dishes img:nth-child(3) {
+  inset: auto auto 0 19%;
+  width: 62%;
+  height: 62%;
+}
+
+@media (width >= 48rem) {
+  .pots {
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: 2rem 1rem;
+  }
+}
+
+/* Uma mexida de colher. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .link:hover .metal {
+    rotate: 58deg;
+  }
+
+  .link:hover .dishes {
+    transform: translateY(-7%) scale(1.1);
+  }
+}

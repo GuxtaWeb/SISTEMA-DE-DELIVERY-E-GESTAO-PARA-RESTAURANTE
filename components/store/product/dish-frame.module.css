@@ -1,0 +1,53 @@
+/* Moldura na cor da cena, com o prato saindo por cima. */
+.frame {
+  position: relative;
+  border-radius: var(--frame-radius, 1.75rem);
+  background: radial-gradient(
+    72% 86% at 50% 66%,
+    var(--scene-glow) 0,
+    color-mix(in oklab, var(--scene-glow) 48%, var(--scene-backdrop)) 38%,
+    var(--scene-backdrop) 82%
+  );
+}
+
+.dish {
+  position: absolute;
+  inset: var(--dish-inset, -11% 9% 8%);
+  transform-origin: 50% 100%;
+  transition: transform 420ms var(--ease-settle);
+}
+
+.dish::before {
+  content: "";
+  position: absolute;
+  inset: auto 2% -5%;
+  height: 16%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--scene-stage) 35%, #000) 0,
+    transparent 100%
+  );
+  opacity: 0.55;
+}
+
+.image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* A comida se oferece: cresce a partir da mesa. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, article, li):hover > * .dish,
+  :is(a, article, li):hover > .frame .dish {
+    transform: scale(1.07) rotate(-1.5deg);
+  }
+}
+
+/* Acabou: a cena apaga junto com o prato. */
+.frame[data-off] {
+  filter: grayscale(1);
+  opacity: 0.55;
+}

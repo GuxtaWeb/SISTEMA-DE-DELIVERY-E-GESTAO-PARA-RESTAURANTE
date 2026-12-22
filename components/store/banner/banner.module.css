@@ -1,0 +1,499 @@
+/*
+ * Peças do banner em repouso. A troca de cena (components/animations/
+ * swap-scene.ts) sai daqui e volta para cá, então posição e tamanho só existem
+ * neste arquivo. Medidas em % da parede do palco: cqw, cqh e cqmin.
+ */
+
+@property --look-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --look-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.banner {
+  /* A cor começa a mudar com o prato já saindo. */
+  --scene-delay: 180ms;
+  --scene-duration: 640ms;
+  touch-action: pan-y pinch-zoom;
+}
+
+.scenery {
+  /* Pratos vizinhos: distância do centro, altura do piso e tamanho. */
+  --seat-x: 58;
+  --seat-y: 17;
+  --seat-scale: 0.52;
+
+  position: absolute;
+  inset: 0;
+  transition:
+    --look-x 700ms var(--ease-settle),
+    --look-y 700ms var(--ease-settle);
+}
+
+/* Pratos */
+
+.dish {
+  --width: min(92cqw, 106cqh);
+  --near: 0.7;
+  position: absolute;
+  bottom: 0.5cqh;
+  left: calc(50cqw - var(--width) / 2);
+  width: var(--width);
+  /* Em pé, o logotipo e os botões ficam logo acima do prato. */
+  height: min(100cqh - var(--header), 90cqw);
+  transform-origin: 50% 100%;
+}
+
+.dish[data-seat="center"] {
+  z-index: 3;
+}
+
+.dish[data-seat="left"] {
+  transform: translate(
+      calc(var(--seat-x) * -1cqw),
+      calc(var(--seat-y) * -1cqh)
+    )
+    scale(var(--seat-scale));
+}
+
+.dish[data-seat="right"] {
+  transform: translate(calc(var(--seat-x) * 1cqw), calc(var(--seat-y) * -1cqh))
+    scale(var(--seat-scale));
+}
+
+.dish[data-seat="away"] {
+  visibility: hidden;
+}
+
+/* Sombra de contato, tingida pelo piso. */
+.shadow {
+  position: absolute;
+  inset: auto 4% -4.5%;
+  height: 15%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--scene-stage) 30%, #000) 0,
+    color-mix(in oklab, var(--scene-stage) 45%, #000 40%) 42%,
+    transparent 100%
+  );
+  opacity: 0.72;
+  transition: opacity var(--scene-duration) var(--scene-delay);
+}
+
+.body {
+  position: absolute;
+  inset: 0;
+}
+
+.dish[data-seat="center"] .body {
+  animation: breathe 5.2s ease-in-out infinite alternate;
+}
+
+.sharp,
+.soft {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform: translate(
+    calc(var(--look-x) * var(--near) * 1cqmin),
+    calc(var(--look-y) * var(--near) * 0.5cqmin)
+  );
+}
+
+.dish[data-seat="center"] .soft,
+.dish:not([data-seat="center"]) .sharp {
+  opacity: 0;
+}
+
+/* Fundo fora de foco. Fica parado dentro do prato: desfoca uma vez só. */
+.soft {
+  filter: blur(1.7cqmin);
+}
+
+/* Ingredientes: a vaga vem de lib/showcase/ingredient-slots.ts. */
+
+.group {
+  display: contents;
+}
+
+.group:not([data-active]) {
+  visibility: hidden;
+}
+
+.ingredient {
+  --x: var(--tall-x);
+  --y: var(--tall-y);
+  --side: calc(var(--tall-size) * 1cqmin);
+  --tilt: var(--tall-tilt);
+  /* A altura da vaga conta a partir do cabeçalho. */
+  --top: calc(
+    var(--clear) + var(--y) / 100 * (100cqh - var(--clear))
+  );
+  --clear: calc(var(--header) * 0.8);
+  position: absolute;
+  z-index: var(--tall-layer, -1);
+  display: var(--tall-display, block);
+  top: calc(var(--top) - var(--side) / 2);
+  left: calc(var(--x) * 1cqw - var(--side) / 2);
+  width: var(--side);
+  height: var(--side);
+}
+
+.piece {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  rotate: calc(var(--tilt) * 1deg);
+  scale: var(--piece-scale);
+  transform: translate(
+    calc(var(--look-x) * var(--near) * 1cqmin),
+    calc(var(--look-y) * var(--near) * 1cqmin)
+  );
+  /* Atrasos negativos: cada peça já começa em um ponto diferente do balanço. */
+  animation: drift var(--pace) var(--phase) ease-in-out infinite alternate;
+}
+
+/*
+ * O estouro: clarão e migalhas. Só existe durante a troca e começa junto com
+ * os ingredientes (AT.burst em swap-scene.ts).
+ */
+
+.burst {
+  --at: 340ms;
+  display: contents;
+}
+
+.flash {
+  position: absolute;
+  top: calc(60cqh - 74cqmin);
+  left: calc(50cqw - 74cqmin);
+  width: 148cqmin;
+  max-width: none;
+  height: auto;
+  animation: flash 900ms var(--at) both;
+}
+
+.particle {
+  position: absolute;
+  z-index: 6;
+  top: 58cqh;
+  left: 50cqw;
+  width: 2.4cqmin;
+  height: auto;
+  /* Lado, altura e giro têm curvas próprias: sobe com força e cai com peso. */
+  animation:
+    fling var(--lasts) var(--at) cubic-bezier(0.12, 0.7, 0.3, 1) both,
+    toss var(--lasts) var(--at) both,
+    tumble var(--lasts) var(--at) linear both;
+}
+
+.particle:nth-child(n + 9) {
+  display: none;
+}
+
+@keyframes flash {
+  from {
+    opacity: 0;
+    transform: scale(0.25, 0.18);
+    animation-timing-function: linear;
+  }
+
+  12% {
+    opacity: 1;
+    transform: scale(0.66, 0.48);
+    animation-timing-function: ease-out;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1, 0.73);
+  }
+}
+
+@keyframes fling {
+  to {
+    translate: calc(var(--throw) * 1cqw) 0;
+  }
+}
+
+@keyframes toss {
+  from {
+    animation-timing-function: cubic-bezier(0.2, 0.75, 0.5, 1);
+  }
+
+  40% {
+    transform: translateY(calc(var(--rise) * -1cqh));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.5);
+  }
+
+  to {
+    transform: translateY(calc(var(--fall) * 1cqh));
+  }
+}
+
+@keyframes tumble {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+
+  10%,
+  76% {
+    opacity: 1;
+    scale: var(--piece-scale);
+  }
+
+  to {
+    opacity: 0;
+    scale: var(--piece-scale);
+    rotate: var(--turn);
+  }
+}
+
+/* Textos: todos na mesma célula, para a altura não mudar na troca. */
+
+.copies {
+  display: grid;
+  width: 100%;
+}
+
+.copy {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.copy:not([data-active]) {
+  visibility: hidden;
+}
+
+/* Comandos */
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  /* Encosta no rodapé do palco: a altura que sobra é do prato. */
+  margin: 0.75rem 0 calc(1cqh - 5cqh);
+}
+
+.dots {
+  display: flex;
+}
+
+.dot {
+  display: grid;
+  width: 2.75rem;
+  height: 3rem;
+  padding: 0 0.25rem;
+  place-items: center stretch;
+  cursor: pointer;
+}
+
+.track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in oklab, currentColor 28%, transparent);
+  transition: background-color 240ms;
+}
+
+.dot:hover .track {
+  background: color-mix(in oklab, currentColor 60%, transparent);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* Parado de vez: o traço aparece cheio. */
+.dot[aria-current] .fill {
+  transform: none;
+}
+
+.dot[aria-current] .fill[data-timed] {
+  animation: fill 7s linear both;
+  animation-play-state: paused;
+}
+
+.dot[aria-current] .fill[data-timed="running"] {
+  animation-play-state: running;
+}
+
+.arrow {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1.5px solid color-mix(in oklab, currentColor 38%, transparent);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color 240ms,
+    scale 120ms;
+}
+
+.arrow:hover {
+  background: color-mix(in oklab, currentColor 16%, transparent);
+}
+
+.arrow:active {
+  scale: 0.92;
+}
+
+@container stage (orientation: landscape) {
+  .scenery {
+    --seat-x: 36;
+    --seat-y: 12;
+    --seat-scale: 0.5;
+  }
+
+  .dish {
+    height: min(87cqh, 90cqw);
+  }
+
+  .ingredient {
+    --clear: calc(var(--header) * 0.35);
+    --x: var(--wide-x);
+    --y: var(--wide-y);
+    --side: calc(var(--wide-size) * 1cqmin);
+    --tilt: var(--wide-tilt);
+    z-index: var(--wide-layer, -1);
+    display: var(--wide-display, block);
+  }
+
+  .particle:nth-child(n + 9) {
+    display: block;
+  }
+
+  .arrow {
+    position: absolute;
+    top: 38cqh;
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .arrow[data-side="left"] {
+    left: max(1.25rem, 3cqw);
+  }
+
+  .arrow[data-side="right"] {
+    right: max(1.25rem, 3cqw);
+  }
+}
+
+/* Entrada da primeira cena. Só CSS: aparece antes de qualquer JavaScript. */
+
+.banner[data-intro] .dish[data-seat="center"] {
+  animation: step-in 1100ms var(--ease-settle) backwards;
+}
+
+.banner[data-intro] .group[data-active] .ingredient {
+  animation: burst-in 1300ms calc(120ms + var(--order) * 45ms) var(--ease-settle)
+    backwards;
+}
+
+@keyframes step-in {
+  from {
+    transform: translateY(5cqh) scale(0.86);
+  }
+}
+
+@keyframes burst-in {
+  from {
+    transform: translate(
+        calc((50 - var(--x)) * 1cqw),
+        calc(60cqh - var(--top))
+      )
+      rotate(-170deg) scale(0.1);
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  to {
+    transform: translateY(-1.6cqh) rotate(-0.5deg);
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 -1.1cqmin;
+  }
+
+  to {
+    translate: var(--sway) 1.5cqmin;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+/* Fora da tela ou com a aba escondida, tudo para. */
+.banner[data-still] :is(.body, .piece) {
+  animation-play-state: paused;
+}
+
+/*
+ * Sem a explosão: quem prefere menos movimento, ou o instante antes de a
+ * animação carregar. A troca é só de opacidade.
+ */
+.banner[data-motion="simple"] :is(.dish, .ingredient, .copy) {
+  transition:
+    opacity 200ms,
+    visibility 200ms;
+}
+
+.banner[data-motion="simple"] .group:not([data-active]) .ingredient,
+.banner[data-motion="simple"] .copy:not([data-active]),
+.banner[data-motion="simple"] .dish[data-seat="away"] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    --scene-delay: 0ms;
+    --scene-duration: 200ms;
+  }
+
+  .banner[data-intro] :is(.dish, .ingredient),
+  .dish .body,
+  .piece {
+    animation: none !important;
+  }
+}
+
+/* Sem JavaScript os comandos não fariam nada. */
+@media (scripting: none) {
+  .controls {
+    display: none;
+  }
+}

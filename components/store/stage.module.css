@@ -1,0 +1,55 @@
+/*
+ * Duas linhas: parede em cima, piso embaixo. O texto fica com a altura de que
+ * precisa e o tacho cresce no que sobra, então nada se encosta em telas baixas.
+ *
+ * Medidas em cqh/cqw: o palco escala inteiro, do celular ao monitor, e funciona
+ * igual quando aparece menor dentro de outra página.
+ */
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  container: stage / size;
+  background: var(--scene-stage);
+  color: var(--scene-ink);
+}
+
+.wall {
+  position: relative;
+  container-type: size;
+  grid-area: 1 / 1;
+  z-index: 1;
+  display: grid;
+  place-items: end center;
+}
+
+/* 142cqh deixa um respiro entre a borda do tacho e o topo da tela. */
+.pot {
+  position: relative;
+  width: min(100cqw, 142cqh);
+  aspect-ratio: 640 / 430;
+}
+
+.steam {
+  position: absolute;
+  inset: -52% 15% 67%;
+}
+
+.copy {
+  grid-area: 2 / 1;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 6cqw 5cqh;
+  text-align: center;
+}
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  transition: color var(--scene-duration) var(--scene-delay);
+}

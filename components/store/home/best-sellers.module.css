@@ -1,0 +1,72 @@
+/*
+ * Cardápio impresso: número, nome, linha pontilhada e preço. No computador, o
+ * prato da linha apontada aparece no palco ao lado.
+ */
+.board {
+  position: relative;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  padding-block: 0.875rem;
+}
+
+.row + .row {
+  border-top: 1px dashed color-mix(in oklab, currentColor 26%, transparent);
+}
+
+.leader {
+  flex: 1;
+  min-width: 1rem;
+  translate: 0 -0.3em;
+  border-bottom: 2px dotted color-mix(in oklab, currentColor 38%, transparent);
+}
+
+.visual {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .board {
+    min-height: 33rem;
+    padding-right: calc(42% + 3.5rem);
+  }
+
+  .row {
+    grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+    padding-block: 1.05rem;
+  }
+
+  /* Sai da linha e ocupa o palco, à direita da lista. */
+  .visual {
+    position: absolute;
+    inset: 1.5rem 0 0 auto;
+    display: block;
+    width: 42%;
+    opacity: 0;
+    transition: opacity 320ms;
+    pointer-events: none;
+  }
+
+  .visual [data-dish] {
+    transform: translateX(12%) rotate(5deg) scale(0.92);
+    transition: transform 620ms var(--ease-settle);
+  }
+
+  .row:is(:hover, :focus-within) .visual,
+  .board:not(:has(.row:is(:hover, :focus-within))) .row:first-child .visual {
+    z-index: 1;
+    opacity: 1;
+  }
+
+  .row:is(:hover, :focus-within) .visual [data-dish],
+  .board:not(:has(.row:is(:hover, :focus-within)))
+    .row:first-child
+    .visual
+    [data-dish] {
+    transform: none;
+  }
+}
