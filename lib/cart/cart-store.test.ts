@@ -88,4 +88,41 @@ describe("createCartStore", () => {
     store.update((cart) => addItem(cart, burger));
     expect(store.get()).toEqual([burger]);
   });
+
+  test("sync relê o aparelho e diz se mudou", () => {
+    const storage = device(serializeCart([burger]));
+    const store = createCartStore(storage);
+    const before = store.get();
+
+    expect(store.sync()).toBe(false);
+    expect(store.get()).toBe(before);
+
+    storage.stored = null;
+    expect(store.sync()).toBe(true);
+    expect(store.get()).toEqual([]);
+  });
+
+  test("sync não apaga o que o aparelho não conseguiu guardar", () => {
+    const storage = device();
+    storage.write = () => {
+      throw new Error("sem espaço");
+    };
+    const store = createCartStore(storage);
+    store.update((cart) => addItem(cart, burger));
+
+    expect(store.sync()).toBe(false);
+    expect(store.get()).toEqual([burger]);
+  });
+
+  test("sync com a leitura bloqueada vale a memória", () => {
+    const storage = device();
+    const store = createCartStore(storage);
+    store.update((cart) => addItem(cart, burger));
+    storage.read = () => {
+      throw new Error("bloqueado");
+    };
+
+    expect(store.sync()).toBe(false);
+    expect(store.get()).toEqual([burger]);
+  });
 });

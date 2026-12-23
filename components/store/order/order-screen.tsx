@@ -36,8 +36,8 @@ const TITLES: Record<OrderStatus, string[]> = {
 };
 
 /**
- * A página do pedido. Sem estado próprio nem módulo só do servidor: serve no
- * servidor, que a refaz quando o pedido muda, e no navegador, no exemplo.
+ * A página do pedido. Sem estado próprio nem módulo só do servidor: quem a
+ * atualiza é o LiveOrder, e o exemplo, no navegador.
  */
 export function OrderScreen({
   order,

@@ -35,6 +35,7 @@ export function ReceivingStep({ restaurant, receiving, quote }: Props) {
         <div
           role="radiogroup"
           aria-label="Entrega ou retirada"
+          aria-describedby={error && "recebimento-erro"}
           className="mb-6 grid gap-2 sm:grid-cols-2"
         >
           <ChoiceCard
@@ -57,7 +58,11 @@ export function ReceivingStep({ restaurant, receiving, quote }: Props) {
           />
         </div>
       )}
-      {error && <FieldError>{error}</FieldError>}
+      {error && (
+        <div id="recebimento-erro" className="mb-6">
+          <FieldError>{error}</FieldError>
+        </div>
+      )}
       {receiving === "delivery" ? (
         <AddressFields restaurant={restaurant} quote={quote} />
       ) : (

@@ -3,12 +3,18 @@ import { missingForMinimumCents } from "@/lib/calculations/order-totals";
 import { describeStatus } from "@/lib/restaurant/hours-text";
 import type { CartLine } from "@/types/cart";
 import type { Cents, OrderTotals } from "@/types/order";
-import type { StoreStatus } from "@/types/restaurant";
+import type { Restaurant, StoreStatus } from "@/types/restaurant";
 
 /** A região que vai receber, com o mínimo dela. */
 type Served = { minOrderCents: Cents; zoneName: string };
 
+/** Banco recém-criado: falta o dono preencher as Configurações. */
+export const NO_PAYMENTS =
+  "O restaurante ainda não informou como receber o pagamento.";
+export const NO_DELIVERY = "O restaurante ainda não informou onde entrega.";
+
 type Situation = {
+  restaurant?: Pick<Restaurant, "payments" | "delivery" | "acceptsPickup">;
   status: StoreStatus;
   lines: Pick<CartLine, "problem">[];
   totals: OrderTotals;
@@ -18,6 +24,7 @@ type Situation = {
 
 /** O que impede de finalizar, fora os campos. Null quando está liberado. */
 export function describeBlocker({
+  restaurant,
   status,
   lines,
   totals,
@@ -27,6 +34,13 @@ export function describeBlocker({
     return status.nextOpening
       ? `Fechado agora. ${describeStatus(status)}.`
       : `${describeStatus(status)}.`;
+  }
+  if (restaurant) {
+    const { payments, delivery, acceptsPickup } = restaurant;
+    if (payments.length === 0) return NO_PAYMENTS;
+    if (!acceptsPickup && !delivery.zones.some(({ isActive }) => isActive)) {
+      return NO_DELIVERY;
+    }
   }
   if (lines.some(({ problem }) => problem !== null)) {
     return "Um item do carrinho mudou e precisa da sua atenção.";

@@ -37,22 +37,23 @@ export const maxLengths = {
 } as const;
 
 /** DDD não tem zero; celular tem nove dígitos e começa com 9. */
-const PHONE = /^[1-9]{2}(?:9\d{8}|[2-5]\d{7})$/;
+export const PHONE = /^[1-9]{2}(?:9\d{8}|[2-5]\d{7})$/;
 
 /** Ninguém entrega uma nota a mais: troco desse tamanho é erro de digitação. */
 const LARGEST_NOTE_CENTS: Cents = 20000;
 
 const digits = z.string().transform((typed) => typed.replace(/\D/g, ""));
 
-const text = (field: keyof typeof maxLengths) =>
+export const text = (field: keyof typeof maxLengths) =>
   z
     .string()
     .trim()
     .max(maxLengths[field], `Use até ${maxLengths[field]} letras.`);
 
 /**
- * Confere o checkout na tela e, a partir da Fase 4, de novo no servidor. As
- * regras do restaurante entram por parâmetro porque o dono pode mudá-las.
+ * Confere o checkout na tela. O servidor confere só o formato (order.ts), e o
+ * banco, as regras de agora. As do restaurante entram por parâmetro porque o
+ * dono pode mudá-las.
  */
 export function checkoutSchema({
   delivery,

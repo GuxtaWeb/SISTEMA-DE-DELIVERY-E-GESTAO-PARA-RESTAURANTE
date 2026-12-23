@@ -54,6 +54,35 @@ describe("describeBlocker", () => {
     );
   });
 
+  const restaurant = {
+    payments: ["pix" as const],
+    acceptsPickup: false,
+    delivery: {
+      cityCepRanges: [],
+      defaultFeeCents: 0,
+      defaultMinOrderCents: 0,
+      zones: [],
+    },
+  };
+
+  test("sem forma de pagamento informada, impede", () => {
+    const none = { ...restaurant, payments: [] };
+    expect(describeBlocker({ ...ready, restaurant: none })).toBe(
+      "O restaurante ainda não informou como receber o pagamento.",
+    );
+  });
+
+  test("sem região e sem retirada, impede", () => {
+    expect(describeBlocker({ ...ready, restaurant })).toBe(
+      "O restaurante ainda não informou onde entrega.",
+    );
+  });
+
+  test("com retirada, não precisa de região", () => {
+    const pickup = { ...restaurant, acceptsPickup: true };
+    expect(describeBlocker({ ...ready, restaurant: pickup })).toBeNull();
+  });
+
   test("sem entrega não há mínimo", () => {
     const pickup = { ...ready, totals: totals(100), served: null };
     expect(describeBlocker(pickup)).toBeNull();

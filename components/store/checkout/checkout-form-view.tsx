@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
+import { PhoneLink } from "@/components/store/order/phone-link";
 import { PaperEdge } from "@/components/store/paper-edge";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/hooks/use-cart";
 import { useStoreStatus } from "@/hooks/use-store-status";
 import { formatBRL, parseBRL } from "@/lib/calculations/money";
 import { getStoreStatus } from "@/lib/calculations/store-hours";
@@ -18,26 +20,52 @@ import { OrderSummary } from "./order-summary";
 import { PaymentStep } from "./payment-step";
 import { ReceivingStep } from "./receiving-step";
 import { useCheckoutTotals } from "./use-checkout-totals";
+import type { PlaceOrder, Shown } from "./use-place-order";
 
 type Props = {
   restaurant: Restaurant;
   lines: CartLine[];
-  onReady: (details: CheckoutDetails) => void;
+  placing: PlaceOrder;
+  onReady: (details: CheckoutDetails, shown: Shown) => void;
 };
 
 /** As etapas de um lado e, do outro, a comanda se preenchendo. */
-export function CheckoutFormView({ restaurant, lines, onReady }: Props) {
-  const { handleSubmit, getValues, getFieldState, trigger } = useFormContext<
-    CheckoutForm,
-    unknown,
-    CheckoutDetails
-  >();
+export function CheckoutFormView({
+  restaurant,
+  lines,
+  placing,
+  onReady,
+}: Props) {
+  const {
+    handleSubmit,
+    getValues,
+    getFieldState,
+    trigger,
+    setError,
+    watch,
+  } = useFormContext<CheckoutForm, unknown, CheckoutDetails>();
+  const { isSending, answer, clearAnswer, confirmation } = placing;
+  const form = useRef<HTMLFormElement>(null);
+  const items = useCart();
   const { receiving, quote, served, totals } = useCheckoutTotals(
     lines,
     restaurant.delivery,
   );
   const status = useStoreStatus(restaurant.operation);
-  const blocker = status && describeBlocker({ status, lines, totals, served });
+  const blocker =
+    status &&
+    describeBlocker({ restaurant, status, lines, totals, served });
+  const zoneId = served?.zoneId ?? null;
+  const isConfirming =
+    confirmation !== null &&
+    confirmation.items === items &&
+    confirmation.receiving === receiving &&
+    confirmation.zoneId === zoneId;
+  // O total novo é o do banco: a página pode estar atrasada.
+  const totalCents = isConfirming ? confirmation.totalCents : totals.totalCents;
+  const notice =
+    answer?.message ??
+    (isConfirming && !blocker ? confirmation.message : null);
   // Redesenhar faz o useStoreStatus reler o relógio.
   const [, rereadClock] = useReducer((count: number) => count + 1, 0);
 
@@ -63,15 +91,33 @@ export function CheckoutFormView({ restaurant, lines, onReady }: Props) {
     trigger,
   ]);
 
+  // Só depois do envio: durante ele, as etapas não aceitam foco.
+  useEffect(() => {
+    if (isSending || !answer?.field) return;
+    setError(answer.field, { message: answer.message });
+    // O setFocus do formulário iria sempre ao primeiro rádio, e não ao marcado.
+    form.current
+      ?.querySelector<HTMLInputElement>(
+        `[name="${answer.field}"]:is(:checked, :not([type="radio"]))`,
+      )
+      ?.focus();
+    // Mexeu no que foi recusado: o aviso já não fala do que está na tela.
+    const { unsubscribe } = watch(clearAnswer);
+    return unsubscribe;
+  }, [answer, isSending, setError, watch, clearAnswer]);
+
   function finish(details: CheckoutDetails) {
     // A loja pode ter fechado desde o último desenho da tela.
     const reason = describeBlocker({
+      restaurant,
       status: getStoreStatus(restaurant.operation, new Date()),
       lines,
       totals,
       served,
     });
-    if (reason === null) return onReady(details);
+    if (reason === null) {
+      return onReady(details, { totalCents, receiving, zoneId });
+    }
     rereadClock();
     announce(reason);
   }
@@ -80,11 +126,16 @@ export function CheckoutFormView({ restaurant, lines, onReady }: Props) {
     <>
       <ClosedNotice operation={restaurant.operation} />
       <form
+        ref={form}
         noValidate
-        onSubmit={handleSubmit(finish)}
+        onSubmit={(event) => {
+          if (!isSending && !blocker) return void handleSubmit(finish)(event);
+          event.preventDefault();
+          if (blocker) announce(blocker);
+        }}
         className="lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-x-14"
       >
-        <div>
+        <div inert={isSending}>
           <CustomerStep />
           <ReceivingStep
             restaurant={restaurant}
@@ -124,7 +175,29 @@ export function CheckoutFormView({ restaurant, lines, onReady }: Props) {
               }
             />
             <div className="mt-6 border-t-2 border-foreground pt-4">
-              {blocker && (
+              <div role="alert">
+                {notice && (
+                  <div className="mb-3 text-sm font-semibold text-pretty text-destructive">
+                    <p>{notice}</p>
+                    {answer?.link && (
+                      <Link
+                        href={answer.link.href}
+                        className="inline-flex min-h-12 items-center underline underline-offset-4"
+                      >
+                        {answer.link.label}
+                      </Link>
+                    )}
+                    {answer?.offersPhone && restaurant.phone && (
+                      <p className="flex flex-wrap items-center gap-x-2">
+                        Ou ligue para o restaurante:
+                        <PhoneLink phone={restaurant.phone} />
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+              {/* Com link, a resposta já diz o que resolver. */}
+              {blocker && !answer?.link && (
                 <p className="mb-3 text-sm font-semibold text-pretty text-destructive">
                   {blocker}
                 </p>
@@ -132,24 +205,32 @@ export function CheckoutFormView({ restaurant, lines, onReady }: Props) {
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                 <div>
                   <p className="text-sm text-muted-foreground">
-                    {served || receiving === "pickup"
+                    {isConfirming || served || receiving === "pickup"
                       ? "Total"
                       : "Total sem a entrega"}
                   </p>
                   <p
-                    key={totals.totalCents}
+                    key={totalCents}
                     className="animate-roll font-display text-2xl/tight tabular-nums"
                   >
-                    {formatBRL(totals.totalCents)}
+                    {formatBRL(totalCents)}
                   </p>
                 </div>
                 <Button
                   type="submit"
                   size="lg"
-                  disabled={blocker !== null}
-                  className="grow sm:ml-auto sm:grow-0"
+                  // aria-disabled, e não disabled, que tiraria o foco do botão.
+                  aria-disabled={isSending || blocker !== null || undefined}
+                  className="grow aria-disabled:opacity-50 sm:ml-auto sm:grow-0"
                 >
-                  Finalizar pedido
+                  <ButtonLabel
+                    current={isSending ? 1 : isConfirming ? 2 : 0}
+                    labels={[
+                      "Finalizar pedido",
+                      "Enviando…",
+                      `Confirmar ${formatBRL(totalCents)}`,
+                    ]}
+                  />
                 </Button>
               </div>
             </div>
@@ -160,6 +241,28 @@ export function CheckoutFormView({ restaurant, lines, onReady }: Props) {
         </section>
       </form>
     </>
+  );
+}
+
+/** Os textos empilhados: o botão tem a largura do maior e não pula. */
+function ButtonLabel({
+  labels,
+  current,
+}: {
+  labels: string[];
+  current: number;
+}) {
+  return (
+    <span className="grid">
+      {labels.map((label, index) => (
+        <span
+          key={label}
+          className={`col-start-1 row-start-1 ${index === current ? "" : "invisible"}`}
+        >
+          {label}
+        </span>
+      ))}
+    </span>
   );
 }
 

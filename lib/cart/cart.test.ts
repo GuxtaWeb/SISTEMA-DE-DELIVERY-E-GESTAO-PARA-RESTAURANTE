@@ -8,6 +8,7 @@ import {
   MAX_QUANTITY,
   removeItem,
   removeMissing,
+  removeOrdered,
   replaceItem,
   setQuantity,
 } from "./cart";
@@ -146,5 +147,23 @@ describe("findToEdit", () => {
     for (const position of [null, "", "9", "-1", "1.5", "x"]) {
       expect(findToEdit(cart, position, "coxinha")).toBeNull();
     }
+  });
+});
+
+describe("removeOrdered", () => {
+  test("tira só o que foi no pedido; o que entrou depois fica", () => {
+    const cart = [burger({ quantity: 3 }), burger({ note: "sem sal" })];
+
+    expect(removeOrdered(cart, [burger({ quantity: 2 })])).toEqual([
+      burger({ quantity: 1 }),
+      burger({ note: "sem sal" }),
+    ]);
+  });
+
+  test("o que foi inteiro sai, e o que já não está não faz falta", () => {
+    const soda = burger({ productId: "suco" });
+    const cart = [burger(), soda];
+
+    expect(removeOrdered(cart, [burger({ quantity: 5 })])).toEqual([soda]);
   });
 });

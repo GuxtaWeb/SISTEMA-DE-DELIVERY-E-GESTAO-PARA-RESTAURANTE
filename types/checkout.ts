@@ -1,4 +1,5 @@
-import type { Cents } from "./order";
+import type { Cart } from "./cart";
+import type { Cents, PublicOrderItem } from "./order";
 import type { PaymentMethod } from "./restaurant";
 
 export type Address = {
@@ -29,3 +30,26 @@ export type CheckoutDetails = {
   /** Null quando não precisa de troco. */
   changeForCents: Cents | null;
 };
+
+/** O que o navegador manda para gravar. Preço nenhum: `seenTotalCents` só serve para comparar. */
+export type OrderRequest = {
+  /** Repetir a chave devolve o mesmo pedido. */
+  key: string;
+  seenTotalCents: Cents;
+  details: CheckoutDetails;
+  items: Cart;
+};
+
+export type PlaceOrderResult =
+  | { result: "created"; token: string }
+  /** `items` é o que o pedido levou; ausente, não deu para ler. */
+  | { result: "existing"; token: string; items?: PublicOrderItem[] }
+  | { result: "total_changed"; totalCents: Cents }
+  | {
+      result: "refused";
+      reason: "closed" | "not_served" | "pickup" | "payment" | "schedule";
+    }
+  | { result: "refused"; reason: "items"; productIds: string[] }
+  | { result: "refused"; reason: "below_minimum"; missingCents: Cents }
+  | { result: "refused"; reason: "change"; totalCents: Cents }
+  | { result: "limited" | "unavailable" | "invalid" };
