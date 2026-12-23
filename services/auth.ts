@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getSecretKey } from "@/lib/supabase/secret";
 import { createClient } from "@/lib/supabase/server";
-import { readPublicEnv, reportClosed } from "@/lib/supabase/session";
+import {
+  isAuthUnavailable,
+  readPublicEnv,
+  reportClosed,
+} from "@/lib/supabase/session";
 import type { LoginForm } from "@/lib/validations/login";
 import { canProceed } from "./rate-limit";
 
@@ -122,6 +126,27 @@ export async function signOut(): Promise<void> {
   await endSession(supabase);
 }
 
+/** Null é "não é administrador". Lança o que impediu de conferir. */
+async function findAdmin(env: { url: string; publishableKey: string }) {
+  const { supabase } = await createClient(env);
+  const { data, error } = await supabase.auth.getClaims();
+  if (error && isAuthUnavailable(error)) throw error;
+  if (!data?.claims) return null;
+
+  const { sub: id, email = "" } = data.claims;
+  const profile = await readProfile(supabase, id);
+  if (profile.error) {
+    // 401 é o banco recusando a sessão, não uma falha dele.
+    if (profile.status === 401) return null;
+    throw profile.error;
+  }
+  return profile.data?.role === "admin" ? { id, email } : null;
+}
+
+/**
+ * Lança quando não dá para conferir (banco ou rede fora): quem chama não mostra
+ * nem muda nada, mas também não manda a pessoa para a entrada.
+ */
 export async function getAdmin(): Promise<{
   id: string;
   email: string;
@@ -131,21 +156,13 @@ export async function getAdmin(): Promise<{
   const env = readPublicEnv();
   if (!env) return null;
 
+  const failed = "Não foi possível conferir quem está no painel.";
   try {
-    const { supabase } = await createClient(env);
-    const { data } = await supabase.auth.getClaims();
-    if (!data?.claims) return null;
-
-    const { sub: id, email = "" } = data.claims;
-    const profile = await readProfile(supabase, id);
-    if (profile.error) {
-      report("Não foi possível ler o papel da conta.", profile.error);
-      return null;
-    }
-    return profile.data?.role === "admin" ? { id, email } : null;
+    return await findAdmin(env);
   } catch (error) {
-    report("Não foi possível conferir quem está no painel.", error);
-    return null;
+    report(failed, error);
+    // Erro novo: o original pode trazer e-mail ou token.
+    throw new Error(failed);
   }
 }
 

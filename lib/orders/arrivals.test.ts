@@ -1,11 +1,55 @@
-import { expect, test } from "vitest";
-import { dismiss, receive, watch } from "./arrivals";
+import { afterEach, expect, test, vi } from "vitest";
+import {
+  dismiss,
+  readSeenUpTo,
+  receive,
+  saveSeenUpTo,
+  watch,
+} from "./arrivals";
 import { orderWith } from "./fixtures";
 
 const first = orderWith({ id: "a" });
 
 test("o que já estava ao abrir não é novo", () => {
   expect(watch([first]).fresh).toEqual([]);
+});
+
+test("ao abrir, é novo o que aguarda acima do último número visto", () => {
+  const orders = [
+    orderWith({ id: "a", number: 10 }),
+    orderWith({ id: "b", number: 11 }),
+    orderWith({ id: "c", number: 12, status: "confirmed" }),
+  ];
+  const state = watch(orders, 10);
+
+  expect(state.fresh).toEqual(["b"]);
+  expect(state.batch).toEqual([orders[1]]);
+  expect(watch(orders, null).fresh).toEqual([]);
+  expect(watch(orders, 12).fresh).toEqual([]);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+test("guarda o maior número da última lista; lista vazia não muda", () => {
+  const values = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+  });
+  expect(readSeenUpTo()).toBeNull();
+
+  saveSeenUpTo([orderWith({ number: 12 }), orderWith({ number: 9 })]);
+  saveSeenUpTo([]);
+  expect(readSeenUpTo()).toBe(12);
+  saveSeenUpTo([orderWith({ number: 3 })]);
+  expect(readSeenUpTo()).toBe(3);
+});
+
+test("armazenamento indisponível não quebra", () => {
+  vi.stubGlobal("localStorage", undefined);
+
+  expect(() => saveSeenUpTo([orderWith()])).not.toThrow();
+  expect(readSeenUpTo()).toBeNull();
 });
 
 test("só pedido desconhecido e aguardando é novo, uma vez", () => {

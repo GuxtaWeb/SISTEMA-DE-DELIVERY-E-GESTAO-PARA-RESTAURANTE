@@ -123,18 +123,39 @@ describe("sem sessão", () => {
     expect(JSON.stringify(log.mock.calls)).toContain(missing);
   });
 
-  test("falha ao conferir a sessão também desvia", async () => {
+  test("sessão recusada também desvia", async () => {
     fake.createServerClient.mockImplementation(() => ({
       auth: {
-        getClaims: async () => {
-          throw new Error("rede");
-        },
+        getClaims: async () => ({
+          data: null,
+          error: { name: "AuthApiError", status: 400 },
+        }),
       },
     }));
-    vi.spyOn(console, "error").mockImplementation(() => {});
 
     expect((await visit("/admin")).headers.get("location")).toBe(loginUrl);
   });
+});
+
+test.each([
+  [
+    "rede fora",
+    async () => ({
+      data: null,
+      error: { __isAuthError: true, name: "AuthRetryableFetchError", status: 0 },
+    }),
+  ],
+  [
+    "exceção",
+    async () => {
+      throw new Error("rede");
+    },
+  ],
+])("%s ao conferir não é ter saído: a página confere", async (_name, getClaims) => {
+  fake.createServerClient.mockImplementation(() => ({ auth: { getClaims } }));
+  vi.spyOn(console, "error").mockImplementation(() => {});
+
+  expect((await visit("/admin")).headers.get("location")).toBeNull();
 });
 
 test("com sessão, segue com os cookies renovados e sem cache", async () => {

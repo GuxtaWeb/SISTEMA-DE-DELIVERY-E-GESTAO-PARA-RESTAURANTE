@@ -36,14 +36,9 @@ test("o painel pode esperar o servidor para navegar", () => {
   expect([instant, unknownInstant]).toEqual([false, false]);
 });
 
-test("confirma a entrada, sem menu nem número", async () => {
-  const html = renderToString(await PanelPage());
-
-  expect(html).toContain("nome@exemplo.com");
-  expect(html).toContain("ainda não existem");
-  expect(html).toMatch(/<form[^>]*>.*<button type="submit"[^>]*>Sair<\/button>/);
-  expect(html).toContain("Ir para a loja");
-  expect(html).not.toContain("<nav");
+test("leva aos pedidos, depois de conferir quem é", async () => {
+  await expect(PanelPage()).rejects.toThrow("redirect /admin/pedidos");
+  expect(fake.requireAdmin).toHaveBeenCalledOnce();
 });
 
 test("sem administrador, nada do painel é montado", async () => {

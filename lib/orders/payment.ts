@@ -57,3 +57,6 @@ export function itemTotalCents(item: AdminOrderItem | PublicOrderItem): Cents {
     quantity: item.quantity,
   }).totalCents;
 }
+
+export const paymentLabel = (status: AdminOrder["paymentStatus"]) =>
+  status === "paid" ? "pago" : "a receber";

@@ -17,6 +17,8 @@ type Props = {
   selectedId: string | null;
   timeZone: string;
   now: number | null;
+  /** No lugar do texto de quando não há encerrados. */
+  closedEmptyText?: string;
   onSelect: (order: AdminOrder) => void;
 };
 
@@ -25,12 +27,12 @@ const EMPTY: Record<OrderView, string> = {
   closed: "Nenhum pedido encerrado. Os concluídos e cancelados ficam aqui.",
 };
 
-export function OrderList({ orders, view, ...row }: Props) {
+export function OrderList({ orders, view, closedEmptyText, ...row }: Props) {
   const groups = groupOrders(orders, view);
   if (groups.length === 0) {
     return (
       <p className="px-4 py-10 text-center text-pretty text-muted-foreground">
-        {EMPTY[view]}
+        {(view === "closed" && closedEmptyText) || EMPTY[view]}
       </p>
     );
   }

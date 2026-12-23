@@ -170,6 +170,14 @@ button.row[aria-current] {
   font-weight: 600;
 }
 
+.offline[data-stuck] {
+  border-bottom-color: var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
 .banner {
   background: var(--primary);
   color: var(--primary-foreground);

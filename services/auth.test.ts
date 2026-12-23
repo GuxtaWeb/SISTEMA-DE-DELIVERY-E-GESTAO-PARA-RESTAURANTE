@@ -231,8 +231,8 @@ describe("quem está no painel", () => {
   test.each([
     ["sem claims", () => fake.getClaims.mockResolvedValue({ data: null, error: null })],
     ["sem papel", () => fake.profile.mockResolvedValue(nobody)],
-    ["erro do banco", () => fake.profile.mockResolvedValue({ data: null, error: { code: "PGRST" } })],
-    ["exceção", () => fake.getClaims.mockRejectedValue(new Error("rede"))],
+    ["sessão recusada", () => fake.getClaims.mockResolvedValue({ data: null, error: { name: "AuthApiError", status: 400 } })],
+    ["banco recusa o token", () => fake.profile.mockResolvedValue({ data: null, error: { code: "PGRST303" }, status: 401 })],
     ["sem variáveis", () => vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "")],
   ])("%s: ninguém, e volta para a entrada", async (_name, arrange) => {
     arrange();
@@ -242,11 +242,35 @@ describe("quem está no painel", () => {
     expect(fake.getSession).not.toHaveBeenCalled();
   });
 
-  test("erro do banco fica no registro", async () => {
-    fake.profile.mockResolvedValue({ data: null, error: { code: "PGRST" } });
-    await getAdmin();
+  const authFailure = (error: object) => () =>
+    fake.getClaims.mockResolvedValue({ data: null, error });
+
+  test.each([
+    ["erro do banco", () => fake.profile.mockResolvedValue({ data: null, error: { code: "PGRST" }, status: 503 })],
+    ["exceção ao ler o papel", () => fake.profile.mockRejectedValue(new Error("nome@exemplo.com"))],
+    ["exceção", () => fake.getClaims.mockRejectedValue(new Error("nome@exemplo.com"))],
+    ["rede fora", authFailure({ __isAuthError: true, name: "AuthRetryableFetchError", status: 0 })],
+    ["sem status", authFailure({ name: "AuthUnknownError" })],
+    ["servidor com erro", authFailure({ name: "AuthApiError", status: 500 })],
+  ])("%s: não deu para conferir, e ninguém vai para a entrada", async (_name, arrange) => {
+    arrange();
+    const failed = /^Não foi possível conferir quem está no painel\.$/;
+
+    await expect(getAdmin()).rejects.toThrow(failed);
+    await expect(requireAdmin()).rejects.toThrow(failed);
+    expect(log()).not.toContain("nome@exemplo.com");
+  });
+
+  test("erro do banco fica no registro, só com código e status", async () => {
+    fake.profile.mockResolvedValue({
+      data: null,
+      error: { code: "PGRST", message: "nome@exemplo.com" },
+      status: 500,
+    });
+    await expect(getAdmin()).rejects.toThrow();
 
     expect(log()).toContain("PGRST");
+    expect(log()).not.toContain("nome@exemplo.com");
   });
 });
 

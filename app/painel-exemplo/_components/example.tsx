@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import {
   OrdersError,
   OrdersScreen,
@@ -8,6 +8,7 @@ import {
   SoundButton,
 } from "@/components/admin/orders";
 import { AdminShell } from "@/components/admin/shell/admin-shell";
+import { useIsBrowser } from "@/hooks/use-is-browser";
 import { countPending } from "@/lib/orders/list";
 import { nextStatus, previousStatus, canCancel } from "@/lib/orders/status";
 import type {
@@ -49,15 +50,10 @@ const CONTROLS = {
 const delay = () => new Promise((resolve) => setTimeout(resolve, 400));
 const logout = async () =>
   window.alert("Isto é só um exemplo: não há sessão para sair.");
-const noSubscribe = () => () => {};
 
 export function Example() {
   // Os horários saem do relógio do aparelho: nada é montado no servidor.
-  const isBrowser = useSyncExternalStore(
-    noSubscribe,
-    () => true,
-    () => false,
-  );
+  const isBrowser = useIsBrowser();
   return isBrowser ? <Panel /> : <OrdersSkeleton />;
 }
 

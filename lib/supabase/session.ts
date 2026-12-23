@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
 import { getSupabaseEnv } from "./env";
@@ -30,11 +31,20 @@ export function readPublicEnv() {
   }
 }
 
+/**
+ * Rede ou servidor fora do ar: não dá para saber quem é. Recusa (sessão vencida,
+ * token inválido) vem com status 4xx e não entra aqui.
+ */
+export function isAuthUnavailable(error: unknown) {
+  const { status } = error as { status?: number };
+  return isAuthRetryableFetchError(error) || !status || status >= 500;
+}
+
 /** Renova a sessão no proxy, o único ponto que grava cookie antes da página. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const env = readPublicEnv();
-  if (!env) return { response, isSignedIn: false };
+  if (!env) return { response, isSignedOut: true };
 
   try {
     const supabase = createServerClient<Database>(env.url, env.publishableKey, {
@@ -55,13 +65,15 @@ export async function updateSession(request: NextRequest) {
       },
     });
     // Nada entre o cliente e esta chamada: é ela que renova a sessão.
-    const { data } = await supabase.auth.getClaims();
+    const { data, error } = await supabase.auth.getClaims();
+    // Sem conseguir conferir não é ter saído: a página confere por si.
+    const isUnknown = Boolean(error) && isAuthUnavailable(error);
 
-    return { response, isSignedIn: Boolean(data?.claims) };
+    return { response, isSignedOut: !isUnknown && !data?.claims };
   } catch (error) {
     // Só o código: a mensagem de um erro qualquer pode trazer dados.
     const code = (error as { code?: string }).code ?? "";
     console.error("Não foi possível conferir a sessão do painel.", code);
-    return { response, isSignedIn: false };
+    return { response, isSignedOut: false };
   }
 }
