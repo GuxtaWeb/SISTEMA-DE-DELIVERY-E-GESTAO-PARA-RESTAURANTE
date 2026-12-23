@@ -1,5 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createAttempt, type AttemptStorage } from "./attempt";
+
+const HOUR = 3_600_000;
 
 /** O aparelho, em memória. */
 function device(stored: string | null = null) {
@@ -72,6 +74,84 @@ describe("a chave do pedido", () => {
 
     expect(attempt.getKey()).toBe(key);
     expect(attempt.close(key)).toBe(true);
+    expect(attempt.getKey()).not.toBe(key);
+  });
+});
+
+describe("a chave de um envio sem resposta vence", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: Date.parse("2026-12-23T15:00:00Z") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const wait = (hours: number) => vi.setSystemTime(Date.now() + hours * HOUR);
+
+  test("logo depois da falha é a mesma, para não duplicar; horas depois, é outra", () => {
+    const storage = device();
+    const attempt = createAttempt(storage);
+    const key = attempt.getKey();
+    expect(attempt.keyToSend(null)).toBe(key);
+
+    wait(3.9);
+    expect(attempt.getKey()).toBe(key);
+    expect(createAttempt(storage).getKey()).toBe(key);
+    wait(0.2);
+    expect(createAttempt(storage).getKey()).not.toBe(key);
+    expect(attempt.getKey()).not.toBe(key);
+  });
+
+  test("tentar de novo recomeça o prazo", () => {
+    const attempt = createAttempt(device());
+    const key = attempt.getKey();
+    attempt.keyToSend(null);
+    wait(3);
+    attempt.keyToSend(null);
+    wait(3);
+
+    expect(attempt.getKey()).toBe(key);
+  });
+
+  test("com horário marcado, o prazo conta dele, mesmo que outro envio seja para agora", () => {
+    const attempt = createAttempt(device());
+    const key = attempt.getKey();
+    attempt.keyToSend(new Date(Date.now() + 30 * HOUR).toISOString());
+    attempt.keyToSend(null);
+
+    wait(33);
+    expect(attempt.getKey()).toBe(key);
+    wait(2);
+    expect(attempt.getKey()).not.toBe(key);
+  });
+
+  test("a que nunca foi enviada não vence", () => {
+    const attempt = createAttempt(device());
+    const key = attempt.getKey();
+    wait(1000);
+
+    expect(attempt.getKey()).toBe(key);
+  });
+
+  test("a resposta que chega depois do prazo ainda encerra a chave", () => {
+    const attempt = createAttempt(device());
+    const key = attempt.getKey();
+    attempt.keyToSend(null);
+    wait(5);
+
+    expect(attempt.close(key)).toBe(true);
+  });
+
+  test("com o armazenamento bloqueado, o prazo vale na memória", () => {
+    const broken = () => {
+      throw new Error("bloqueado");
+    };
+    const attempt = createAttempt({ read: broken, write: broken, remove: broken });
+    const key = attempt.getKey();
+    attempt.keyToSend(null);
+
+    wait(3);
+    expect(attempt.getKey()).toBe(key);
+    wait(2);
     expect(attempt.getKey()).not.toBe(key);
   });
 });

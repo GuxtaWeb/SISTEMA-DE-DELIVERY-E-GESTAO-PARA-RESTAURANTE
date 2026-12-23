@@ -26,7 +26,7 @@ const KEY = "pedido";
 
 const attempt = createAttempt({
   read: () => localStorage.getItem(KEY),
-  write: (key) => localStorage.setItem(KEY, key),
+  write: (value) => localStorage.setItem(KEY, value),
   remove: () => localStorage.removeItem(KEY),
 });
 
@@ -94,7 +94,7 @@ export function usePlaceOrder({
     // O carrinho deste envio: outra aba pode mudá-lo antes da resposta.
     const items = cartStore.get();
     const sent = lines.map(({ item }) => item);
-    const key = attempt.getKey();
+    const key = attempt.keyToSend(details.scheduledFor);
     // Sem rede, ou a loja publicada de novo com a página aberta, fica sem resposta.
     const result: PlaceOrderResult = await placeOrder({
       key,
