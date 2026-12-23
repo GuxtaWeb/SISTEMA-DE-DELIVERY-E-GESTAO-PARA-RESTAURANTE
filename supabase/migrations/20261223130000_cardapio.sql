@@ -12,12 +12,13 @@ as $$
   select coalesce(
     array_ndims(title) = 1
     and cardinality(title) <= 2
-    and not exists (select 1 from unnest(title) as line where line is null or line !~ '\S'),
+    and not exists (select 1 from unnest(title) as line where line is null or line !~ '\S' or line ~ '[\n\r]'),
     false
   );
 $$;
 
 -- Lista de fotos: {path, width, height, scale?, rotation?}. Chave a mais é erro de digitação.
+-- As medidas têm o mesmo teto das colunas `integer` das outras fotos.
 create function private.is_picture_list(list jsonb) returns boolean
 language sql immutable set search_path = ''
 as $$
@@ -30,9 +31,9 @@ as $$
           item - array['path', 'width', 'height', 'scale', 'rotation'] = '{}'::jsonb
           and jsonb_typeof(item -> 'path') = 'string' and item ->> 'path' ~ '\S'
           and case when jsonb_typeof(item -> 'width') = 'number'
-                then (item ->> 'width')::numeric > 0 and (item ->> 'width')::numeric % 1 = 0 end
+                then (item ->> 'width')::numeric between 1 and 2147483647 and (item ->> 'width')::numeric % 1 = 0 end
           and case when jsonb_typeof(item -> 'height') = 'number'
-                then (item ->> 'height')::numeric > 0 and (item ->> 'height')::numeric % 1 = 0 end
+                then (item ->> 'height')::numeric between 1 and 2147483647 and (item ->> 'height')::numeric % 1 = 0 end
           and case when not item ? 'scale' then true
                 when jsonb_typeof(item -> 'scale') = 'number' then (item ->> 'scale')::numeric > 0 end
           and (not item ? 'rotation' or jsonb_typeof(item -> 'rotation') = 'number')

@@ -1,7 +1,7 @@
 -- Cardápio e banner: aceite do card, permissões, visibilidade e limites de cada coluna.
 begin;
 
-select plan(504);
+select plan(514);
 
 -- Atalho: recusa por um check, conferindo o nome dele.
 create function pg_temp.refuses(stmt text, tbl text, constraint_name text, description text) returns text
@@ -34,6 +34,41 @@ grant execute on function pg_temp.affected(text), pg_temp.snapshot(text) to anon
 select enum_has_labels('public', 'scene_id', array['brasa', 'milho', 'couve', 'goiaba', 'acai', 'mare'], 'cenas iguais às do código');
 select enum_has_labels('public', 'product_kind', array['simple', 'combo'], 'tipos de produto');
 select enum_has_labels('public', 'option_group_kind', array['size', 'extra', 'removal'], 'tipos de grupo iguais aos do código');
+
+-- Tipo de cada coluna; `?` marca as que aceitam vazio, como no plano.
+select results_eq(
+  $$ select relname::text collate "default",
+       string_agg(attname || ' ' || format_type(atttypid, atttypmod) || case when attnotnull then '' else '?' end, ', ' order by attnum) collate "default"
+     from pg_class join pg_attribute on attrelid = pg_class.oid and attnum > 0 and not attisdropped
+     where relnamespace = 'public'::regnamespace
+       and relname in ('categories', 'products', 'product_option_groups', 'product_options',
+                       'product_option_group_links', 'combo_items', 'featured_slides')
+     group by 1 order by 1 $$,
+  $$ values
+    ('categories', 'id uuid, slug text, name text, description text, scene scene_id, sort_order integer, '
+      'is_active boolean, created_at timestamp with time zone'),
+    ('combo_items', 'combo_id uuid, product_id uuid, quantity integer, sort_order integer, created_at timestamp with time zone'),
+    ('featured_slides', 'id uuid, scene scene_id, eyebrow text, title text[], description text, '
+      'image_path text?, image_width integer?, image_height integer?, sort_order integer, is_active boolean, '
+      'product_id uuid?, category_id uuid?, primary_label text, secondary_label text?, '
+      'ingredients jsonb, particles jsonb, created_at timestamp with time zone'),
+    ('product_option_group_links', 'product_id uuid, group_id uuid, sort_order integer, created_at timestamp with time zone'),
+    ('product_option_groups', 'id uuid, name text, kind option_group_kind, min_select integer, max_select integer, '
+      'created_at timestamp with time zone'),
+    ('product_options', 'id uuid, group_id uuid, name text, price_cents integer, max_quantity integer, is_available boolean, '
+      'image_path text?, image_width integer?, image_height integer?, sort_order integer, created_at timestamp with time zone'),
+    ('products', 'id uuid, category_id uuid, slug text, name text, description text, '
+      'image_path text?, image_width integer?, image_height integer?, sort_order integer, '
+      'is_active boolean, is_available boolean, is_featured boolean, is_best_seller boolean, '
+      'kind product_kind, scene scene_id?, price_cents integer, promo_price_cents integer?, '
+      'promo_starts_at timestamp with time zone?, promo_ends_at timestamp with time zone?, badge text?, '
+      'created_at timestamp with time zone') $$,
+  'colunas, tipos e obrigatoriedade como no plano'
+);
+select has_index(
+  'public', 'products', 'products_category_id_sort_order_idx', array['category_id', 'sort_order'],
+  'produtos têm índice por categoria e ordem'
+);
 
 -- Dados de teste. Ids: c = categoria, a = produto, b = grupo, d = opção, e = slide.
 insert into auth.users (id, email) values
@@ -434,7 +469,7 @@ select pg_temp.refuses(
   'título recusado ' || to_jsonb(bad)::text
 ) from unnest(array[
   '{Um,Dois,Três}', '{}', '{NULL}', '{Um,NULL}', '{""}', '{" "}', E'{Um,"\t"}', E'{"\n",Dois}',
-  '{{Um,Dois}}', '{{Um},{Dois}}'
+  '{{Um,Dois}}', '{{Um},{Dois}}', E'{"Um\nDois\nTrês"}', E'{"Um\rDois"}'
 ]) as bad;
 select throws_ok(pg_temp.change('featured_slides', 'title = null'), '23502', null, 'título é obrigatório');
 
@@ -445,6 +480,7 @@ select lives_ok(pg_temp.change('featured_slides', format('%I = %L', col, good)),
   from picture_columns, unnest(array[
     '[]',
     '[{"path":"a.webp","width":1,"height":1}]',
+    '[{"path":"a.webp","width":2147483647,"height":2147483647}]',
     '[{"path":"a.webp","width":800,"height":600,"scale":0.01,"rotation":-30.5}]',
     '[{"path":"a.webp","width":1,"height":1,"scale":2,"rotation":0},{"path":"b.webp","width":2,"height":2}]'
   ]) as good;
@@ -467,6 +503,8 @@ select pg_temp.refuses(
   '[{"path":"a","width":"10","height":1}]',
   '[{"path":"a","width":"dez","height":1}]',
   '[{"path":"a","width":null,"height":1}]',
+  '[{"path":"a","width":2147483648,"height":1}]',
+  '[{"path":"a","width":1,"height":2147483648}]',
   '[{"path":"a","width":1,"height":0}]',
   '[{"path":"a","width":1,"height":1.5}]',
   '[{"path":"a","width":1,"height":"10"}]',
