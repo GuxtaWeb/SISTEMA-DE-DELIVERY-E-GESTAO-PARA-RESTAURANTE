@@ -59,6 +59,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"customer_addresses": {
+                  Row: {
+                    "cep": string,"complement": string | null,"created_at": string,"customer_id": string,"id": string,"neighborhood": string,"number": string,"reference": string | null,"street": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cep": string,"complement"?: string | null,"created_at"?: string,"customer_id": string,"id"?: string,"neighborhood": string,"number": string,"reference"?: string | null,"street": string
+                  }
+                  Update: {
+                    "cep"?: string,"complement"?: string | null,"created_at"?: string,"customer_id"?: string,"id"?: string,"neighborhood"?: string,"number"?: string,"reference"?: string | null,"street"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_addresses_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"customers": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"phone": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"phone": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"phone"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"delivery_zones": {
                   Row: {
                     "cep_ranges": NonNullable<Json>,"created_at": string,"eta_minutes": number | null,"fee_cents": number | null,"id": string,"is_active": boolean,"min_order_cents": number | null,"name": string,"neighborhoods": (string)[],"sort_order": number
@@ -96,6 +130,84 @@ isOneToOne: false
       columns: ["product_id"]
 isOneToOne: false
       referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_item_options": {
+                  Row: {
+                    "created_at": string,"group_name": string,"id": string,"kind": Database["public"]['Enums']["option_group_kind"],"name": string,"option_id": string | null,"order_item_id": string,"price_cents": number,"quantity": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_name": string,"id"?: string,"kind": Database["public"]['Enums']["option_group_kind"],"name": string,"option_id"?: string | null,"order_item_id": string,"price_cents": number,"quantity": number
+                  }
+                  Update: {
+                    "created_at"?: string,"group_name"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["option_group_kind"],"name"?: string,"option_id"?: string | null,"order_item_id"?: string,"price_cents"?: number,"quantity"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_item_options_option_id_fkey"
+      columns: ["option_id"]
+isOneToOne: false
+      referencedRelation: "product_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_item_options_order_item_id_fkey"
+      columns: ["order_item_id"]
+isOneToOne: false
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_items": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"note": string | null,"order_id": string,"product_id": string | null,"quantity": number,"unit_discount_cents": number,"unit_price_cents": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"note"?: string | null,"order_id": string,"product_id"?: string | null,"quantity": number,"unit_discount_cents": number,"unit_price_cents": number
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"note"?: string | null,"order_id"?: string,"product_id"?: string | null,"quantity"?: number,"unit_discount_cents"?: number,"unit_price_cents"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "address_cep": string | null,"address_complement": string | null,"address_neighborhood": string | null,"address_number": string | null,"address_reference": string | null,"address_street": string | null,"cancelled_at": string | null,"change_for_cents": number | null,"completed_at": string | null,"confirmed_at": string | null,"created_at": string,"customer_id": string | null,"customer_name": string,"customer_phone": string,"delivery_fee_cents": number,"delivery_zone_id": string | null,"delivery_zone_name": string | null,"discount_cents": number,"fulfillment": Database["public"]['Enums']["order_fulfillment"],"id": string,"idempotency_key": string,"number": number,"out_at": string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status": Database["public"]['Enums']["payment_status"],"preparing_at": string | null,"public_token": string,"ready_at": string | null,"scheduled_for": string | null,"status": Database["public"]['Enums']["order_status"],"subtotal_cents": number,"total_cents": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address_cep"?: string | null,"address_complement"?: string | null,"address_neighborhood"?: string | null,"address_number"?: string | null,"address_reference"?: string | null,"address_street"?: string | null,"cancelled_at"?: string | null,"change_for_cents"?: number | null,"completed_at"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_id"?: string | null,"customer_name": string,"customer_phone": string,"delivery_fee_cents": number,"delivery_zone_id"?: string | null,"delivery_zone_name"?: string | null,"discount_cents": number,"fulfillment": Database["public"]['Enums']["order_fulfillment"],"id"?: string,"idempotency_key": string,"number"?: never,"out_at"?: string | null,"payment_method": Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"preparing_at"?: string | null,"public_token"?: string,"ready_at"?: string | null,"scheduled_for"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal_cents": number,"total_cents": number
+                  }
+                  Update: {
+                    "address_cep"?: string | null,"address_complement"?: string | null,"address_neighborhood"?: string | null,"address_number"?: string | null,"address_reference"?: string | null,"address_street"?: string | null,"cancelled_at"?: string | null,"change_for_cents"?: number | null,"completed_at"?: string | null,"confirmed_at"?: string | null,"created_at"?: string,"customer_id"?: string | null,"customer_name"?: string,"customer_phone"?: string,"delivery_fee_cents"?: number,"delivery_zone_id"?: string | null,"delivery_zone_name"?: string | null,"discount_cents"?: number,"fulfillment"?: Database["public"]['Enums']["order_fulfillment"],"id"?: string,"idempotency_key"?: string,"number"?: never,"out_at"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"],"payment_status"?: Database["public"]['Enums']["payment_status"],"preparing_at"?: string | null,"public_token"?: string,"ready_at"?: string | null,"scheduled_for"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"subtotal_cents"?: number,"total_cents"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_customer_id_fkey"
+      columns: ["customer_id"]
+isOneToOne: false
+      referencedRelation: "customers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "orders_delivery_zone_id_fkey"
+      columns: ["delivery_zone_id"]
+isOneToOne: false
+      referencedRelation: "delivery_zones"
       referencedColumns: ["id"]
     }
                   ]
@@ -193,6 +305,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "created_at": string,"hits": number,"key": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"hits"?: number,"key": string,"window_start": string
+                  }
+                  Update: {
+                    "created_at"?: string,"hits"?: number,"key"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"restaurant_settings": {
                   Row: {
                     "accepts_pickup": boolean,"address": string | null,"city_cep_ranges": NonNullable<Json>,"created_at": string,"default_fee_cents": number,"default_min_order_cents": number,"id": boolean,"is_demo": boolean,"operation_mode": Database["public"]['Enums']["operation_mode"],"payments": (Database["public"]['Enums']["payment_method"])[],"phone": string | null,"pickup_minutes": number | null,"pix_city": string | null,"pix_key": string | null,"pix_name": string | null,"scheduling_enabled": boolean,"scheduling_max_days": number,"time_zone": string,"whatsapp": string | null
@@ -213,10 +339,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "hit_rate_limit":
+{ Args: { "max_hits": number,"rate_key": string,"window_seconds": number }; Returns: boolean
+                           }
           }
           Enums: {
-            "operation_mode": "schedule"|"open"|"closed","option_group_kind": "size"|"extra"|"removal","payment_method": "pix"|"cash"|"card","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
+            "operation_mode": "schedule"|"open"|"closed","option_group_kind": "size"|"extra"|"removal","order_fulfillment": "delivery"|"pickup","order_status": "pending"|"confirmed"|"preparing"|"ready"|"out"|"completed"|"cancelled","payment_method": "pix"|"cash"|"card","payment_status": "pending"|"paid","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -332,7 +460,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "operation_mode": ["schedule", "open", "closed"],"option_group_kind": ["size", "extra", "removal"],"payment_method": ["pix", "cash", "card"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
+            "operation_mode": ["schedule", "open", "closed"],"option_group_kind": ["size", "extra", "removal"],"order_fulfillment": ["delivery", "pickup"],"order_status": ["pending", "confirmed", "preparing", "ready", "out", "completed", "cancelled"],"payment_method": ["pix", "cash", "card"],"payment_status": ["pending", "paid"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
           }
         }
 } as const
