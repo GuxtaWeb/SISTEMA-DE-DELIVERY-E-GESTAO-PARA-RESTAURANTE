@@ -19,8 +19,9 @@ export function SceneTitle({ lines, as: Tag = "h1" }: Props) {
       className="grid pb-[0.24em] font-display text-[min(9cqh,calc(88cqw/var(--widest-line)))] leading-[1.02] tracking-[-0.012em] text-scene-ink transition-colors duration-(--scene-duration)"
       style={{ "--widest-line": widestLine.toFixed(2) } as CSSProperties}
     >
-      {lines.map((line) => (
-        <Fragment key={line}>
+      {lines.map((line, index) => (
+        // Linhas podem se repetir; o texto na chave refaz a animação na troca.
+        <Fragment key={`${index}-${line}`}>
           {/* A folga deixa acento e cedilha dentro da máscara. */}
           <span className="-my-[0.16em] block overflow-clip py-[0.16em]">
             <span data-part="line" className="block">
