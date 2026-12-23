@@ -1,7 +1,7 @@
 -- Restaurante: aceite do card, linha única, permissões por coluna e limites de cada campo.
 begin;
 
-select plan(338);
+select plan(343);
 
 -- Atalho: recusa por um check, conferindo o nome dele.
 create function pg_temp.refuses(stmt text, tbl text, constraint_name text, description text) returns text
@@ -74,7 +74,7 @@ select is(
     "pix_key": null, "pix_name": null, "pix_city": null, "scheduling_enabled": false, "scheduling_max_days": 2}'::jsonb,
   'cada configuração nasce com o padrão do plano'
 );
-select ok((select created_at <= now() from public.restaurant_settings), 'a linha tem data de criação');
+select col_default_is('public', 'restaurant_settings', 'created_at', 'now()', 'a linha nasce com a data de criação');
 -- Com `schedule` e sem turno, a loja está fechada: quem calcula isso é getStoreStatus (lib/calculations).
 select is((select count(*) from public.business_hours), 0::bigint, 'nenhum horário vem cadastrado');
 select is((select count(*) from public.delivery_zones), 0::bigint, 'nenhuma região vem cadastrada');
@@ -352,7 +352,8 @@ select pg_temp.refuses(
   pg_temp.change('restaurant_settings', format('time_zone = %L', bad)),
   'restaurant_settings', 'restaurant_settings_time_zone_check', 'fuso recusado ' || to_jsonb(bad)::text
 ) from unnest(array[
-  'BRT', 'UTC-3', 'ABC3', 'posix/America/Sao_Paulo', 'America/Nao_Existe', 'america/sao_paulo', '', 'America/Sao_Paulo '
+  'BRT', 'UTC-3', 'ABC3', 'posix/America/Sao_Paulo', 'America/Nao_Existe', 'america/sao_paulo', '', 'America/Sao_Paulo ',
+  'UTC', 'Europe/Lisbon', 'America/New_York'
 ]) as bad;
 
 select lives_ok(pg_temp.change('restaurant_settings', format('operation_mode = %L', mode)), 'modo ' || mode)
@@ -409,6 +410,7 @@ select pg_temp.refuses(
   '[{"from":"01000000","to":"019999999"}]',
   '[{"from":"01000-000","to":"01999999"}]',
   '[{"from":1000000,"to":"01999999"}]',
+  '[{"from":10000000,"to":"19999999"}]',
   '[{"from":"01000000","to":19999999}]',
   '[{"from":"0100000a","to":"01999999"}]',
   '[{"from":null,"to":"01999999"}]',
