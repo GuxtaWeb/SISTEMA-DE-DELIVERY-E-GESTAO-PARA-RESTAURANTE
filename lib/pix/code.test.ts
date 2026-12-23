@@ -38,7 +38,7 @@ test("nome e cidade sem acento, cortados, com o tamanho contado depois", () => {
     ...order,
     receiver: {
       key: KEY,
-      name: "  João   da Conceição Ãlves de Araújo Neto ",
+      name: "  João\u00a0  da Conceição Ãlves de Araújo Neto ",
       city: "Campo Limpo do Norte 🍲",
     },
   });

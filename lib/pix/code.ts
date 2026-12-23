@@ -47,6 +47,7 @@ export function buildPayload({
 const clean = (text: string, maxLength: number) =>
   text
     .normalize("NFD")
+    .replace(/\s/g, " ")
     .replace(/[^\x20-\x7e]/g, "")
     .replace(/ +/g, " ")
     .trim()

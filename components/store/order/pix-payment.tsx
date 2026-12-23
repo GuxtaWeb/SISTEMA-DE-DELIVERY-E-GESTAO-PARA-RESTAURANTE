@@ -34,8 +34,8 @@ export function PixPayment({ order, code, phone }: Props) {
           </p>
           <CopyCode key={code} code={code} />
           <p className="mt-3 text-sm text-muted-foreground">
-            Copiar o código ainda não é pagar. Falta o restaurante confirmar o
-            recebimento.
+            Copiar o código ainda não é pagar. Se você já pagou, não pague de
+            novo: falta só o restaurante confirmar o recebimento.
           </p>
         </>
       ) : (

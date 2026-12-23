@@ -2,6 +2,8 @@ const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const RANDOM = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** DDD e um celular, que começa com 9. */
 const CELLPHONE = /^[1-9]{2}9\d{8}$/;
+/** Solto ou separado como CPF. "11 90000-0083" é telefone, mesmo se a conta fechar. */
+const CPF = /^\d{3}[. ]?\d{3}[. ]?\d{3}[-/ ]?\d{2}$/;
 
 /**
  * A chave no formato do BR Code (Manual de Padrões para Iniciação do Pix,
@@ -20,7 +22,7 @@ export function normalizePixKey(text: string): string | null {
   if (!/^[0-9a-z./ -]+$/i.test(typed)) return null;
   const bare = typed.replace(/[./ -]/g, "").toUpperCase();
   if (/^\d{11}$/.test(bare)) {
-    if (isCpf(bare)) return bare;
+    if (CPF.test(typed) && hasCheckDigits(bare, 11)) return bare;
     // Com ponto ou barra, quem digitou quis escrever um documento.
     return /[./]/.test(typed) ? null : phoneKey(bare);
   }
@@ -35,10 +37,6 @@ function phoneKey(text: string): string | null {
     digits = digits.slice(2);
   }
   return CELLPHONE.test(digits) ? `+55${digits}` : null;
-}
-
-function isCpf(digits: string): boolean {
-  return hasCheckDigits(digits, 11);
 }
 
 /** O CNPJ novo aceita letras: cada caractere vale o código ASCII menos 48. */

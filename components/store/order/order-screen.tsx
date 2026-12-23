@@ -78,7 +78,8 @@ export function OrderScreen({
         <p className="max-w-[38ch] text-base/snug text-balance text-scene-muted sm:max-w-[52ch] sm:text-lg/snug">
           {nowText(order, owesPix, code !== null)}
           {scheduled &&
-            (status === "pending" || status === "confirmed") &&
+            !isCancelled &&
+            status !== "completed" &&
             ` Marcado para ${scheduled}.`}
         </p>
       </OrderStage>
@@ -96,15 +97,10 @@ export function OrderScreen({
                 {phone && <PhoneLink phone={phone} />}
               </div>
             )}
-            {scheduled && !isCancelled ? (
-              <p className="font-semibold">Marcado para {scheduled}</p>
-            ) : (
-              isWaiting &&
-              etaMinutes !== null && (
-                <p className="font-semibold">
-                  Costuma levar cerca de {etaMinutes} min
-                </p>
-              )
+            {isWaiting && !scheduled && etaMinutes !== null && (
+              <p className="font-semibold">
+                Costuma levar cerca de {etaMinutes} min
+              </p>
             )}
             <OrderProgress order={order} timeZone={timeZone} now={now} />
             <p className="text-sm text-pretty text-muted-foreground">

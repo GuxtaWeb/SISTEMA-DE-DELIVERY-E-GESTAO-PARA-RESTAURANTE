@@ -66,7 +66,7 @@ export function OrderProgress({ order, timeZone, now }: Props) {
                   className={`absolute inset-0 rounded-full border-2 ${isCurrent ? "border-primary" : isDone ? "border-foreground" : "border-dashed border-input"}`}
                 />
                 <span
-                  className={`size-full rounded-full transition-[transform,opacity] duration-360 motion-reduce:transition-none ${isDone ? "scale-100 bg-foreground opacity-100" : isCurrent ? "scale-50 bg-primary opacity-100" : "scale-0 opacity-0"}`}
+                  className={`size-full rounded-full transition-[scale,opacity] duration-360 motion-reduce:transition-none ${isDone ? "scale-100 bg-foreground opacity-100" : isCurrent ? "scale-50 bg-primary opacity-100" : "scale-0 opacity-0"}`}
                 />
                 {step === "cancelled" && (
                   <X className="absolute size-4 text-primary-foreground" />
