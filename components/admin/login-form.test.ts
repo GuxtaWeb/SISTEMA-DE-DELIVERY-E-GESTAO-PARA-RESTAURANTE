@@ -1,9 +1,30 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { LoginForm } from "./login-form";
 
-const html = renderToString(createElement(LoginForm));
+const state = vi.hoisted(() => ({
+  current: null as null | [string, () => void, boolean],
+}));
+
+// Sem navegador, é o único jeito de ver a tela com uma resposta ou enviando.
+vi.mock("react", async (importOriginal) => {
+  const react = await importOriginal<typeof import("react")>();
+  return {
+    ...react,
+    useActionState: (...args: Parameters<typeof react.useActionState>) =>
+      state.current ?? react.useActionState(...args),
+  };
+});
+
+const render = () =>
+  renderToString(createElement(LoginForm, { action: async () => "" }));
+
+let html = "";
+beforeEach(() => {
+  state.current = null;
+  html = render();
+});
 
 /** A etiqueta de abertura do primeiro elemento com o trecho dado. */
 const tag = (name: string, has: string) =>
@@ -36,14 +57,13 @@ test("cada campo tem o rótulo ligado", () => {
   }
 });
 
-test("sem JavaScript, o envio não leva a senha a lugar nenhum", () => {
+// O method="POST" só aparece com uma Server Action de verdade: provado no build.
+test("o envio nunca leva a senha no endereço, e funciona sem JavaScript", () => {
   const form = tag("form", "");
-  expect(form).toContain('method="dialog"');
+  expect(form).toContain("action=");
   expect(form).toContain("noValidate");
-  expect(form).not.toContain("action=");
-  expect(html).toMatch(
-    /<noscript>.*Para entrar, ative o JavaScript do navegador\..*<\/noscript>/,
-  );
+  expect(form).not.toMatch(/method="(get|dialog)"/i);
+  expect(html).not.toContain("<noscript>");
 });
 
 test("o lugar da resposta existe desde o começo, vazio", () => {
@@ -53,4 +73,22 @@ test("o lugar da resposta existe desde o começo, vazio", () => {
 test("um botão de entrar, sem criar conta nem recuperar senha", () => {
   expect(html).toMatch(/<button type="submit"[^>]*>Entrar<\/button>/);
   expect(html).not.toMatch(/criar conta|cadastr|esqueci|<a\b/i);
+});
+
+test("a resposta do servidor aparece no lugar dela", () => {
+  state.current = ["E-mail ou senha não conferem.", () => {}, false];
+
+  expect(render()).toMatch(
+    /<div role="alert"><p[^>]*>.*E-mail ou senha não conferem\.<\/p><\/div>/,
+  );
+});
+
+test("enviando: sem a resposta velha e com o botão ainda alcançável", () => {
+  state.current = ["E-mail ou senha não conferem.", () => {}, true];
+  html = render();
+
+  expect(html).toMatch(/<div role="alert"><\/div>/);
+  expect(html).toMatch(/<button type="submit"[^>]*>Entrando…<\/button>/);
+  expect(tag("button", "")).toContain('aria-disabled="true"');
+  expect(tag("button", "")).not.toContain('disabled=""');
 });
