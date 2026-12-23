@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
-import { OrdersSkeleton, SoundButton } from "@/components/admin/orders";
+import { OrdersSkeleton } from "@/components/admin/orders";
 import { OrdersPanel } from "@/components/admin/orders/orders-panel";
-import { AdminShell } from "@/components/admin/shell/admin-shell";
+import { AdminPage } from "@/components/admin/shell/admin-page";
 import { panelQuerySchema } from "@/lib/validations/orders";
 import { requireAdmin } from "@/services/auth";
 import { readPanelOrders } from "@/services/panel-orders";
-import { logout } from "../actions";
 
 export const metadata: Metadata = { title: "Pedidos" };
 
@@ -20,45 +19,27 @@ export default async function OrdersPage({
   searchParams,
 }: PageProps<"/admin/pedidos">) {
   // Antes do Suspense: o desvio sai como resposta, sem nada do painel.
-  const { email } = await requireAdmin();
+  await requireAdmin();
 
   return (
-    <Suspense
-      fallback={
-        <AdminShell
-          email={email}
-          logout={logout}
-          current="/admin/pedidos"
-          pendingCount={0}
-          title="Pedidos"
-          tools={<SoundButton />}
-        >
-          <OrdersSkeleton />
-        </AdminShell>
-      }
-    >
-      <FirstRead email={email} searchParams={searchParams} />
-    </Suspense>
+    <AdminPage title="Pedidos" showsAlerts={false}>
+      <Suspense fallback={<OrdersSkeleton />}>
+        <OrdersPanel initial={firstRead(searchParams)} />
+      </Suspense>
+    </AdminPage>
   );
 }
 
-async function FirstRead({
-  email,
-  searchParams,
-}: {
-  email: string;
-  searchParams: SearchParams;
-}) {
-  const { pedido } = panelQuerySchema.parse(await searchParams);
-  let initial = null;
+/** Sem esperar: quem já tem a lista a mostra antes de esta leitura chegar. */
+async function firstRead(searchParams: SearchParams) {
   try {
-    initial = await readPanelOrders({ keep: pedido });
+    const { pedido } = panelQuerySchema.parse(await searchParams);
+    return await readPanelOrders({ keep: pedido });
   } catch (error) {
     // A tela abre assim mesmo, avisa e continua tentando.
     unstable_rethrow(error);
     const { code } = error as { code?: string };
     console.error("Não foi possível ler os pedidos.", { code });
+    return null;
   }
-
-  return <OrdersPanel email={email} logout={logout} initial={initial} />;
 }

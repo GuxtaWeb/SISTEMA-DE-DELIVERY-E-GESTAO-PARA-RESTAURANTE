@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import {
   dismiss,
+  forgetOrders,
   readSeenUpTo,
   receive,
   saveSeenUpTo,
@@ -78,4 +79,13 @@ test("visto ou dispensado sai da faixa", () => {
 
   expect(dismiss(state, ["a"]).fresh).toEqual(["b"]);
   expect(dismiss(state).fresh).toEqual([]);
+});
+
+test("sem os pedidos na memória, o que já foi visto continua visto", () => {
+  const first = orderWith();
+  const forgotten = forgetOrders(watch([first]));
+
+  expect([forgotten.orders, forgotten.batch]).toEqual([[], []]);
+  const later = orderWith({ id: "novo", number: 143 });
+  expect(receive(forgotten, [first, later]).batch).toEqual([later]);
 });

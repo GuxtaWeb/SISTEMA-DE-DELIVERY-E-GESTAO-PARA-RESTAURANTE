@@ -4,7 +4,7 @@ import { PaperEdge } from "@/components/store/paper-edge";
 import { SceneTitle } from "@/components/store/scene-title";
 import { Stage } from "@/components/store/stage";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useMinute } from "@/hooks/use-store-status";
+import { useMinute } from "@/hooks/use-minute";
 import { quoteDelivery } from "@/lib/calculations/delivery";
 import { formatBRL } from "@/lib/calculations/money";
 import { toSlot } from "@/lib/calculations/store-hours";

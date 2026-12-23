@@ -69,3 +69,8 @@ export function receive(state: Arrivals, orders: AdminOrder[]): Arrivals {
 export function dismiss(state: Arrivals, ids = state.fresh): Arrivals {
   return { ...state, fresh: state.fresh.filter((id) => !ids.includes(id)) };
 }
+
+/** Apaga os pedidos da memória sem esquecer quais já foram vistos. */
+export function forgetOrders(state: Arrivals): Arrivals {
+  return { ...state, orders: [], batch: [] };
+}

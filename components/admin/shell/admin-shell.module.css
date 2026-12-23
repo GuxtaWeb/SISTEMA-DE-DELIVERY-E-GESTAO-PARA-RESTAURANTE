@@ -63,10 +63,43 @@
     max(1rem, env(safe-area-inset-left));
 }
 
-.main {
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* Guarda as telas: a à vista e as que o Next esconde. */
+.content {
+  display: flex;
   min-height: 0;
   flex: 1;
+  flex-direction: column;
   outline: none;
+}
+
+/* Relativa: sem isso, o texto só de leitor de tela escapa da rolagem. */
+.main {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+
+.expired {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  border-bottom: 1px solid var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  padding: 0.25rem max(0.75rem, env(safe-area-inset-right)) 0.25rem
+    max(1rem, env(safe-area-inset-left));
+  font-weight: 700;
 }
 
 @media (height >= 34rem) {

@@ -1,14 +1,20 @@
 import type { PanelOrders } from "@/types/order";
 import { SessionLostError } from "./feed";
 
-/** A releitura pela rota do painel. `search` é o endereço da tela. */
+/**
+ * A releitura pela rota do painel. `screen` é o endereço da tela: o pedido
+ * aberto só existe na de Pedidos.
+ */
 export async function loadOrders(
   day: string | null,
-  search: string,
+  screen: { pathname: string; search: string },
   signal: AbortSignal,
 ): Promise<PanelOrders> {
   const query = new URLSearchParams();
-  const number = new URLSearchParams(search).get("pedido");
+  const number =
+    screen.pathname === "/admin/pedidos"
+      ? new URLSearchParams(screen.search).get("pedido")
+      : null;
   if (day) query.set("dia", day);
   if (number) query.set("pedido", number);
 

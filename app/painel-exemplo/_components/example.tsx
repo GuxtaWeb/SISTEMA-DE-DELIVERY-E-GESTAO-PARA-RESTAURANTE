@@ -1,15 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { leaveGuard } from "@/components/admin/leave-guard";
 import {
   OrdersError,
   OrdersScreen,
   OrdersSkeleton,
-  SoundButton,
 } from "@/components/admin/orders";
+import { OrdersSource } from "@/components/admin/orders/orders-source";
+import { AdminPage } from "@/components/admin/shell/admin-page";
 import { AdminShell } from "@/components/admin/shell/admin-shell";
+import { navGroups, type NavGroup } from "@/components/admin/shell/nav-links";
 import { useIsBrowser } from "@/hooks/use-is-browser";
-import { countPending } from "@/lib/orders/list";
 import { nextStatus, previousStatus, canCancel } from "@/lib/orders/status";
 import type {
   AdminOrder,
@@ -18,6 +20,7 @@ import type {
   PaymentStatus,
 } from "@/types/order";
 import { makeOrder, sampleOrders } from "./data";
+import { Pieces } from "./pieces";
 
 type Screen = "orders" | "loading" | "error";
 type Outcome = "ok" | "stale" | "not_allowed" | "fail";
@@ -41,11 +44,45 @@ const CONTROLS = {
   three: "Chegar três",
   offline: "Cair a conexão",
   online: "Voltar a conexão",
+  stuck: "Falhar a leitura",
+  expire: "Vencer a entrada",
+  menu: "Menu cheio ou só o de hoje",
   stale: "Próxima mudança: recusada por outro aparelho",
   notAllowed: "Próxima mudança: não permitida",
   fail: "Próxima mudança: falha",
   outside: "Mudar um pedido por fora",
 };
+
+const icon = navGroups[0].links[0].icon;
+const fake = (href: string, label: string, isMain?: boolean) => ({
+  href,
+  label,
+  icon,
+  isMain,
+});
+
+/** O menu como vai ficar com as telas que vêm, só para ver caber. */
+const FULL_MENU: NavGroup[] = [
+  {
+    label: null,
+    links: [fake("#inicio", "Início", true), ...navGroups[0].links],
+  },
+  {
+    label: "Cardápio",
+    links: [
+      fake("#produtos", "Produtos", true),
+      fake("#categorias", "Categorias"),
+      fake("#promocoes", "Promoções"),
+    ],
+  },
+  {
+    label: "Restaurante",
+    links: [
+      fake("#clientes", "Clientes"),
+      fake("#configuracoes", "Configurações"),
+    ],
+  },
+];
 
 const delay = () => new Promise((resolve) => setTimeout(resolve, 400));
 const logout = async () =>
@@ -61,6 +98,12 @@ function Panel() {
   const [orders, setOrders] = useState(sampleOrders);
   const [screen, setScreen] = useState<Screen>("orders");
   const [isLive, setIsLive] = useState(true);
+  const [isStuck, setIsStuck] = useState(false);
+  const [isExpired, setIsExpired] = useState(false);
+  const [page, setPage] = useState<"orders" | "pieces">("orders");
+  const [isFullMenu, setIsFullMenu] = useState(false);
+  const [hash, setHash] = useState("");
+  const focusNumber = useRef<number | null>(null);
   const data = useRef(orders);
   const outcome = useRef<Outcome>("ok");
   const lastNumber = useRef(143);
@@ -163,7 +206,14 @@ function Panel() {
       one: () => arrive(1),
       three: () => arrive(3),
       offline: () => setIsLive(false),
-      online: () => setIsLive(true),
+      online: () => {
+        setIsLive(true);
+        setIsStuck(false);
+        setIsExpired(false);
+      },
+      stuck: () => setIsStuck(true),
+      expire: () => setIsExpired(true),
+      menu: () => setIsFullMenu((full) => !full),
       stale: () => (outcome.current = "stale"),
       notAllowed: () => (outcome.current = "not_allowed"),
       fail: () => (outcome.current = "fail"),
@@ -175,16 +225,48 @@ function Panel() {
     actions[key as keyof typeof CONTROLS]?.();
   }
 
+  /** O que o painel faz com o "Ver pedido" de outra tela. */
+  function openOrder({ number }: AdminOrder) {
+    leaveGuard.ask(() => {
+      focusNumber.current = number;
+      setPage("orders");
+      setScreen("orders");
+      window.history.pushState(null, "", `?pedido=${number}`);
+    });
+  }
+
+  function takeFocus(number: number) {
+    const isAsked = focusNumber.current === number;
+    if (isAsked) focusNumber.current = null;
+    return isAsked;
+  }
+
+  const hasList = screen === "orders" && !isExpired;
+  const current = hash || (page === "orders" ? "/admin/pedidos" : "");
+
   return (
     <div style={{ "--shell-height": "calc(100dvh - 3rem)" } as object}>
       <div className="flex h-12 items-center justify-between gap-2 border-b border-input bg-accent px-3 text-sm text-accent-foreground">
-        <p className="font-semibold">Pedidos de exemplo</p>
         <select
-          id="controles"
+          aria-label="Tela do exemplo"
+          value={page}
+          onChange={(event) => {
+            const next = event.target.value as typeof page;
+            leaveGuard.ask(() => {
+              setPage(next);
+              setHash("");
+            });
+          }}
+          className="h-11 min-w-0 rounded-md border border-input bg-card px-2 font-semibold text-foreground"
+        >
+          <option value="orders">Pedidos</option>
+          <option value="pieces">Peças</option>
+        </select>
+        <select
           aria-label="Controles do exemplo"
           value=""
           onChange={(event) => run(event.target.value)}
-          className="h-9 min-w-0 rounded-md border border-input bg-card px-2 text-foreground"
+          className="h-11 min-w-0 rounded-md border border-input bg-card px-2 text-foreground"
         >
           <option value="">Simular…</option>
           {Object.entries(CONTROLS).map(([key, label]) => (
@@ -194,28 +276,48 @@ function Panel() {
           ))}
         </select>
       </div>
-      <AdminShell
-        email="dona.exemplo@restaurante.exemplo"
-        logout={logout}
-        current="/admin/pedidos"
-        pendingCount={screen === "orders" ? countPending(orders) : 0}
-        title="Pedidos"
-        tools={<SoundButton />}
+      <OrdersSource
+        orders={hasList ? orders : null}
+        timeZone="America/Sao_Paulo"
+        isLive={isLive}
+        isStuck={isStuck}
+        isExpired={isExpired}
+        signOut={logout}
+        openOrder={openOrder}
+        takeFocus={takeFocus}
+        changeStatus={changeStatus}
+        changePayment={changePayment}
       >
-        {screen === "loading" ? (
-          <OrdersSkeleton />
-        ) : screen === "error" ? (
-          <OrdersError onRetry={() => setScreen("orders")} />
-        ) : (
-          <OrdersScreen
-            orders={orders}
-            timeZone="America/Sao_Paulo"
-            isLive={isLive}
-            changeStatus={changeStatus}
-            changePayment={changePayment}
-          />
-        )}
-      </AdminShell>
+        {/* Os links de mentira do menu cheio só marcam onde se está. */}
+        <div
+          onClick={(event) => {
+            const href = (event.target as Element)
+              .closest("a")
+              ?.getAttribute("href");
+            if (href?.startsWith("#") && href !== "#conteudo") setHash(href);
+          }}
+        >
+          <AdminShell
+            email="dona.exemplo@restaurante.exemplo"
+            current={current}
+            links={isFullMenu ? FULL_MENU : undefined}
+          >
+            {page === "pieces" ? (
+              <Pieces />
+            ) : (
+              <AdminPage title="Pedidos" showsAlerts={false}>
+                {screen === "loading" || isExpired ? (
+                  <OrdersSkeleton />
+                ) : screen === "error" ? (
+                  <OrdersError onRetry={() => setScreen("orders")} />
+                ) : (
+                  <OrdersScreen />
+                )}
+              </AdminPage>
+            )}
+          </AdminShell>
+        </div>
+      </OrdersSource>
     </div>
   );
 }

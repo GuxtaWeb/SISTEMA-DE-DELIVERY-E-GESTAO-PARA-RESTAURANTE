@@ -3,24 +3,29 @@ import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { orderWith } from "@/lib/orders/fixtures";
 import { OrdersScreen } from "./orders-screen";
+import { OrdersSource } from "./orders-source";
 
 vi.mock("next/navigation", async (original) => ({
   ...(await original()),
   useSearchParams: () => new URLSearchParams(),
 }));
 
-type Props = ComponentProps<typeof OrdersScreen>;
+type Props = ComponentProps<typeof OrdersSource>;
 
 const render = (props: Partial<Props> = {}) =>
   renderToString(
-    createElement(OrdersScreen, {
-      orders: [orderWith()],
-      timeZone: "America/Sao_Paulo",
-      isLive: true,
-      changeStatus: vi.fn(),
-      changePayment: vi.fn(),
-      ...props,
-    }),
+    createElement(
+      OrdersSource,
+      {
+        orders: [orderWith()],
+        timeZone: "America/Sao_Paulo",
+        isLive: true,
+        changeStatus: vi.fn(),
+        changePayment: vi.fn(),
+        ...props,
+      },
+      createElement(OrdersScreen),
+    ),
     // O React separa texto e valor com um comentário.
   ).replaceAll("<!-- -->", "");
 
