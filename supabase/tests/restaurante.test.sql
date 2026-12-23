@@ -66,6 +66,23 @@ select results_eq(
 
 -- Logo depois da migration, antes de qualquer dado de teste.
 select is((select count(*) from public.restaurant_settings), 1::bigint, 'existe uma linha de configurações');
+-- Com `schedule` e sem turno, a loja está fechada: quem calcula isso é getStoreStatus (lib/calculations).
+-- A carga da demonstração (seed.sql) traz os dela: aí não há o que provar.
+select is(
+  (select count(*) from public.business_hours, public.restaurant_settings where not is_demo),
+  0::bigint, 'nenhum horário vem cadastrado'
+);
+select is(
+  (select count(*) from public.delivery_zones, public.restaurant_settings where not is_demo),
+  0::bigint, 'nenhuma região vem cadastrada'
+);
+
+-- Começo próprio, com ou sem a carga; o rollback devolve tudo.
+delete from public.business_hours;
+delete from public.delivery_zones;
+delete from public.restaurant_settings;
+insert into public.restaurant_settings default values;
+
 select is(
   (select to_jsonb(s) - 'created_at' from public.restaurant_settings as s),
   '{"id": true, "is_demo": false, "phone": null, "whatsapp": null, "address": null, "pickup_minutes": null,
@@ -75,9 +92,6 @@ select is(
   'cada configuração nasce com o padrão do plano'
 );
 select col_default_is('public', 'restaurant_settings', 'created_at', 'now()', 'a linha nasce com a data de criação');
--- Com `schedule` e sem turno, a loja está fechada: quem calcula isso é getStoreStatus (lib/calculations).
-select is((select count(*) from public.business_hours), 0::bigint, 'nenhum horário vem cadastrado');
-select is((select count(*) from public.delivery_zones), 0::bigint, 'nenhuma região vem cadastrada');
 
 -- Linha única.
 select throws_ok('insert into public.restaurant_settings default values', '23505', null, 'segunda linha é recusada');

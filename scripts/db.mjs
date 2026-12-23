@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const COMMANDS = ["start", "stop", "reset", "test", "types"];
 const PROJECT_ROOT = fileURLToPath(new URL("..", import.meta.url));
 // Caminhos relativos a este arquivo: a CLI e o vitest instalados no projeto.
-const SUPABASE_CLI = path.join(PROJECT_ROOT, "node_modules", "supabase", "dist", "supabase.js");
+export const SUPABASE_CLI = path.join(PROJECT_ROOT, "node_modules", "supabase", "dist", "supabase.js");
 const VITEST_CLI = path.join(PROJECT_ROOT, "node_modules", "vitest", "vitest.mjs");
 
 // Atenção: a CLI publica as portas (54321 e 54322) em todas as interfaces, e não há

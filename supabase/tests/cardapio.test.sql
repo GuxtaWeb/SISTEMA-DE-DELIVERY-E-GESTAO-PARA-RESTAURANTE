@@ -70,6 +70,15 @@ select has_index(
   'produtos têm índice por categoria e ordem'
 );
 
+-- Começo vazio, com ou sem a carga (seed.sql); o rollback devolve tudo. A ordem respeita as chaves.
+delete from public.featured_slides;
+delete from public.combo_items;
+delete from public.product_option_group_links;
+delete from public.product_options;
+delete from public.product_option_groups;
+delete from public.products;
+delete from public.categories;
+
 -- Dados de teste. Ids: c = categoria, a = produto, b = grupo, d = opção, e = slide.
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'admin@example.com'),
