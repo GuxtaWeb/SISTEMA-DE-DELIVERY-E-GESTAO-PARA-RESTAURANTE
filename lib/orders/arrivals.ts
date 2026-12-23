@@ -32,20 +32,21 @@ export function watch(
 
 const SEEN_KEY = "pedidos:ultimo-numero";
 
-/** O maior número da última lista recebida neste aparelho. */
+/** O maior número da última lista recebida neste aparelho; zero se só viu vazia. */
 export function readSeenUpTo(): number | null {
   try {
-    const value = Number(localStorage.getItem(SEEN_KEY));
-    return Number.isInteger(value) && value > 0 ? value : null;
+    const value = Number.parseInt(localStorage.getItem(SEEN_KEY) ?? "", 10);
+    return value >= 0 ? value : null;
   } catch {
     return null;
   }
 }
 
 export function saveSeenUpTo(orders: AdminOrder[]) {
-  if (orders.length === 0) return;
+  // Lista vazia não apaga o que já se viu, mas conta como primeira visita.
+  if (orders.length === 0 && readSeenUpTo() !== null) return;
   try {
-    const last = Math.max(...orders.map(({ number }) => number));
+    const last = Math.max(0, ...orders.map(({ number }) => number));
     localStorage.setItem(SEEN_KEY, String(last));
   } catch {
     // Sem armazenamento, o próximo a abrir toma tudo como visto.

@@ -37,6 +37,9 @@ test("guarda o maior número da última lista; lista vazia não muda", () => {
     setItem: (key: string, value: string) => values.set(key, value),
   });
   expect(readSeenUpTo()).toBeNull();
+  // Quem abriu sem nenhum pedido também é avisado do primeiro.
+  saveSeenUpTo([]);
+  expect(readSeenUpTo()).toBe(0);
 
   saveSeenUpTo([orderWith({ number: 12 }), orderWith({ number: 9 })]);
   saveSeenUpTo([]);
