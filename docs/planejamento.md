@@ -108,7 +108,7 @@ Supabase, migrations, políticas de acesso, Storage, login do administrador e o 
 
 ### Fase 4: pedidos
 
-Checkout funcional, criação no servidor, Pix, troca de status, tempo real, tela de pedidos no painel e acompanhamento pelo cliente.
+Checkout funcional, criação no servidor, Pix, troca de status, tempo real, tela de pedidos no painel e acompanhamento pelo cliente. Os cards e os contratos entre eles estão em [Fase 4](fase-4.md).
 
 **Pronto quando:** um pedido com preço adulterado é gravado com o preço certo; clicar duas vezes cria um pedido só; loja fechada não aceita pedido; o status muda na tela do cliente sem recarregar.
 
