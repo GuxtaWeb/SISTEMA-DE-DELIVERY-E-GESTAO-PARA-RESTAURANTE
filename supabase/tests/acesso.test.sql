@@ -23,8 +23,10 @@ select is_empty(
 select results_eq(
   $$ select oid::regprocedure::text collate "default", proconfig::text collate "default" from pg_proc
      where prosecdef and pronamespace::regnamespace::text in ('public', 'private') order by 1 $$,
-  $$ values ('create_order(jsonb)', array['search_path=""']::text), ('private.is_admin()', array['search_path=""']::text) $$,
-  'as únicas security definer são create_order e private.is_admin(), com search_path vazio'
+  $$ values ('create_order(jsonb)', array['search_path=""']::text), ('get_public_order(uuid)', array['search_path=""']::text),
+    ('private.is_admin()', array['search_path=""']::text), ('set_order_status(uuid,order_status,order_status)', array['search_path=""']::text),
+    ('set_payment_status(uuid,payment_status)', array['search_path=""']::text) $$,
+  'as únicas security definer são as cinco previstas, com search_path vazio'
 );
 
 -- Visão comum lê com os direitos do dono, e a materializada não tem RLS: as duas furam as políticas.

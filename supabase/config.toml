@@ -24,9 +24,6 @@ enabled = false
 [studio]
 enabled = false
 
-[realtime]
-enabled = false
-
 [local_smtp]
 enabled = false
 
@@ -35,6 +32,10 @@ enabled = false
 
 [analytics]
 enabled = false
+
+# Só os sinais de pedido novo ou mudado (migration `andamento`).
+[realtime]
+enabled = true
 
 [storage]
 enabled = true

@@ -342,8 +342,17 @@ isOneToOne: false
             "create_order":
 { Args: { "request": Json }; Returns: Json
                            },
+"get_public_order":
+{ Args: { "token": string }; Returns: Json
+                           },
 "hit_rate_limit":
 { Args: { "max_hits": number,"rate_key": string,"window_seconds": number }; Returns: boolean
+                           },
+"set_order_status":
+{ Args: { "from_status": Database["public"]['Enums']["order_status"],"order_id": string,"to_status": Database["public"]['Enums']["order_status"] }; Returns: Json
+                           },
+"set_payment_status":
+{ Args: { "order_id": string,"to_status": Database["public"]['Enums']["payment_status"] }; Returns: Json
                            }
           }
           Enums: {
