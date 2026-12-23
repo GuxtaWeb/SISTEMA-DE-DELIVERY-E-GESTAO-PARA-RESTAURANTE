@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   // Páginas prontas com partes dinâmicas em <Suspense>. Ver docs/decisoes.md, item 8.
   cacheComponents: true,
   partialPrefetching: true,
+  // Só para `npm run check:bundle`, que faz o build sem trocar o `.next` de quem está no ar.
+  ...(process.env.BUILD_DIST_DIR && { distDir: process.env.BUILD_DIST_DIR }),
   // Com banco, o Next otimiza só as fotos do Storage dele.
   ...(supabase && {
     images: {

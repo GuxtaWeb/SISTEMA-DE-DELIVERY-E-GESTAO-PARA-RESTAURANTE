@@ -2,32 +2,8 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { cleanEnv, SUPABASE_CLI } from "@/scripts/db.mjs";
+import { readStatus } from "@/scripts/db.mjs";
 import type { Database } from "@/types/database";
-
-function readStatus() {
-  const { status, stdout } = spawnSync(
-    process.execPath,
-    [SUPABASE_CLI, "status", "--output", "json", "--agent", "no"],
-    { env: cleanEnv(process.env), encoding: "utf8" },
-  );
-  try {
-    const found = status === 0 ? JSON.parse(stdout) : {};
-    const { API_URL, PUBLISHABLE_KEY, SECRET_KEY } = found;
-    if (API_URL && PUBLISHABLE_KEY && SECRET_KEY) {
-      return {
-        url: String(API_URL),
-        publishableKey: String(PUBLISHABLE_KEY),
-        secretKey: String(SECRET_KEY),
-      };
-    }
-  } catch {
-    // O erro do JSON repetiria a saída.
-  }
-  throw new Error(
-    "Não achei o banco local: ligue o banco com npm run db:start.",
-  );
-}
 
 export const local = readStatus();
 
@@ -41,6 +17,17 @@ export const visitorClient = () => connect(local.publishableKey);
 
 /** Chave secreta: só para preparar e limpar os testes. */
 export const serviceClient = () => connect(local.secretKey);
+
+/** Direto no Postgres do banco local, para o que a API não deixa ninguém fazer. */
+export function sql(text: string) {
+  const { status, stdout, stderr } = spawnSync(
+    "docker",
+    "exec -i supabase_db_delivery-restaurante psql -U postgres -qAt -v ON_ERROR_STOP=1".split(" "),
+    { input: text, encoding: "utf8" },
+  );
+  if (status !== 0) throw new Error(`O SQL de teste falhou. ${stderr ?? ""}`);
+  return stdout.trim();
+}
 
 const accounts: string[] = [];
 
@@ -68,6 +55,21 @@ export async function createAccount(role?: "admin") {
   const session = await client.auth.signInWithPassword({ email, password });
   if (session.error) throw session.error;
   return client;
+}
+
+export async function userId(client: ReturnType<typeof visitorClient>) {
+  const { data, error } = await client.auth.getUser();
+  if (error) throw error;
+  return data.user.id;
+}
+
+/** Tira o papel e mantém a sessão de quando a conta era de administrador. */
+export async function removeRole(client: ReturnType<typeof visitorClient>) {
+  const { error } = await serviceClient()
+    .from("profiles")
+    .update({ role: "none" })
+    .eq("id", await userId(client));
+  if (error) throw error;
 }
 
 export async function deleteAccounts() {
