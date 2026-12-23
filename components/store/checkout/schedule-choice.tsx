@@ -46,6 +46,16 @@ export function ScheduleChoice({ schedule, estimate }: Props) {
     (find('[name="scheduledFor"]') ?? find('[name="when"]:checked'))?.focus();
   });
 
+  // Agendamento desligado com o foco aqui: o bloco sai inteiro, e o foco vai ao botão.
+  useLayoutEffect(() => {
+    const element = block.current;
+    const form = element?.closest("form");
+    return () => {
+      if (!element?.contains(document.activeElement)) return;
+      form?.querySelector<HTMLElement>('[type="submit"]')?.focus();
+    };
+  }, []);
+
   function choose({ at, day }: Slot) {
     setOpenDay(day);
     setValue("scheduledFor", at);

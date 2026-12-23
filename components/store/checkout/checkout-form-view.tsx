@@ -9,6 +9,7 @@ import { useStoreStatus } from "@/hooks/use-store-status";
 import { formatBRL, parseBRL } from "@/lib/calculations/money";
 import { getStoreStatus, hasSlots } from "@/lib/calculations/store-hours";
 import { describeBlocker } from "@/lib/checkout/blocker";
+import { slotGoneText } from "@/lib/checkout/schedule";
 import { announce } from "@/lib/utils/announce";
 import type { CartLine } from "@/types/cart";
 import type { CheckoutDetails, CheckoutForm } from "@/types/checkout";
@@ -75,7 +76,10 @@ export function CheckoutFormView({
   // O total novo é o do banco: a página pode estar atrasada.
   const totalCents = isConfirming ? confirmation.totalCents : totals.totalCents;
   const notice =
-    answer?.message ??
+    // A resposta atualiza a loja: o agendamento pode ter saído junto com o horário.
+    (answer?.field === "scheduledFor"
+      ? slotGoneText({ isOffered: canSchedule, isOpen: schedule.isOpen })
+      : answer?.message) ??
     (isConfirming && !blocker ? confirmation.message : null);
   // Redesenhar faz o useStoreStatus reler o relógio.
   const [, rereadClock] = useReducer((count: number) => count + 1, 0);
@@ -270,7 +274,8 @@ export function CheckoutFormView({
 
 /**
  * Vai ao primeiro campo da lista na ordem da tela; num grupo, ao marcado. O
- * setFocus do formulário iria sempre ao primeiro rádio registrado.
+ * setFocus do formulário iria sempre ao primeiro rádio registrado. Se o campo já
+ * saiu da tela, vai ao botão.
  */
 function focusFirst(form: HTMLFormElement | null, fields: string[]) {
   const inputs = [...(form?.elements ?? [])].filter(
@@ -285,7 +290,10 @@ function focusFirst(form: HTMLFormElement | null, fields: string[]) {
     inputs.some(({ name }) => name === field) ? field : alias[field],
   );
   const first = inputs.find(({ name }) => wanted.includes(name));
-  if (!first) return;
+  if (!first) {
+    form?.querySelector<HTMLElement>('[type="submit"]')?.focus();
+    return;
+  }
   // Horário recusado ainda aparece marcado neste instante: vai ao primeiro.
   const checked =
     first.name !== "scheduledFor" &&

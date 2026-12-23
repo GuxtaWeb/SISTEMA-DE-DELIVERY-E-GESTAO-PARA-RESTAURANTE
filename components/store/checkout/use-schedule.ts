@@ -8,10 +8,9 @@ import {
   toSlot,
   type Slot,
 } from "@/lib/calculations/store-hours";
-import { leadMinutes } from "@/lib/checkout/schedule";
+import { leadMinutes, slotGoneText } from "@/lib/checkout/schedule";
 import { describeSlot } from "@/lib/restaurant/hours-text";
 import { announce } from "@/lib/utils/announce";
-import { SLOT_GONE } from "@/lib/validations/checkout";
 import type { CheckoutForm } from "@/types/checkout";
 import type { DeliveryQuote, Operation, Restaurant } from "@/types/restaurant";
 
@@ -80,8 +79,9 @@ export function useSchedule(
 
     setValue("scheduledFor", "");
     if (when === "later" || !isOpen) {
-      setError("scheduledFor", { message: SLOT_GONE });
-      announce(SLOT_GONE);
+      const message = slotGoneText({ isOffered, isOpen });
+      setError("scheduledFor", { message });
+      announce(message);
     }
   }, [
     destination,
@@ -89,6 +89,7 @@ export function useSchedule(
     now,
     chosen,
     when,
+    isOffered,
     isOpen,
     operation,
     setValue,
