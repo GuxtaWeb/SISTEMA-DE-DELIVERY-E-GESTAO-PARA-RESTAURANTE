@@ -335,7 +335,7 @@ test("turnos, inclusive os que passam da meia-noite, em três fusos", () => {
 test("região: faixas sobrepostas, empate, limites e bairro escrito de vários jeitos", () => {
   const range = (from: string, to: string) => `{"from":"${from}","to":"${to}"}`;
   const zone = (name: string, ranges: string[], neighborhoods: string[], sort: number, extra = "null, null, true, '2030-01-01'") =>
-    `('${name}', '[${ranges.join(",")}]', array[${neighborhoods.map((n) => `$n$${n}$n$`).join(",")}]::text[], ${sort}, ${extra})`;
+    `'${name}', '[${ranges.join(",")}]', array[${neighborhoods.map((n) => `$n$${n}$n$`).join(",")}]::text[], ${sort}, ${extra}`;
   const ceps = [
     "00999999", "01000000", "01000499", "01000500", "01000600", "01000601", "01999999", "02000000",
     "02000050", "03000050", "04000000", "05000000", "09999999", "10000000",
@@ -347,17 +347,18 @@ test("região: faixas sobrepostas, empate, limites e bairro escrito de vários j
   ];
   const addresses = ceps.flatMap((cep) => names.map((neighborhood) => ({ cep, neighborhood })));
 
+  // Nos empates, o id aponta para a região errada: só a ordem certa acerta.
   const [rows, answer, normalized] = scenario(`
-    insert into public.delivery_zones (name, cep_ranges, neighborhoods, sort_order, fee_cents, min_order_cents, is_active, created_at) values
+    insert into public.delivery_zones (id, name, cep_ranges, neighborhoods, sort_order, fee_cents, min_order_cents, is_active, created_at) values
       ${[
         zone("Larga", [range("01000000", "01999999")], ["Jardim São Paulo", "Repetido"], 0),
         zone("Estreita", [range("01000000", "01000600")], ["Parque das Nações"], 5, "100, 200, true, '2030-01-01'"),
         zone("Inativa", [range("01000500", "01000500")], ["Inativo"], 0, "1, 1, false, '2030-01-01'"),
         zone("Empate depois", [range("02000000", "02000100")], ["D´Ávila", "Vl. Nova"], 2),
         zone("Empate antes", [range("02000000", "02000100")], ["Sta Rita", "Sto. Amaro", "Repetido"], 1),
-        zone("Mais antiga", [range("03000000", "03000100")], ["Residencial Sol", "Açaí", "Vila Nova"], 3, "0, 0, true, '2029-01-01'"),
         zone("Mais nova", [range("03000000", "03000100")], ["São José", "Açaí"], 3),
-      ].join(",")};
+        zone("Mais antiga", [range("03000000", "03000100")], ["Residencial Sol", "Açaí", "Vila Nova"], 3, "0, 0, true, '2029-01-01'"),
+      ].map((values, n) => `('00000000-0000-4000-8000-00000000000${n}', ${values})`).join(",")};
     ${READ_ROWS}
     select jsonb_agg(to_jsonb(z) order by n)
       from jsonb_array_elements(${literal(addresses)}) with ordinality as t (a, n)

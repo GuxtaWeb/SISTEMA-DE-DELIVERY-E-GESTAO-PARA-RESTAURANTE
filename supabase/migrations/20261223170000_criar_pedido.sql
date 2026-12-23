@@ -193,7 +193,7 @@ begin
     -- Sem o fuso no texto, valeria o do servidor; e o cast aceitaria "now" e "infinity".
     when coalesce(jsonb_typeof(request -> 'scheduled_for'), 'null') <> 'null'
       and (jsonb_typeof(request -> 'scheduled_for') <> 'string'
-        or request ->> 'scheduled_for' !~ '^\d{4}-\d\d-\d\dT.+(Z|[+-]\d\d:\d\d)$')
+        or request ->> 'scheduled_for' !~ '^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)$')
       then 'scheduled_for'
     when jsonb_typeof(request -> 'items') is distinct from 'array' or request -> 'items' = '[]' then 'items'
   end;

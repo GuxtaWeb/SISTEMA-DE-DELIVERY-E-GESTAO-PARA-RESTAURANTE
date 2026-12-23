@@ -2,7 +2,7 @@
 -- agendamento. O instante é escolhido aqui, por private.place_order.
 begin;
 
-select plan(130);
+select plan(132);
 
 -- Sem a demonstração: só os dados daqui. O rollback devolve tudo.
 delete from public.orders;
@@ -197,6 +197,7 @@ select what, request from (values
   ('sem bairro', pg_temp.req('{"address":{"cep":"01000000","street":"a","number":"1"}}')),
   ('complemento que não é texto', pg_temp.req('{"address":{"cep":"01000000","street":"a","number":"1","neighborhood":"b","complement":1}}')),
   ('data sem fuso', pg_temp.req('{"scheduled_for":"2030-03-07T20:00:00"}')),
+  ('data com texto no meio', pg_temp.req('{"scheduled_for":"2030-03-07Tsegredo+00:00"}')),
   ('data "infinity"', pg_temp.req('{"scheduled_for":"infinity"}')),
   ('sem itens', pg_temp.req() - 'items'),
   ('lista de itens vazia', pg_temp.req('{"items":[]}')),
@@ -269,6 +270,12 @@ select is(
   pg_temp.place(pg_temp.req(pg_temp.items_of(2))), pg_temp.refused('below_minimum', '{"missing_cents":1000}'),
   'recusa abaixo do mínimo, dizendo quanto falta'
 );
+update public.delivery_zones set min_order_cents = 1500;
+select is(
+  pg_temp.place(pg_temp.req(pg_temp.items_of(2))), pg_temp.refused('below_minimum', '{"missing_cents":500}'),
+  'a taxa de 700 não ajuda a chegar no mínimo'
+);
+update public.delivery_zones set min_order_cents = 2000;
 select is(
   pg_temp.place(pg_temp.req('{"change_for_cents":6899}')), pg_temp.refused('change', '{"total_cents":6900}'),
   'recusa troco para menos que o total'
