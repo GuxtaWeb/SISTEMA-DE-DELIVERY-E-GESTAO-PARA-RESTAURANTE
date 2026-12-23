@@ -1,0 +1,188 @@
+import { describe, expect, test, vi } from "vitest";
+import type { Cart, CartItem } from "@/types/cart";
+import type { Catalog, Product } from "@/types/catalog";
+import { createCatalogStore, needsCheck } from "./catalog-store";
+
+const item = (productId: string): CartItem => ({
+  productId,
+  options: [],
+  note: "",
+  quantity: 1,
+});
+
+/** Só o id importa para saber o que saiu. */
+const menu = (...ids: string[]): Catalog => ({
+  categories: [],
+  products: ids.map((id) => ({ id }) as Product),
+});
+
+const PAGE = "/api/catalogo";
+const NOW = "/api/catalogo/agora";
+
+type Request = Parameters<typeof createCatalogStore>[0];
+
+/** O servidor, em memória. Null é erro HTTP. */
+function server(page: Catalog | null, now: Catalog | null = page) {
+  const answers = { [PAGE]: page, [NOW]: now };
+  const request = vi.fn<Request>(async (url) => {
+    const catalog = answers[url as keyof typeof answers];
+    return catalog
+      ? Response.json(catalog)
+      : new Response(null, { status: 503 });
+  });
+  const urls = () => request.mock.calls.map(([url]) => url);
+  return { answers, request, urls };
+}
+
+async function loaded(api: ReturnType<typeof server>) {
+  const store = createCatalogStore(api.request);
+  await store.load();
+  return store;
+}
+
+describe("createCatalogStore", () => {
+  test("começa sem cardápio e sem buscar nada", () => {
+    const api = server(menu("a"));
+    const store = createCatalogStore(api.request);
+
+    expect(store.get()).toEqual({
+      status: "idle",
+      catalog: null,
+      checked: null,
+    });
+    expect(api.request).not.toHaveBeenCalled();
+  });
+
+  test("busca o cardápio uma vez por visita, sem o cache do navegador", async () => {
+    const api = server(menu("a"));
+    const store = await loaded(api);
+    await store.load();
+
+    expect(api.request.mock.calls).toEqual([[PAGE, { cache: "no-cache" }]]);
+    expect(store.get()).toEqual({
+      status: "ready",
+      catalog: menu("a"),
+      checked: null,
+    });
+  });
+
+  test("carrinho com tudo no cardápio não busca nem avisa ninguém", async () => {
+    const api = server(menu("a"));
+    const store = await loaded(api);
+    const listener = vi.fn();
+    store.subscribe(listener);
+
+    await store.check([item("a")]);
+
+    expect(api.urls()).toEqual([PAGE]);
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  test("prato novo posto por outra aba não é dado como fora", async () => {
+    const api = server(menu("a"), menu("a", "novo"));
+    const store = await loaded(api);
+    const cart = [item("a"), item("novo")];
+
+    await store.check(cart);
+
+    expect(api.request).toHaveBeenLastCalledWith(NOW, { cache: "no-store" });
+    const { catalog, checked } = store.get();
+    expect(checked).toBe(cart);
+    expect(catalog).toEqual(menu("a", "novo"));
+    expect(needsCheck(cart, catalog!, checked)).toBe(false);
+  });
+
+  test("prato removido só é dado como fora depois da conferência", async () => {
+    const api = server(menu("a"));
+    const store = await loaded(api);
+    const cart = [item("a"), item("saiu")];
+    const before = store.get();
+    expect(needsCheck(cart, before.catalog!, before.checked)).toBe(true);
+
+    await store.check(cart);
+    await store.check(cart);
+
+    const { catalog, checked } = store.get();
+    expect(checked).toBe(cart);
+    expect(needsCheck(cart, catalog!, checked)).toBe(false);
+    expect(api.urls()).toEqual([PAGE, NOW]);
+  });
+
+  test("cardápio vazio conferido agora é resposta válida", async () => {
+    const api = server(menu("a"), menu());
+    const store = await loaded(api);
+    const cart = [item("a"), item("b")];
+
+    await store.check(cart);
+
+    expect(store.get()).toEqual({
+      status: "ready",
+      catalog: menu(),
+      checked: cart,
+    });
+  });
+
+  test("falha na conferência não vira laço, e retry recomeça", async () => {
+    const api = server(menu("a"), null);
+    const store = await loaded(api);
+    const cart = [item("novo")];
+
+    await store.check(cart);
+    await store.check(cart);
+
+    expect(store.get()).toEqual({
+      status: "failed",
+      catalog: null,
+      checked: null,
+    });
+    expect(api.urls()).toEqual([PAGE, NOW]);
+
+    api.answers[NOW] = menu("a", "novo");
+    await store.load();
+    await store.check(cart);
+
+    expect(api.urls()).toEqual([PAGE, NOW, PAGE, NOW]);
+    expect(store.get().checked).toBe(cart);
+  });
+
+  test("falha na primeira busca também espera o retry", async () => {
+    const api = server(null);
+    const store = await loaded(api);
+    await store.check([item("a")]);
+
+    expect(store.get().status).toBe("failed");
+    expect(api.urls()).toEqual([PAGE]);
+  });
+
+  test("carrinho que muda durante a busca é conferido de novo", async () => {
+    const api = server(menu("a"));
+    const store = await loaded(api);
+    const first: Cart = [item("x")];
+    const second: Cart = [item("x"), item("y")];
+
+    const pending = store.check(first);
+    expect(store.get()).toMatchObject({ status: "loading", catalog: null });
+    await store.check(second);
+    await pending;
+
+    const { catalog, checked } = store.get();
+    expect(checked).toBe(first);
+    expect(needsCheck(second, catalog!, checked)).toBe(true);
+
+    await store.check(second);
+
+    expect(store.get().checked).toBe(second);
+    expect(api.urls()).toEqual([PAGE, NOW, NOW]);
+  });
+
+  test("chamadas simultâneas não duplicam requisições", async () => {
+    const api = server(menu("a"));
+    const store = createCatalogStore(api.request);
+    const cart = [item("x")];
+
+    await Promise.all([store.load(), store.load()]);
+    await Promise.all([store.check(cart), store.check(cart), store.load()]);
+
+    expect(api.urls()).toEqual([PAGE, NOW]);
+  });
+});
