@@ -1,0 +1,141 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { getSecretKey } from "@/lib/supabase/secret";
+import { createClient } from "@/lib/supabase/server";
+import { readPublicEnv, reportClosed } from "@/lib/supabase/session";
+import type { LoginForm } from "@/lib/validations/login";
+import { canProceed } from "./rate-limit";
+
+export type SignInResult =
+  | "ok"
+  | "mismatch"
+  | "blocked"
+  | "closed"
+  | "unavailable";
+
+type Client = Awaited<ReturnType<typeof createClient>>["supabase"];
+
+const LOGIN_LIMIT = { maxHits: 10, windowSeconds: 15 * 60 };
+
+/** Além das públicas, entrar exige a chave secreta: é ela que conta as tentativas. */
+function readLoginEnv() {
+  const env = readPublicEnv();
+  try {
+    getSecretKey();
+    return env;
+  } catch (error) {
+    reportClosed(error);
+    return null;
+  }
+}
+
+/** Nunca o erro inteiro: a mensagem pode trazer e-mail ou token. */
+function report(message: string, error: unknown) {
+  const { code, status } = (error ?? {}) as { code?: string; status?: number };
+  console.error(message, { code, status });
+}
+
+/** O papel vem do banco, com o token da própria pessoa. */
+function readProfile(supabase: Client, id: string) {
+  return supabase.from("profiles").select("role").eq("id", id).maybeSingle();
+}
+
+/** Só este aparelho; a falha não muda a resposta de quem chamou. */
+async function endSession(supabase: Client) {
+  try {
+    await supabase.auth.signOut({ scope: "local" });
+  } catch (error) {
+    report("Não foi possível encerrar a sessão.", error);
+  }
+}
+
+export function isLoginOpen(): boolean {
+  return readLoginEnv() !== null;
+}
+
+export async function signIn({
+  email,
+  password,
+}: LoginForm): Promise<SignInResult> {
+  const env = readLoginEnv();
+  if (!env) return "closed";
+  // Antes da senha: a tentativa conta mesmo que o resto falhe.
+  const allowed = await canProceed("login", LOGIN_LIMIT);
+  if (!allowed) return allowed === null ? "unavailable" : "blocked";
+
+  let opened: Client | undefined;
+  try {
+    // Os cookies ficam retidos até o papel ser conferido.
+    const { supabase, saveCookies } = await createClient(env, {
+      holdCookies: true,
+    });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) {
+      report("O login foi recusado.", error);
+      if (error.status === 429) return "blocked";
+      // Sem status ou 0 é rede. O resto não revela se a conta existe.
+      return !error.status || error.status >= 500 ? "unavailable" : "mismatch";
+    }
+
+    opened = supabase;
+    const profile = await readProfile(supabase, data.user.id);
+    if (profile.error) {
+      report("Não foi possível ler o papel da conta.", profile.error);
+      await endSession(supabase);
+      return "unavailable";
+    }
+    if (profile.data?.role !== "admin") {
+      await endSession(supabase);
+      return "mismatch";
+    }
+
+    saveCookies();
+    return "ok";
+  } catch (error) {
+    report("Não foi possível conferir a entrada.", error);
+    if (opened) await endSession(opened);
+    return "unavailable";
+  }
+}
+
+export async function signOut(): Promise<void> {
+  const env = readPublicEnv();
+  if (!env) return;
+  const { supabase } = await createClient(env);
+  await endSession(supabase);
+}
+
+export async function getAdmin(): Promise<{
+  id: string;
+  email: string;
+} | null> {
+  // Sem isto, um build sem as variáveis deixaria o desvio pronto para sempre.
+  await connection();
+  const env = readPublicEnv();
+  if (!env) return null;
+
+  try {
+    const { supabase } = await createClient(env);
+    const { data } = await supabase.auth.getClaims();
+    if (!data?.claims) return null;
+
+    const { sub: id, email = "" } = data.claims;
+    const profile = await readProfile(supabase, id);
+    if (profile.error) {
+      report("Não foi possível ler o papel da conta.", profile.error);
+      return null;
+    }
+    return profile.data?.role === "admin" ? { id, email } : null;
+  } catch (error) {
+    report("Não foi possível conferir quem está no painel.", error);
+    return null;
+  }
+}
+
+export async function requireAdmin() {
+  return (await getAdmin()) ?? redirect("/admin/login");
+}
