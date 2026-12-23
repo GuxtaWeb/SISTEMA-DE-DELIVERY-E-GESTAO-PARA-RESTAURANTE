@@ -5,7 +5,153 @@ export type Database = {
   
   "public": {
           Tables: {
-            "profiles": {
+            "categories": {
+                  Row: {
+                    "created_at": string,"description": string,"id": string,"is_active": boolean,"name": string,"scene": Database["public"]['Enums']["scene_id"],"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description": string,"id"?: string,"is_active"?: boolean,"name": string,"scene": Database["public"]['Enums']["scene_id"],"slug": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"scene"?: Database["public"]['Enums']["scene_id"],"slug"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"combo_items": {
+                  Row: {
+                    "combo_id": string,"created_at": string,"product_id": string,"quantity": number,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "combo_id": string,"created_at"?: string,"product_id": string,"quantity": number,"sort_order"?: number
+                  }
+                  Update: {
+                    "combo_id"?: string,"created_at"?: string,"product_id"?: string,"quantity"?: number,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "combo_items_combo_id_fkey"
+      columns: ["combo_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "combo_items_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"featured_slides": {
+                  Row: {
+                    "category_id": string | null,"created_at": string,"description": string,"eyebrow": string,"id": string,"image_height": number | null,"image_path": string | null,"image_width": number | null,"ingredients": NonNullable<Json>,"is_active": boolean,"particles": NonNullable<Json>,"primary_label": string,"product_id": string | null,"scene": Database["public"]['Enums']["scene_id"],"secondary_label": string | null,"sort_order": number,"title": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id"?: string | null,"created_at"?: string,"description": string,"eyebrow": string,"id"?: string,"image_height"?: number | null,"image_path"?: string | null,"image_width"?: number | null,"ingredients"?: NonNullable<Json>,"is_active"?: boolean,"particles"?: NonNullable<Json>,"primary_label": string,"product_id"?: string | null,"scene": Database["public"]['Enums']["scene_id"],"secondary_label"?: string | null,"sort_order"?: number,"title": (string)[]
+                  }
+                  Update: {
+                    "category_id"?: string | null,"created_at"?: string,"description"?: string,"eyebrow"?: string,"id"?: string,"image_height"?: number | null,"image_path"?: string | null,"image_width"?: number | null,"ingredients"?: NonNullable<Json>,"is_active"?: boolean,"particles"?: NonNullable<Json>,"primary_label"?: string,"product_id"?: string | null,"scene"?: Database["public"]['Enums']["scene_id"],"secondary_label"?: string | null,"sort_order"?: number,"title"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "featured_slides_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "featured_slides_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_option_group_links": {
+                  Row: {
+                    "created_at": string,"group_id": string,"product_id": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id": string,"product_id": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string,"product_id"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_option_group_links_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "product_option_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_option_group_links_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_option_groups": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": Database["public"]['Enums']["option_group_kind"],"max_select": number,"min_select": number,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["option_group_kind"],"max_select": number,"min_select": number,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["option_group_kind"],"max_select"?: number,"min_select"?: number,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"product_options": {
+                  Row: {
+                    "created_at": string,"group_id": string,"id": string,"image_height": number | null,"image_path": string | null,"image_width": number | null,"is_available": boolean,"max_quantity": number,"name": string,"price_cents": number,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"group_id": string,"id"?: string,"image_height"?: number | null,"image_path"?: string | null,"image_width"?: number | null,"is_available"?: boolean,"max_quantity"?: number,"name": string,"price_cents": number,"sort_order"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"group_id"?: string,"id"?: string,"image_height"?: number | null,"image_path"?: string | null,"image_width"?: number | null,"is_available"?: boolean,"max_quantity"?: number,"name"?: string,"price_cents"?: number,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_options_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "product_option_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "badge": string | null,"category_id": string,"created_at": string,"description": string,"id": string,"image_height": number | null,"image_path": string | null,"image_width": number | null,"is_active": boolean,"is_available": boolean,"is_best_seller": boolean,"is_featured": boolean,"kind": Database["public"]['Enums']["product_kind"],"name": string,"price_cents": number,"promo_ends_at": string | null,"promo_price_cents": number | null,"promo_starts_at": string | null,"scene": Database["public"]['Enums']["scene_id"] | null,"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "badge"?: string | null,"category_id": string,"created_at"?: string,"description": string,"id"?: string,"image_height"?: number | null,"image_path"?: string | null,"image_width"?: number | null,"is_active"?: boolean,"is_available"?: boolean,"is_best_seller"?: boolean,"is_featured"?: boolean,"kind"?: Database["public"]['Enums']["product_kind"],"name": string,"price_cents": number,"promo_ends_at"?: string | null,"promo_price_cents"?: number | null,"promo_starts_at"?: string | null,"scene"?: Database["public"]['Enums']["scene_id"] | null,"slug": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "badge"?: string | null,"category_id"?: string,"created_at"?: string,"description"?: string,"id"?: string,"image_height"?: number | null,"image_path"?: string | null,"image_width"?: number | null,"is_active"?: boolean,"is_available"?: boolean,"is_best_seller"?: boolean,"is_featured"?: boolean,"kind"?: Database["public"]['Enums']["product_kind"],"name"?: string,"price_cents"?: number,"promo_ends_at"?: string | null,"promo_price_cents"?: number | null,"promo_starts_at"?: string | null,"scene"?: Database["public"]['Enums']["scene_id"] | null,"slug"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
                   Row: {
                     "created_at": string,"id": string,"role": Database["public"]['Enums']["user_role"]
                   }
@@ -28,7 +174,7 @@ export type Database = {
             [_ in never]: never
           }
           Enums: {
-            "user_role": "none"|"admin"
+            "option_group_kind": "size"|"extra"|"removal","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -144,7 +290,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "user_role": ["none", "admin"]
+            "option_group_kind": ["size", "extra", "removal"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
           }
         }
 } as const
