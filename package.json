@@ -13,11 +13,13 @@
     "db:stop": "node scripts/db.mjs stop",
     "db:reset": "node scripts/db.mjs reset",
     "db:test": "node scripts/db.mjs test",
-    "db:types": "node scripts/db.mjs types"
+    "db:types": "node scripts/db.mjs types",
+    "criar-admin": "node scripts/criar-admin.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@hookform/resolvers": "^7.0.25",
+    "@supabase/supabase-js": "^2.121.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "gsap": "^3.15.1",
