@@ -234,3 +234,17 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Decisão.** Tudo o que é do restaurante fica no painel, inclusive nome, logotipo, entrega e chave Pix. O banco de verdade começa vazio, e o primeiro acesso mostra o que falta para abrir.
 - **Descartado.** Carregar o cardápio por nós, em uma transação só, como a Fase 3 previa.
 - **Preço.** A loja de verdade só abre depois da Fase 5. Chaves do Supabase, domínio e conta de cada administrador continuam com quem cuida do sistema.
+
+## 34. Horário marcado segue os turnos, e não o botão
+
+- **Problema.** Em "sempre aberto", o banco aceitava um pedido marcado para as 4h da manhã. O botão manual fala de agora, não de amanhã.
+- **Decisão.** O horário marcado precisa cair em um turno, qualquer que seja o modo. Com a loja fechada pelo botão, também não se agenda. A antecedência é só da tela: o banco não recusa quem demorou um pouco no checkout.
+- **Descartado.** Exigir no banco a antecedência e a meia hora exata.
+- **Preço.** Quem burlar a tela consegue marcar 19:07, ou para daqui a pouco. O restaurante vê o horário e decide. Restaurante sem turno cadastrado não tem horário para oferecer.
+
+## 35. A chave do pedido vence em 4 horas
+
+- **Problema.** A chave que impede pedido repetido ficava no aparelho para sempre. Quem perdesse a resposta e voltasse dias depois seria levado ao pedido antigo. E, se a loja fechasse logo após a queda, o botão bloqueado escondia que o pedido tinha entrado.
+- **Decisão.** A chave vence 4 horas depois do último envio ou do horário marcado. Antes disso, abrir o checkout procura o pedido e leva a pessoa até ele.
+- **Descartado.** Vencer em minutos, que abriria espaço para pedido duplicado.
+- **Preço.** Quem só volta depois das 4 horas faz um pedido novo, sem aviso do antigo.

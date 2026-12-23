@@ -1,6 +1,6 @@
 # Fase 4: pedidos
 
-O checkout passa a gravar pedidos de verdade, o dono os vê chegar no painel e o cliente acompanha pelo link. São nove cards, todos no banco local; nenhum depende do dono.
+O checkout passa a gravar pedidos de verdade, o dono os vê chegar no painel e o cliente acompanha pelo link. São nove cards, todos no banco local; nenhum depende do dono. **Os nove estão prontos.** O que sobrou está na [seção 6](#6-o-que-fica-para-as-próximas-fases).
 
 **Pronto quando:** um pedido com preço adulterado é gravado com o preço certo; clicar duas vezes cria um pedido só; loja fechada não aceita pedido; o status muda na tela do cliente sem recarregar.
 
@@ -127,7 +127,7 @@ entrada  key uuid, seen_total_cents
          fulfillment delivery|pickup
          address {cep, street, number, neighborhood, complement?, reference?} ou null
          payment pix|cash|card, change_for_cents?
-         scheduled_for?
+         scheduled_for?   só dentro de um turno, com fuso no texto
          items [{product_id, quantity, note?, options [{option_id, quantity}]}]
 
 saída    {result: "created",       number, public_token}
@@ -180,3 +180,25 @@ Cada etapa grava o próprio horário. Voltar apaga o horário da etapa desfeita.
 | Telefone que já existe não troca o nome do cadastro | Quem digitasse o telefone de outra pessoa mudaria o nome dela | O pedido guarda o nome digitado; o cadastro, o primeiro |
 | Sem QR do Pix | Quase todos compram pelo celular, onde não dá para ler a própria tela | No computador, o cliente copia o código |
 | Loja de demonstração com banco aceita pedidos | É como se testa tudo antes da abertura | O aviso de demonstração aparece também na página do pedido |
+
+## 6. O que fica para as próximas fases
+
+**Antes de abrir a loja, com o dono**
+
+- Levar as migrations `criar_pedido`, `andamento` e `agendamento` ao Supabase de verdade, com a autorização dele. Antes, conferir se o Realtime está ligado: sem `realtime.messages`, a migration `andamento` falha; sem `realtime.send`, passa, mas nenhum sinal sai.
+- Entrar no painel e fazer um pedido com o banco de verdade.
+- Um Pix de valor baixo com a chave real. O código foi conferido por outro leitor, nunca por um aplicativo de banco.
+
+**Fase 5, painel**
+
+- A tela da chave Pix pede e guarda o **tipo** da chave. Telefone sem tipo pode ser lido como CPF.
+- Ligar o agendamento e limitar os dias: o banco aceita qualquer número positivo, e um valor enorme pesa na tela.
+- Salvar configurações descarta a cópia guardada (`updateTag`). Sem isso, loja reaberta pode aparecer fechada por até 1 hora.
+- O aviso de pedido novo só existe na tela de Pedidos. Para valer nas outras, a escuta sobe para a moldura do painel.
+- Tela nova no menu é uma linha em `components/admin/shell/nav-links.ts`.
+- Quem reescrever `price_order` leva junto a troca da migration `agendamento`; o teste dela acusa se faltar.
+
+**Fase 7, testes**
+
+- Limite de chamadas nas rotas que só leem.
+- Ainda sem prova: celular e tablet de verdade, som do painel, leitor de tela, Safari e Firefox, virada da meia-noite com o painel aberto e renovação do acesso depois de 1 hora.

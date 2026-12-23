@@ -9,8 +9,9 @@ O projeto é construído em sete fases.
 - **Fase 1, pronta:** planejamento, arquitetura, identidade visual e as regras de dinheiro, horário e região de entrega.
 - **Fase 2, pronta:** a loja, com banner, cardápio, produto, carrinho e checkout.
 - **Fase 3, quase pronta:** banco de dados, permissões, fotos, entrada do administrador e a loja lendo do banco. O projeto de verdade no Supabase tem as tabelas e as permissões, ainda sem cardápio; falta testar a entrada no painel com ele.
+- **Fase 4, pronta no banco local:** o checkout grava o pedido, o painel o recebe na hora, e o cliente acompanha pelo link, com Pix e agendamento. Falta levar as tabelas e funções novas ao Supabase de verdade.
 
-O cardápio é de **demonstração**, e um aviso diz isso em todas as páginas. O checkout confere tudo, mas **ainda não envia o pedido a ninguém**: isso é a Fase 4. O painel já tem entrada, mas as telas dele chegam nas Fases 4 a 6. O que entra em cada uma está em [docs/planejamento.md](docs/planejamento.md).
+O cardápio é de **demonstração**, e um aviso diz isso em todas as páginas. Sem banco ligado, a loja abre, mas não aceita pedidos. O painel já tem a tela de pedidos; cadastros e configurações chegam na Fase 5, e o financeiro, na 6. O que entra em cada uma está em [docs/planejamento.md](docs/planejamento.md).
 
 ## Ver a loja
 
@@ -24,7 +25,7 @@ npm ci
 npm run dev
 ```
 
-Abra <http://localhost:3100>. Para experimentar o checkout, use o CEP de exemplo 12345-678. O quadro da identidade visual fica em <http://localhost:3100/identidade> e só existe em desenvolvimento.
+Abra <http://localhost:3100>. Para experimentar o checkout, use o CEP de exemplo 12345-678. Para o pedido ser gravado, [ligue o banco local](#ligar-o-banco-local). O quadro da identidade visual fica em <http://localhost:3100/identidade> e só existe em desenvolvimento.
 
 ## Ligar o banco local
 
@@ -70,7 +71,7 @@ npx supabase status -o env
 npm run criar-admin
 ```
 
-**8.** Se o `npm run dev` já estava aberto, feche com Ctrl+C e abra de novo. A loja agora lê do banco, e o painel fica em <http://localhost:3100/admin>.
+**8.** Se o `npm run dev` já estava aberto, feche com Ctrl+C e abra de novo. A loja agora lê do banco, aceita pedidos, e o painel fica em <http://localhost:3100/admin>. Para ver tudo funcionando, deixe o painel aberto em uma janela e faça um pedido em outra.
 
 **9.** Confira se as permissões do banco estão certas:
 
@@ -117,7 +118,7 @@ Para voltar à loja sem banco, apague os valores das três variáveis no `.env.l
 | `npm run lint` | Confere o estilo do código |
 | `npm run db:start`, `db:stop` | Liga e desliga o banco local |
 | `npm run db:reset` | Recria o banco local, com a demonstração e as fotos |
-| `npm run db:test` | Provas do banco local: tabelas, permissões, fotos e limite de tentativas |
+| `npm run db:test` | Provas do banco local: tabelas, permissões, fotos, limite de tentativas e pedidos. Rode sozinho e sem pedidos de teste no banco |
 | `npm run db:types` | Atualiza `types/database.ts` depois de mudar uma tabela |
 | `npm run db:test:remoto` | Provas de permissão que não gravam nada, no banco do `.env.local`. Serve para o banco de verdade |
 | `npm run check:bundle` | Prova que a chave secreta não vai ao navegador. Precisa do banco local ligado |
@@ -131,16 +132,17 @@ Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o ban
 | --- | --- |
 | `app/(store)` | Páginas da loja |
 | `app/admin` | Entrada e páginas do painel |
+| `app/(store)/pedido-exemplo`, `app/painel-exemplo` | A página do pedido e o painel com dados inventados, só em desenvolvimento |
 | `app/api/catalogo` | O cardápio em JSON, para o carrinho |
 | `components/brand` | Símbolo, logotipo e o tacho |
 | `components/animations` | Fundo das cenas, vapor, explosão do banner e o prato que voa até o carrinho |
-| `components/store` | As telas da loja, uma pasta por parte: `banner`, `home`, `menu`, `product`, `cart`, `checkout` |
+| `components/store` | As telas da loja, uma pasta por parte: `banner`, `home`, `menu`, `product`, `cart`, `checkout`, `order` |
 | `components/admin` | As telas do painel |
 | `components/ui` | Base do shadcn/ui e campos de formulário |
 | `config` | Marca, fontes, menu e endereço do site |
 | `hooks` | O que a tela precisa saber do navegador |
-| `lib` | Regras de negócio, com testes ao lado: dinheiro, horário, entrega, cardápio, carrinho e checkout. Em `lib/supabase`, as conexões com o banco |
-| `services` | De onde vêm os dados: `services/db` lê o banco e `services/demo` é o cardápio de exemplo |
+| `lib` | Regras de negócio, com testes ao lado: dinheiro, horário, entrega, cardápio, carrinho, checkout, pedidos e Pix. Em `lib/supabase`, as conexões com o banco |
+| `services` | De onde vêm os dados: `services/db` lê o banco, `services/demo` é o cardápio de exemplo, `services/orders.ts` cria o pedido e `services/panel-orders.ts` lê os do painel |
 | `scripts` | Os comandos do banco, do administrador e da chave |
 | `supabase` | Tabelas e permissões (`migrations`), a demonstração (`seed.sql`) e as provas em SQL (`tests`) |
 | `tests/db` | Provas do banco pela API, como um visitante ou um invasor faria |
@@ -169,7 +171,7 @@ Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 
 - [Planejamento](docs/planejamento.md): fases, telas, lacunas do pedido, custos e riscos
 - [Fase 3](docs/fase-3.md): banco, login e segurança, em cards, e o que ela deixa para as próximas fases
-- [Fase 4](docs/fase-4.md): a etapa em andamento: pedidos, Pix, painel e acompanhamento
+- [Fase 4](docs/fase-4.md): pedidos, Pix, painel, acompanhamento e agendamento, e o que ela deixa para as próximas fases
 - [Arquitetura](docs/arquitetura.md): banco, caminho do pedido, dinheiro, segurança, desempenho
 - [Decisões](docs/decisoes.md): o que foi escolhido, o que foi descartado e por quê
 - [Identidade visual](docs/identidade-visual.md): cenas, letras, superfícies e especificação das fotos

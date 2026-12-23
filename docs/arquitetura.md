@@ -46,6 +46,8 @@ O tamanho combina com o problema: um restaurante, dezenas ou centenas de pedidos
 | Prato que parece ter saído do cardápio | `/api/catalogo/agora`, que lê o banco na hora | O carrinho só tira um prato depois de confirmar ([decisão 30](decisoes.md)) |
 | Aberto ou fechado, status do pedido | Servidor, a cada visita, em `<Suspense>` | Mudam com o relógio |
 | Criar pedido | Server Action, que chama uma função no Postgres | O preço definitivo fica fora do alcance do navegador |
+| Status do pedido com a página aberta | `/pedido/[id]/agora` e `/admin/pedidos/lista` | Rotas, e não ações: sem rede, a tela guarda o que tinha, e uma consulta presa não trava os botões |
+| Envio que ficou sem resposta | `/checkout/enviado` | Acha o pedido pela chave guardada no aparelho, mesmo com a loja fechada ([decisão 35](decisoes.md)) |
 | Alterações do painel | Server Action com a sessão do administrador | A ação confere a permissão e o banco confere de novo |
 | Sessão e redirecionamento | `proxy.ts` | Renova a sessão e manda para o login. É conforto, não é a trava |
 
@@ -61,12 +63,14 @@ app/
     page.tsx          início                                       1 → 2
     cardapio/  produto/[slug]/  carrinho/  checkout/               2
     pedido/[id]/      confirmação e acompanhamento                 4
+    pedido-exemplo/   a mesma página, só em desenvolvimento        4
     identidade/       quadro da identidade, só em desenvolvimento  1
   admin/              painel, com layout e tema próprios           3
     login/                                                         3
     (painel)/         rotas com a guarda de administrador          3 a 6
   api/catalogo/       o cardápio em JSON, para o carrinho          2
     agora/            o mesmo, lido do banco na hora               3
+  painel-exemplo/     o painel com dados inventados, idem          4
   api/webhooks/       reservado para pagamento automático          futuro
 components/
   brand/              símbolo, logotipo, tacho                     1
@@ -179,8 +183,10 @@ sequenceDiagram
 
 - O navegador envia o **que** quer comprar, nunca **quanto custa**. O "total visto" serve só para comparar; jamais é gravado.
 - `create_order` só pode ser executada com a chave secreta do servidor. Quem chamar a API pública do banco recebe erro de permissão.
-- A chave única nasce com o checkout. Se a internet cair e o cliente tentar de novo, volta o mesmo pedido.
+- A chave única nasce com o checkout. Se a internet cair e o cliente tentar de novo, volta o mesmo pedido. Ela vence 4 horas depois do último envio ou, no pedido marcado, 4 horas depois do horário marcado ([decisão 35](decisoes.md)).
+- Do carrinho só sai o que foi no pedido: o que entrou por outra aba fica.
 - Pix nasce com pagamento **pendente**. Só o administrador marca como recebido.
+- **Horário marcado** cai sempre dentro de um turno, mesmo com a loja em "sempre aberto", e até o limite de dias. A tela oferece de meia em meia hora, a partir do tempo de preparo ou entrega; o banco exige só que esteja no futuro e no turno ([decisão 34](decisoes.md)).
 
 ### Status
 
@@ -253,7 +259,7 @@ A taxa é a da região; se ela não tiver, vale a taxa padrão. O mesmo vale par
 
 ## 8. Segurança
 
-Cada operação passa por três travas independentes: validação na Server Action, permissão na Server Action e RLS no banco. Uma falha em uma delas não abre o sistema. A coluna do servidor descreve também as funções das Fases 4 e 6, que ainda não existem: hoje ninguém escreve pedidos pela API, nem com a chave secreta.
+Cada operação passa por três travas independentes: validação na Server Action, permissão na Server Action e RLS no banco. Uma falha em uma delas não abre o sistema. Pedidos só mudam por função: ninguém escreve nas tabelas deles pela API, nem com a chave secreta.
 
 | Tabelas | Visitante | Administrador | Servidor com chave secreta |
 | --- | --- | --- | --- |
@@ -266,13 +272,13 @@ Cada operação passa por três travas independentes: validação na Server Acti
 | Arquivos do Storage | Abre pelo endereço, não lista | Lista, envia e apaga; só webp, avif, jpeg e png, até 10 MiB | |
 
 - **Administrador** é quem tem `role = 'admin'` em `profiles`, e não quem apenas conseguiu entrar. O cadastro público fica desligado no Supabase.
-- **Entrada no painel**: e-mail errado, senha errada e conta sem papel recebem a mesma resposta, que nunca sai antes de 500 ms. O navegador só recebe a sessão depois de o papel ser conferido, e o papel é lido do banco de novo a cada página e a cada ação, por `requireAdmin()`. Quem perde o papel sai no clique seguinte.
+- **Entrada no painel**: e-mail errado, senha errada e conta sem papel recebem a mesma resposta, que nunca sai antes de 500 ms. O navegador só recebe a sessão depois de o papel ser conferido, e o papel é lido do banco de novo a cada página e a cada ação, por `requireAdmin()`. Quem perde o papel sai no clique seguinte. Se o banco não responde, nada é mostrado nem mudado, mas a pessoa não é mandada para a entrada: a tela aberta fica e tenta de novo.
 - **Tirar o papel de alguém**: não há comando. No painel do Supabase, abra a tabela `profiles` e mude `role` para `none`.
 - **Sessão copiada**: "Sair" encerra a sessão, mas um cookie copiado antes disso vale até vencer, em no máximo 1 hora.
 - **Promoção agendada**: quem souber consultar a API do banco vê o preço antes de ela começar. A loja só o mostra na data.
 - **Pedido do cliente**: a página abre pelo código secreto do link, com 122 bits aleatórios. Ela mostra itens, valores e status, sem telefone nem endereço completo, porque links são repassados.
 - **Endereço salvo** fica só no aparelho do cliente. O sistema nunca devolve um endereço a quem digita um telefone: qualquer um descobriria onde o outro mora.
-- **Limite de tentativas** no login, 10 por IP a cada 15 minutos; na Fase 4, também no envio do pedido e na consulta de região. O IP é o último de `x-forwarded-for`, o que a Vercel escreve, e é guardado como resumo feito com a chave secreta, nunca em texto.
+- **Limite de tentativas** por IP, a cada 15 minutos: 10 na entrada do painel e 20 no envio de pedidos. As rotas que só leem ainda não têm limite; entram na Fase 7. O IP é o último de `x-forwarded-for`, o que a Vercel escreve, e é guardado como resumo feito com a chave secreta, nunca em texto.
 - **Texto do cliente** (nome, observação) é sempre exibido como texto, nunca como HTML. No CSV, células que começam com `=`, `+`, `-` ou `@` são neutralizadas, porque o Excel as executaria como fórmula.
 
 Variáveis de ambiente, com modelo em `.env.example`:
@@ -288,14 +294,14 @@ A chave secreta é a sucessora da antiga `service_role`, que o Supabase [aposent
 
 ## 9. Cache e tempo real
 
-As páginas da loja são geradas uma vez e servidas prontas. Cada leitura do banco leva uma etiqueta: `catalogo`, `vitrine`, `configuracoes` ou `entrega`. A cópia vale até a próxima virada de promoção, entre 1 minuto e 1 hora: mudança feita direto no banco aparece sozinha nesse prazo. Quando as telas do painel chegarem, na Fase 5, salvar um produto chamará `updateTag('catalogo')`, e a próxima visita já verá a mudança. Com o banco fora do ar, a última versão boa continua servida.
+As páginas da loja são geradas uma vez e servidas prontas. Cada leitura do banco leva uma etiqueta: `catalogo`, `vitrine`, `configuracoes` ou `entrega`. A cópia vale até a próxima virada de promoção, entre 1 minuto e 1 hora: mudança feita direto no banco aparece sozinha nesse prazo. Pedido recusado por loja fechada ou por horário descarta a cópia das configurações na hora. Quando as telas de cadastro chegarem, na Fase 5, salvar um produto chamará `updateTag('catalogo')`, e a próxima visita já verá a mudança. Com o banco fora do ar, a última versão boa continua servida.
 
 | Tela | Como fica atualizada |
 | --- | --- |
-| Painel de pedidos | Realtime do Supabase sob a permissão do administrador, com consulta a cada 30 s como reserva |
-| Página do pedido | Recebe só um sinal de "mudou" e busca o status no servidor; consulta a cada 30 s como reserva |
+| Painel de pedidos | Canal `painel`, que só administrador escuta, com um token de curta duração; consulta a cada 30 s como reserva |
+| Página do pedido | Canal `pedido:<código do link>`; consulta a cada 30 s como reserva. Aba escondida não consulta |
 
-O sinal enviado ao cliente não carrega dado nenhum. Se alguém interceptar, não aprende nada.
+Nos dois, o sinal diz só "mudou", e a tela busca o resto no servidor. Se alguém interceptar, não aprende nada. Falha no sinal nunca impede o pedido de ser gravado.
 
 ## 10. Animação e desempenho
 
@@ -334,11 +340,13 @@ Regras que garantem isso:
 
 | Falha | O que o cliente ou o dono vê |
 | --- | --- |
-| Banco fora do ar | O cardápio continua no ar. Finalizar mostra o aviso e o WhatsApp do restaurante; o carrinho fica guardado |
+| Banco fora do ar | O cardápio continua no ar. Finalizar mostra o aviso e o telefone do restaurante; o carrinho fica guardado |
+| Banco fora do ar com o painel aberto | A tela fica como está, avisa e se acerta sozinha quando ele volta |
 | Banco fora do ar ao publicar | A publicação nova falha, e a que está no ar continua |
 | Banco fora do ar ao entrar no painel | A tela diz que não foi possível entrar agora, sem culpar a senha |
 | Tempo real cai | A consulta periódica continua e um selo avisa "atualizando a cada 30 segundos" |
-| Internet cai ao finalizar | Tentar de novo não duplica o pedido |
+| Internet cai ao finalizar | Tentar de novo não duplica o pedido. Se ele já tinha entrado, a pessoa é levada até ele |
+| O horário marcado vence com o checkout aberto | A tela avisa e pede outro; o resto do formulário fica |
 | Produto sem foto | Entra o tacho ilustrado |
 | Foto não baixa | Ela some, sem ícone quebrado; ficam a cor da cena, o nome e o preço |
 | JavaScript desligado | O primeiro slide e o cardápio aparecem. Uma faixa avisa que montar o pedido precisa dele |
@@ -349,8 +357,8 @@ Regras que garantem isso:
 | Nível | Ferramenta | O que cobre |
 | --- | --- | --- |
 | Regras de negócio | Vitest | Dinheiro, totais, horário, região, status, financeiro, contraste das cenas |
-| Banco, em SQL | pgTAP no Supabase local, em `supabase/tests` | Tabelas e RLS; na Fase 4, `create_order` e igualdade entre a conta do SQL e a do TypeScript |
-| Banco, pela API | Vitest, em `tests/db` | Visitante, conta comum e ex-administrador tentam ler pedidos, mudar preços, virar administrador, criar conta e enviar foto |
+| Banco, em SQL | pgTAP no Supabase local, em `supabase/tests` | Tabelas, RLS, `create_order`, troca de status e agendamento |
+| Banco, pela API | Vitest, em `tests/db` | Visitante, conta comum e ex-administrador tentam ler pedidos, mudar preços, virar administrador, criar conta e enviar foto. Também o pedido do checkout ao painel, o tempo real e a igualdade entre a conta do SQL e a do TypeScript |
 | Chave secreta | `npm run check:bundle` | Um build com um marcador no lugar da chave, e a busca dele em tudo o que saiu |
 | Fluxos | Playwright, em tela de celular e de computador | Comprar, acompanhar, administrar, adulterar preço |
 | Desempenho e acessibilidade | Lighthouse e axe | Orçamento acima, teclado, contraste |
