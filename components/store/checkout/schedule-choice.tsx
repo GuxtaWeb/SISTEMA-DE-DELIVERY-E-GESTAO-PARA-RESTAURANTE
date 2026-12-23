@@ -1,5 +1,5 @@
 import { CalendarClock, Clock } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useFormContext } from "react-hook-form";
 import { ChoiceCard } from "@/components/ui/choice-card";
 import { FieldError } from "@/components/ui/field";
@@ -35,6 +35,17 @@ export function ScheduleChoice({ schedule, estimate }: Props) {
   const forgive = () => clearErrors(["when", "scheduledFor"]);
   const card = register("when", { onChange: forgive });
 
+  // O horário em foco pode vencer ou sair: sem isto, o foco cairia no começo da página.
+  const block = useRef<HTMLDivElement>(null);
+  const focused = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!focused.current || focused.current.isConnected) return;
+    focused.current = null;
+    block.current
+      ?.querySelector<HTMLInputElement>('[name="scheduledFor"], [name="when"]:checked')
+      ?.focus();
+  });
+
   function choose({ at, day }: Slot) {
     setOpenDay(day);
     setValue("scheduledFor", at);
@@ -44,7 +55,14 @@ export function ScheduleChoice({ schedule, estimate }: Props) {
   }
 
   return (
-    <div className="mt-8 animate-rise">
+    <div
+      ref={block}
+      onFocus={({ target }) => (focused.current = target)}
+      onBlur={({ target }) => {
+        if (target.isConnected) focused.current = null;
+      }}
+      className="mt-8 animate-rise"
+    >
       <h3 id={id} className={TITLE}>
         Para quando?
       </h3>
@@ -112,7 +130,8 @@ export function ScheduleChoice({ schedule, estimate }: Props) {
                       onChange={() => choose(slot)}
                       className="px-1 text-center leading-tight"
                     >
-                      {formatTime(slot.time)}
+                      {/* "meia-noite" não cabe na ficha. */}
+                      {slot.time === "00:00" ? "0h" : formatTime(slot.time)}
                     </Chip>
                   ))}
               </div>

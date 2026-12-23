@@ -5,6 +5,7 @@ import { paymentText } from "@/lib/orders/payment";
 import { statusText } from "@/lib/orders/status";
 import {
   formatOrderTime,
+  formatScheduled,
   formatWaiting,
   waitingMinutes,
 } from "@/lib/orders/time";
@@ -93,7 +94,7 @@ function OrderRow({
                 aria-hidden="true"
               />
               <span className="sr-only">, marcado </span>
-              Para {formatOrderTime(order.scheduledFor, timeZone, now)}
+              Para {formatScheduled(order.scheduledFor, timeZone, now)}
             </span>
           ) : isOpen && now !== null ? (
             <span

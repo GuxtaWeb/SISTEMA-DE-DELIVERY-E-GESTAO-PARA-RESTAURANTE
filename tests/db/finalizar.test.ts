@@ -1,5 +1,5 @@
 // A ação do checkout de verdade contra o banco local, e a leitura do que ela gravou.
-// Só o que o Next daria é falso: os cabeçalhos do pedido.
+// Só o que o Next daria é falso: os cabeçalhos do pedido e o aviso de cache velho.
 import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { placeOrder } from "@/app/(store)/checkout/actions";
@@ -13,6 +13,7 @@ import { local, serviceClient, sql } from "./local-supabase";
 const ip = vi.hoisted(
   () => `203.0.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`,
 );
+vi.mock("next/cache", async (original) => ({ ...(await original<object>()), updateTag: vi.fn() }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": ip }),
   cookies: async () => ({ getAll: () => [] }),

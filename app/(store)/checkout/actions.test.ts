@@ -5,7 +5,10 @@ const fake = vi.hoisted(() => ({
   canProceed: vi.fn(),
   createOrder: vi.fn(),
   readOrder: vi.fn(),
+  updateTag: vi.fn(),
 }));
+
+vi.mock("next/cache", () => ({ updateTag: fake.updateTag }));
 
 vi.mock("@/services/rate-limit", () => ({ canProceed: fake.canProceed }));
 vi.mock("@/app/(store)/pedido/[id]/read-order", () => ({
@@ -55,6 +58,18 @@ test("conta a tentativa e grava o que foi conferido", async () => {
     windowSeconds: 900,
   });
   expect(fake.createOrder).toHaveBeenCalledWith(order);
+});
+
+test.each([
+  ["closed", 1],
+  ["schedule", 1],
+  ["payment", 0],
+])("recusa %s relê os horários da loja: %i", async (reason, times) => {
+  fake.updateTag.mockReset();
+  fake.createOrder.mockResolvedValue({ result: "refused", reason });
+
+  await placeOrder(order);
+  expect(fake.updateTag).toHaveBeenCalledTimes(times);
 });
 
 test("pedido que já existia volta com o que ele levou, se der para ler", async () => {

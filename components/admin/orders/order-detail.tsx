@@ -13,6 +13,7 @@ import {
 import { statusText } from "@/lib/orders/status";
 import {
   formatOrderTime,
+  formatScheduled,
   formatWaiting,
   waitingMinutes,
 } from "@/lib/orders/time";
@@ -84,7 +85,7 @@ export function OrderDetail({
                 strokeWidth={2}
                 aria-hidden="true"
               />
-              Marcado para {formatOrderTime(order.scheduledFor, timeZone, now)}
+              Marcado para {formatScheduled(order.scheduledFor, timeZone, now)}
             </span>
           )}
           <span className="block text-muted-foreground tabular-nums">

@@ -1,6 +1,8 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { readOrder } from "@/app/(store)/pedido/[id]/read-order";
+import { cacheTags } from "@/config/cache-tags";
 import { orderSchema } from "@/lib/validations/order";
 import { createOrder } from "@/services/orders";
 import { canProceed } from "@/services/rate-limit";
@@ -43,6 +45,13 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   }
 
   const result = await createOrder(order.data);
+  // A tela ofereceu o que o banco já não aceita: volta com os horários de agora.
+  if (
+    result.result === "refused" &&
+    (result.reason === "closed" || result.reason === "schedule")
+  ) {
+    updateTag(cacheTags.settings);
+  }
   return result.result === "existing"
     ? { ...result, items: await readItems(result.token) }
     : result;
