@@ -219,23 +219,33 @@ describe("createCatalogStore", () => {
     expect(api.urls()).toEqual([PAGE]);
   });
 
-  test("carrinho que muda durante a busca é conferido de novo", async () => {
+  test("carrinho que muda durante a busca é conferido em seguida", async () => {
     const api = server(menu("a"));
     const store = await loaded(api);
-    const first: Cart = [item("x")];
     const second: Cart = [item("x"), item("y")];
 
-    const pending = store.check(first);
+    const pending = store.check([item("x")]);
     await store.check(second);
     await pending;
 
-    const { catalog, checked } = store.get();
-    expect(checked).toBe(first);
-    expect(needsCheck(second, catalog!, checked)).toBe(true);
-
-    await store.check(second);
-
     expect(store.get().checked).toBe(second);
+    expect(api.urls()).toEqual([PAGE, NOW, NOW]);
+  });
+
+  test("falha com prato conhecido não esquece o que chegou depois", async () => {
+    const soldOut = {
+      categories: [],
+      products: [dish("a", { isAvailable: false })],
+    };
+    const api = server(soldOut, null);
+    const store = await loaded(api);
+
+    const pending = store.check([item("a")]);
+    await store.check([item("a"), item("novo")]);
+    await pending;
+
+    // Sem isto, o carrinho ficaria no esqueleto, sem "Tentar de novo".
+    expect(store.get().status).toBe("failed");
     expect(api.urls()).toEqual([PAGE, NOW, NOW]);
   });
 

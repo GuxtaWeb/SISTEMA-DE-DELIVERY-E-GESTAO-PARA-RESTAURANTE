@@ -36,7 +36,9 @@ export function createCatalogStore(
   request: (url: string, init: RequestInit) => Promise<Response>,
 ) {
   const state = createStore<CatalogState>(() => idleCatalog);
-  let isChecking = false;
+  let checking: Cart | null = null;
+  /** O carrinho que mudou durante a conferência. */
+  let waiting: Cart | null = null;
 
   /** Null é falha. */
   async function fetchCatalog(
@@ -59,9 +61,32 @@ export function createCatalogStore(
     );
   }
 
+  /** A página pronta pode estar atrasada: confirma no banco o que destoa. */
+  async function check(cart: Cart): Promise<void> {
+    if (checking) {
+      if (cart !== checking) waiting = cart;
+      return;
+    }
+    const { catalog, checked } = state.get();
+    if (!catalog || checked === cart) return;
+    const isMissing = needsCheck(cart, catalog, checked);
+    if (!isMissing && !hasProblem(cart, catalog)) return;
+
+    checking = cart;
+    const current = await fetchCatalog("/api/catalogo/agora", "no-store");
+    checking = null;
+    // Sem resposta, prato conhecido segue com o que já se sabia dele.
+    if (current || isMissing) finish(current, cart);
+
+    const next = waiting;
+    waiting = null;
+    if (next) await check(next);
+  }
+
   return {
     get: state.get,
     subscribe: state.subscribe,
+    check,
     /** Uma vez por visita. Depois de falha, é a nova tentativa. */
     async load() {
       const { status } = state.get();
@@ -69,19 +94,6 @@ export function createCatalogStore(
       state.set({ status: "loading", catalog: null, checked: null });
       // Sem "no-cache", o navegador serviria a cópia velha, com preço velho.
       finish(await fetchCatalog("/api/catalogo", "no-cache"), null);
-    },
-    /** A página pronta pode estar atrasada: confirma no banco o que destoa. */
-    async check(cart: Cart) {
-      const { catalog, checked } = state.get();
-      if (!catalog || isChecking || checked === cart) return;
-      const isMissing = needsCheck(cart, catalog, checked);
-      if (!isMissing && !hasProblem(cart, catalog)) return;
-
-      isChecking = true;
-      const current = await fetchCatalog("/api/catalogo/agora", "no-store");
-      isChecking = false;
-      // Sem resposta, prato conhecido segue com o que já se sabia dele.
-      if (current || isMissing) finish(current, cart);
     },
   };
 }
