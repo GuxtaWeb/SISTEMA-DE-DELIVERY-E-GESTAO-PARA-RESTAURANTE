@@ -19,10 +19,10 @@ export const visitorClient = () => connect(local.publishableKey);
 export const serviceClient = () => connect(local.secretKey);
 
 /** Direto no Postgres do banco local, para o que a API não deixa ninguém fazer. */
-export function sql(text: string) {
+export function sql(text: string, user = "postgres") {
   const { status, stdout, stderr } = spawnSync(
     "docker",
-    "exec -i supabase_db_delivery-restaurante psql -U postgres -qAt -v ON_ERROR_STOP=1".split(" "),
+    `exec -i supabase_db_delivery-restaurante psql -U ${user} -d postgres -qAt -v ON_ERROR_STOP=1`.split(" "),
     { input: text, encoding: "utf8" },
   );
   if (status !== 0) throw new Error(`O SQL de teste falhou. ${stderr ?? ""}`);
