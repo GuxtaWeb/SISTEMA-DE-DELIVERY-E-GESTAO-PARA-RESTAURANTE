@@ -2,7 +2,7 @@
 
 Cada registro diz o problema, a escolha, o que foi descartado e o preço que se paga. Quando uma decisão mudar, o registro antigo recebe "Substituída por" e o novo entra no fim.
 
-Todas **aceitas em 22/12/2026**: da 1 à 16 na Fase 1, da 17 em diante na Fase 2.
+Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2. Da 27 em diante, **aceitas em 23/12/2026**, na Fase 3.
 
 ## 1. Um aplicativo só para loja e painel
 
@@ -58,7 +58,7 @@ Todas **aceitas em 22/12/2026**: da 1 à 16 na Fase 1, da 17 em diante na Fase 2
 - **Problema.** A loja precisa abrir rápido sempre, e a mudança de preço precisa aparecer na hora.
 - **Decisão.** `use cache` com `cacheTag` nas leituras públicas e `updateTag` ao salvar no painel.
 - **Descartado.** Consultar o banco a cada visita: mais lento, mais caro e fora do ar junto com o banco. Atualizar a cada X minutos: preço velho na tela.
-- **Preço.** Mudança feita direto no banco, fora do painel, não aparece sozinha.
+- **Preço.** Mudança feita direto no banco, fora do painel, não aparece sozinha. Substituída neste ponto pela decisão 27.
 
 ## 9. Desconto é preço promocional
 
@@ -107,7 +107,7 @@ Todas **aceitas em 22/12/2026**: da 1 à 16 na Fase 1, da 17 em diante na Fase 2
 - **Problema.** Com dois layouts raiz, o Next.js não sabe qual usar em um endereço que não existe.
 - **Decisão.** Uma rota que captura o que sobrou, `app/(store)/[...rest]`, responde com a página 404 da loja.
 - **Descartado.** `global-not-found`: ainda é experimental na versão 16.5.
-- **Preço.** Um arquivo a mais. O código 404 sai certo, mas o conteúdo só aparece depois que o JavaScript carrega: é como o Next.js trata `notFound()`. Quando o recurso ficar estável, a rota sai.
+- **Preço.** Um arquivo a mais. O código 404 sai certo, mas o conteúdo só aparece depois que o JavaScript carrega: é como o Next.js trata `notFound()`. Quando o recurso ficar estável, a rota sai. Para os endereços do painel, substituída pela decisão 29.
 
 ## 16. Fonte dos títulos dentro do projeto
 
@@ -185,3 +185,45 @@ Todas **aceitas em 22/12/2026**: da 1 à 16 na Fase 1, da 17 em diante na Fase 2
 - **Decisão.** A leitura fica liberada, cada página pede para não ser listada e o mapa do site não é anunciado. Mudar `isProvisional` em `config/brand.ts` libera tudo de uma vez.
 - **Descartado.** Bloquear só pelo `robots.txt`.
 - **Preço.** Esquecer essa mudança deixaria a loja fora do Google. Ela está na lista da Fase 7.
+
+## 27. A cópia das páginas vence em até uma hora
+
+- **Problema.** Até as telas do painel existirem, o cardápio é mudado direto no banco, e a etiqueta sozinha não percebe. Promoção também começa e termina sem ninguém salvar nada.
+- **Decisão.** Cada leitura vale até a próxima virada de promoção, entre 1 minuto e 1 hora. As etiquetas continuam, para o painel atualizar na hora.
+- **Descartado.** Só etiquetas, como na decisão 8: promoção vencida ficaria na tela.
+- **Preço.** Até 1 hora de espera quando a mudança é feita fora do painel.
+
+## 28. Com banco, nunca a demonstração
+
+- **Problema.** Se a leitura do banco falhasse e a loja mostrasse o cardápio de exemplo, alguém poderia pedir um prato que não existe.
+- **Decisão.** `services/source.ts` decide uma vez: sem nenhuma variável do Supabase, demonstração; com as duas, só o banco, e falha é erro; com uma só, erro. Quando a marca deixar de ser provisória, ficar sem banco para o build.
+- **Descartado.** Demonstração como reserva.
+- **Preço.** Uma publicação nova falha se o banco estiver fora do ar. A que está no ar continua.
+
+## 29. O painel tem a própria página 404
+
+- **Problema.** Endereço inexistente do painel caía na 404 da loja e contava a quem não entrou quais telas existem.
+- **Decisão.** `app/admin/(painel)/[...rest]` confere o administrador antes de responder. Quem não entrou vai sempre para a entrada; quem entrou vê a 404 do painel.
+- **Descartado.** Uma 404 só para as duas áreas.
+- **Preço.** Mais dois arquivos.
+
+## 30. O carrinho confere no banco antes de tirar um prato
+
+- **Problema.** O cardápio do carrinho é uma cópia de até 1 hora. Um prato recém-criado pareceria ter saído do cardápio e seria apagado do carrinho.
+- **Decisão.** Quando um prato falta, está esgotado ou mudou de opções, o carrinho pergunta a `/api/catalogo/agora`, que lê o banco na hora. Sem resposta, nada é tirado.
+- **Descartado.** Ler sempre na hora: tornaria a loja lenta e dependente do banco a cada visita.
+- **Preço.** Uma rota pública que consulta o banco e ainda não tem limite de chamadas. Entra na Fase 7.
+
+## 31. A entrada não diz por que recusou
+
+- **Problema.** Mensagem ou demora diferente para "e-mail não existe" revela quem tem conta.
+- **Decisão.** A mesma resposta para e-mail errado, senha errada e conta sem papel, com piso de 500 ms. O papel fica no banco, não no token, e é lido a cada página.
+- **Descartado.** Papel dentro do token: quem perdesse o acesso continuaria entrando até ele vencer.
+- **Preço.** Uma consulta a mais por página do painel. Quem erra o e-mail não é avisado de qual campo errou.
+
+## 32. Provas que não gravam, para o banco de verdade
+
+- **Problema.** Provar que ninguém muda um preço exige tentar mudar. Com uma tranca aberta, a tentativa estragaria o banco do restaurante.
+- **Decisão.** As provas que tentam gravar rodam só no banco local. No de verdade rodam as que não alcançam nenhuma linha, e só com a chave publicável.
+- **Descartado.** Rodar tudo no banco de verdade e desfazer depois: uma queda no meio deixaria a sujeira.
+- **Preço.** Dois conjuntos de provas para manter.

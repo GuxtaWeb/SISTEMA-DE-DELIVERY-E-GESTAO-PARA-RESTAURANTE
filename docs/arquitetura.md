@@ -43,6 +43,7 @@ O tamanho combina com o problema: um restaurante, dezenas ou centenas de pedidos
 | Páginas da loja | Server Components, já prontas na rede da Vercel | Abrem rápido e aparecem no Google |
 | Banner, carrinho, busca, formulários | Client Components pequenos | Precisam de toque e estado |
 | Nome e preço no carrinho | `/api/catalogo`, buscado uma vez por visita | O aparelho guarda só a escolha ([decisão 19](decisoes.md)) |
+| Prato que parece ter saído do cardápio | `/api/catalogo/agora`, que lê o banco na hora | O carrinho só tira um prato depois de confirmar ([decisão 30](decisoes.md)) |
 | Aberto ou fechado, status do pedido | Servidor, a cada visita, em `<Suspense>` | Mudam com o relógio |
 | Criar pedido | Server Action, que chama uma função no Postgres | O preço definitivo fica fora do alcance do navegador |
 | Alterações do painel | Server Action com a sessão do administrador | A ação confere a permissão e o banco confere de novo |
@@ -63,15 +64,17 @@ app/
     identidade/       quadro da identidade, só em desenvolvimento  1
   admin/              painel, com layout e tema próprios           3
     login/                                                         3
-    (painel)/         rotas com a guarda de administrador          4 a 6
+    (painel)/         rotas com a guarda de administrador          3 a 6
   api/catalogo/       o cardápio em JSON, para o carrinho          2
+    agora/            o mesmo, lido do banco na hora               3
   api/webhooks/       reservado para pagamento automático          futuro
 components/
   brand/              símbolo, logotipo, tacho                     1
   animations/         fundo de cena, explosão do banner, voo       1 → 2
   store/              uma pasta por parte da loja                  1 → 2
   ui/                 base do shadcn/ui e campos de formulário     1 → 2
-  admin/  charts/                                                  4 a 6
+  admin/              entrada e telas do painel                    3 a 6
+  charts/                                                          6
 config/               marca, fontes, menu e endereço do site       1 → 2
 hooks/                o que a tela precisa saber do navegador      2
 lib/
@@ -83,12 +86,19 @@ lib/
   checkout/           troco, endereço e o que impede de finalizar  2
   restaurant/         horário e entrega em palavras                2
   validations/        esquemas Zod usados no formulário e no servidor   2
-  supabase/           clientes: navegador, servidor, público, secreto   3
+  share-image/        imagem de compartilhamento de cada prato     3
+  supabase/           conexões: pública, com sessão e secreta      3
   utils/                                                           1 → 2
 services/             única camada que fala com o banco            2 → 6
+  source.ts           escolhe entre banco e demonstração           3
+  db/                 lê o banco e converte para os tipos da loja  3
+  auth.ts  rate-limit.ts  entrada do painel e limite de tentativas 3
   demo/               cardápio de exemplo, para quando não há banco 2 → 7
 types/                tipos do domínio; tipos gerados do banco     1 → 3
-supabase/migrations/                                               3
+supabase/             migrations, demonstração e provas em SQL     3
+tests/db/             provas do banco pela API                     3
+scripts/              comandos do banco, do administrador e da chave 3
+proxy.ts              renova a sessão do painel                    3
 docs/
 ```
 
@@ -96,7 +106,7 @@ Três regras de dependência:
 
 1. Regra de negócio em `lib` é só conta: recebe dados e devolve resultado. Não lê banco, relógio nem ambiente, por isso é testável em milissegundos. O navegador fica em `hooks`, nos componentes e em poucos arquivos de apoio, como `lib/cart/browser-cart.ts`.
 2. Só `services` lê e grava no banco. As telas não sabem se o cardápio veio do exemplo ou do Supabase.
-3. Arquivos com chave secreta importam `server-only`: usá-los no navegador quebra o build.
+3. Arquivos que falam com o banco importam `server-only`: usá-los no navegador quebra o build. A chave secreta só é lida por `getSecretKey`, em `lib/supabase/secret.ts`, e `npm run check:bundle` prova que ela não sai no build.
 
 ## 4. Banco de dados
 
@@ -119,7 +129,7 @@ erDiagram
     products |o--o{ order_items : "originou"
 ```
 
-Além das 14 tabelas pedidas, entram quatro:
+A tabela de despesas chega na Fase 6. Além das 14 tabelas pedidas, entram quatro:
 
 | Tabela | Motivo |
 | --- | --- |
@@ -243,7 +253,7 @@ A taxa é a da região; se ela não tiver, vale a taxa padrão. O mesmo vale par
 
 ## 8. Segurança
 
-Cada operação passa por três travas independentes: validação na Server Action, permissão na Server Action e RLS no banco. Uma falha em uma delas não abre o sistema.
+Cada operação passa por três travas independentes: validação na Server Action, permissão na Server Action e RLS no banco. Uma falha em uma delas não abre o sistema. A coluna do servidor descreve também as funções das Fases 4 e 6, que ainda não existem: hoje ninguém escreve pedidos pela API, nem com a chave secreta.
 
 | Tabelas | Visitante | Administrador | Servidor com chave secreta |
 | --- | --- | --- | --- |
@@ -251,14 +261,18 @@ Cada operação passa por três travas independentes: validação na Server Acti
 | Regiões, horários, configurações | Lê só as colunas públicas | Lê e altera | |
 | Pedidos, itens, clientes, endereços | **Nada** | Lê; muda status só por função | Cria por `create_order` |
 | Despesas | **Nada** | Lê e altera | |
-| Perfis | **Nada** | Lê o próprio | Cria |
+| Perfis | **Nada** | Lê o próprio | Cria, lê e muda; não apaga |
 | Limite de tentativas | **Nada** | **Nada** | Usa |
-| Arquivos do Storage | Lê | Envia e apaga | |
+| Arquivos do Storage | Abre pelo endereço, não lista | Lista, envia e apaga; só webp, avif, jpeg e png, até 10 MiB | |
 
 - **Administrador** é quem tem `role = 'admin'` em `profiles`, e não quem apenas conseguiu entrar. O cadastro público fica desligado no Supabase.
+- **Entrada no painel**: e-mail errado, senha errada e conta sem papel recebem a mesma resposta, que nunca sai antes de 500 ms. O navegador só recebe a sessão depois de o papel ser conferido, e o papel é lido do banco de novo a cada página e a cada ação, por `requireAdmin()`. Quem perde o papel sai no clique seguinte.
+- **Tirar o papel de alguém**: não há comando. No painel do Supabase, abra a tabela `profiles` e mude `role` para `none`.
+- **Sessão copiada**: "Sair" encerra a sessão, mas um cookie copiado antes disso vale até vencer, em no máximo 1 hora.
+- **Promoção agendada**: quem souber consultar a API do banco vê o preço antes de ela começar. A loja só o mostra na data.
 - **Pedido do cliente**: a página abre pelo código secreto do link, com 122 bits aleatórios. Ela mostra itens, valores e status, sem telefone nem endereço completo, porque links são repassados.
 - **Endereço salvo** fica só no aparelho do cliente. O sistema nunca devolve um endereço a quem digita um telefone: qualquer um descobriria onde o outro mora.
-- **Limite de tentativas** no envio do pedido, no login e na consulta de região. O IP é guardado como resumo irreversível, nunca em texto.
+- **Limite de tentativas** no login, 10 por IP a cada 15 minutos; na Fase 4, também no envio do pedido e na consulta de região. O IP é o último de `x-forwarded-for`, o que a Vercel escreve, e é guardado como resumo feito com a chave secreta, nunca em texto.
 - **Texto do cliente** (nome, observação) é sempre exibido como texto, nunca como HTML. No CSV, células que começam com `=`, `+`, `-` ou `@` são neutralizadas, porque o Excel as executaria como fórmula.
 
 Variáveis de ambiente, com modelo em `.env.example`:
@@ -268,13 +282,13 @@ Variáveis de ambiente, com modelo em `.env.example`:
 | `NEXT_PUBLIC_SITE_URL` | Sim |
 | `NEXT_PUBLIC_SUPABASE_URL` | Sim |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sim. Só alcança o que a RLS libera |
-| `SUPABASE_SECRET_KEY` | **Nunca.** Passa por cima da RLS |
+| `SUPABASE_SECRET_KEY` | **Nunca.** Passa por cima da RLS. Precisa existir também no build, porque a tela de entrada já sai pronta dele |
 
 A chave secreta é a sucessora da antiga `service_role`, que o Supabase [aposenta no início de 2027](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys).
 
 ## 9. Cache e tempo real
 
-As páginas da loja são geradas uma vez e servidas prontas. Cada leitura do banco leva uma etiqueta: `catalogo`, `vitrine`, `configuracoes` ou `entrega`. Quando o dono salva um produto, a ação chama `updateTag('catalogo')`, e a próxima visita já vê a mudança. Não há espera nem botão de "limpar cache".
+As páginas da loja são geradas uma vez e servidas prontas. Cada leitura do banco leva uma etiqueta: `catalogo`, `vitrine`, `configuracoes` ou `entrega`. A cópia vale até a próxima virada de promoção, entre 1 minuto e 1 hora: mudança feita direto no banco aparece sozinha nesse prazo. Quando as telas do painel chegarem, na Fase 5, salvar um produto chamará `updateTag('catalogo')`, e a próxima visita já verá a mudança. Com o banco fora do ar, a última versão boa continua servida.
 
 | Tela | Como fica atualizada |
 | --- | --- |
@@ -285,7 +299,7 @@ O sinal enviado ao cliente não carrega dado nenhum. Se alguém interceptar, nã
 
 ## 10. Animação e desempenho
 
-O banner lê dados, não código: cada slide tem cena, imagem e ingredientes, e na Fase 3 passa a ser uma linha em `featured_slides`. Um slide novo não exige programação.
+O banner lê dados, não código: cada slide é uma linha em `featured_slides`, com cena, imagem e ingredientes. Um slide novo não exige programação.
 
 | Ferramenta | Usada em | Nunca em |
 | --- | --- | --- |
@@ -321,6 +335,8 @@ Regras que garantem isso:
 | Falha | O que o cliente ou o dono vê |
 | --- | --- |
 | Banco fora do ar | O cardápio continua no ar. Finalizar mostra o aviso e o WhatsApp do restaurante; o carrinho fica guardado |
+| Banco fora do ar ao publicar | A publicação nova falha, e a que está no ar continua |
+| Banco fora do ar ao entrar no painel | A tela diz que não foi possível entrar agora, sem culpar a senha |
 | Tempo real cai | A consulta periódica continua e um selo avisa "atualizando a cada 30 segundos" |
 | Internet cai ao finalizar | Tentar de novo não duplica o pedido |
 | Produto sem foto | Entra o tacho ilustrado |
@@ -333,9 +349,15 @@ Regras que garantem isso:
 | Nível | Ferramenta | O que cobre |
 | --- | --- | --- |
 | Regras de negócio | Vitest | Dinheiro, totais, horário, região, status, financeiro, contraste das cenas |
-| Banco | pgTAP no Supabase local | RLS, `create_order` e igualdade entre a conta do SQL e a do TypeScript |
+| Banco, em SQL | pgTAP no Supabase local, em `supabase/tests` | Tabelas e RLS; na Fase 4, `create_order` e igualdade entre a conta do SQL e a do TypeScript |
+| Banco, pela API | Vitest, em `tests/db` | Visitante, conta comum e ex-administrador tentam ler pedidos, mudar preços, virar administrador, criar conta e enviar foto |
+| Chave secreta | `npm run check:bundle` | Um build com um marcador no lugar da chave, e a busca dele em tudo o que saiu |
 | Fluxos | Playwright, em tela de celular e de computador | Comprar, acompanhar, administrar, adulterar preço |
 | Desempenho e acessibilidade | Lighthouse e axe | Orçamento acima, teclado, contraste |
+
+`npm run db:test` roda as duas provas do banco local. `npm run db:test:remoto` roda, no banco do `.env.local`, só as que não gravam nada mesmo se uma tranca estiver aberta: é a prova que serve para o banco de verdade.
+
+Dois arquivos são gerados e conferidos por teste. Mudou a demonstração: `npx vitest run services/demo/seed.test.ts -u` refaz o `supabase/seed.sql`. Mudou o tacho, o símbolo ou a fonte: `npx vitest run lib/share-image/art.test.ts -u` refaz a arte da imagem de compartilhamento.
 
 A conta do carrinho existe em dois lugares: TypeScript, para mostrar na hora, e SQL, que é a que vale. O teste de igualdade roda os mesmos casos nas duas.
 

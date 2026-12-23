@@ -104,6 +104,8 @@ Supabase, migrations, políticas de acesso, Storage, login do administrador e o 
 
 **Pronto quando:** a loja lê do banco; testes provam que um visitante não lê pedidos nem escreve preços; nenhuma chave secreta aparece no código enviado ao navegador.
 
+**Situação:** pronta no banco local em 23 de dezembro de 2026. Falta ligar o projeto de verdade no Supabase, que depende da [lista do dono](fase-3.md#6-o-que-só-o-dono-pode-fazer).
+
 ### Fase 4: pedidos
 
 Checkout funcional, criação no servidor, Pix, troca de status, tempo real, tela de pedidos no painel e acompanhamento pelo cliente.
@@ -143,7 +145,7 @@ Nada disto foi inventado no sistema. Enquanto não chega, a coluna da direita va
 | Faixa de CEP da cidade, bairros, taxas, prazos | Fase 4 | Regiões de exemplo, com o aviso na tela |
 | Chave Pix, nome do recebedor e cidade | Fase 4 | Pix só na demonstração |
 | Texto da política de privacidade | Fase 7 | Sem publicação |
-| Contas no GitHub e na Vercel, domínio | Fase 7 | Só no seu computador |
+| Conta na Vercel e domínio | Fase 7 | O código está no GitHub; a loja, só no seu computador |
 
 Chaves secretas vão direto no arquivo `.env.local` ou no painel da Vercel. Nunca por mensagem, print ou commit.
 
