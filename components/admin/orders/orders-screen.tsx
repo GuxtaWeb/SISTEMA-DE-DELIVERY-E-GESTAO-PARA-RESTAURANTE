@@ -13,8 +13,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/calculations/money";
 import { dismiss, receive, watch } from "@/lib/orders/arrivals";
+import { UnconfirmedError } from "@/lib/orders/confirm-change";
+import { localDay } from "@/lib/orders/day";
 import { viewOf, type OrderView } from "@/lib/orders/list";
+import { paymentLabel } from "@/lib/orders/payment";
 import { canCancel, statusText } from "@/lib/orders/status";
+import { unsavedText, type Unsaved, type unsavedStore } from "@/lib/orders/unsaved";
 import { announce } from "@/lib/utils/announce";
 import type {
   AdminOrder,
@@ -24,6 +28,7 @@ import type {
 } from "@/types/order";
 import { ActionBar } from "./action-bar";
 import { CancelOrder } from "./cancel-order";
+import { DayPicker, type ClosedDay } from "./day-picker";
 import { OrderDetail } from "./order-detail";
 import { OrderList } from "./order-list";
 import styles from "./orders.module.css";
@@ -37,6 +42,14 @@ type Props = {
   timeZone: string;
   /** Falso mostra o selo de que a tela só confere de tempos em tempos. */
   isLive: boolean;
+  /** As leituras estão falhando: o que se vê pode estar velho. */
+  isStuck?: boolean;
+  /** Até que número este aparelho já tinha visto ao abrir. */
+  seenUpTo?: number | null;
+  /** Onde fica a mudança ainda sem resposta. */
+  unsaved?: typeof unsavedStore;
+  /** Escolha do dia dos encerrados; sem ela, vale a lista inteira. */
+  day?: ClosedDay;
   /**
    * A promessa só resolve depois que `orders` já traz a mudança. Erro lançado
    * significa que não salvou.
@@ -81,6 +94,10 @@ function Orders({
   orders,
   timeZone,
   isLive,
+  isStuck,
+  seenUpTo,
+  unsaved,
+  day,
   changeStatus,
   changePayment,
 }: Props) {
@@ -93,9 +110,12 @@ function Orders({
     selected ? viewOf(selected.status) : "open",
   );
   const [saving, setSaving] = useState<Record<string, Saving>>({});
-  const [notices, setNotices] = useState<Notice[]>([]);
+  // O que ficou sem resposta antes de a tela abrir.
+  const [notices, setNotices] = useState<Notice[]>(() =>
+    leftovers(orders, unsaved),
+  );
 
-  const [arrivals, setArrivals] = useState(() => watch(orders));
+  const [arrivals, setArrivals] = useState(() => watch(orders, seenUpTo));
   if (arrivals.orders !== orders) setArrivals(receive(arrivals, orders));
   // Aberto é visto.
   if (selectedId && arrivals.fresh.includes(selectedId)) {
@@ -111,6 +131,10 @@ function Orders({
   const [noticeFor, setNoticeFor] = useState(selectedId);
   if (noticeFor !== selectedId) {
     setNoticeFor(selectedId);
+    // O aviso da barra que some já foi visto.
+    for (const { orderId, isElsewhere } of notices) {
+      if (!isElsewhere) unsaved?.forget(orderId);
+    }
     setNotices(notices.filter(({ isElsewhere }) => isElsewhere));
   }
 
@@ -193,12 +217,15 @@ function Orders({
     });
   }
 
-  const dropNotice = (id: string) =>
+  function dropNotice(id: string) {
+    unsaved?.forget(id);
     setNotices((all) => all.filter(({ orderId }) => orderId !== id));
+  }
 
   async function save<Status>(
     order: AdminOrder,
     saving: Saving,
+    intent: Pick<Unsaved, "kind" | "to">,
     send: () => Promise<OrderChange<Status>>,
     text: (status: Status) => string,
   ) {
@@ -209,6 +236,8 @@ function Orders({
     inFlight.current.add(id);
     // Os avisos de outros pedidos só saem quando a pessoa os dispensa.
     dropNotice(id);
+    // Antes de chamar: a página pode cair ou ir à entrada no meio.
+    unsaved?.keep({ id, number, ...intent } as Unsaved);
     setSaving((all) => ({ ...all, [id]: saving }));
 
     const tell = (text: string) => {
@@ -221,6 +250,7 @@ function Orders({
 
     try {
       const { result, status } = await send();
+      unsaved?.forget(id);
       if (result === "ok") {
         announce(`Pedido ${number}: ${text(status)}.`);
       } else if (result === "stale") {
@@ -236,7 +266,11 @@ function Orders({
         saving === "payment"
           ? `O pagamento continua: ${paymentLabel(order.paymentStatus)}`
           : `O pedido continua: ${statusText(order.status)}`;
-      tell(`Não salvou. ${current}. Tente de novo.`);
+      tell(
+        error instanceof UnconfirmedError
+          ? "Não deu para confirmar se salvou. Confira quando a conexão voltar."
+          : `Não salvou. ${current}. Tente de novo.`,
+      );
     } finally {
       inFlight.current.delete(id);
       setSaving((all) => {
@@ -248,19 +282,34 @@ function Orders({
   }
 
   const move = (order: AdminOrder, to: OrderStatus) =>
-    save(order, to, () => changeStatus(order, to), statusText);
-
-  const togglePayment = (order: AdminOrder) =>
     save(
       order,
+      to,
+      { kind: "status", to },
+      () => changeStatus(order, to),
+      statusText,
+    );
+
+  function togglePayment(order: AdminOrder) {
+    const to = order.paymentStatus === "paid" ? "pending" : "paid";
+    return save(
+      order,
       "payment",
-      () =>
-        changePayment(
-          order,
-          order.paymentStatus === "paid" ? "pending" : "paid",
-        ),
+      { kind: "payment", to },
+      () => changePayment(order, to),
       paymentLabel,
     );
+  }
+
+  const isDayMissing = Boolean(day && (day.isLoading || day.hasFailed));
+  // Encerrados de outro dia não se misturam, nem o que ficou aberto na tela.
+  const listed = day
+    ? orders.filter(
+        (order) =>
+          viewOf(order.status) === "open" ||
+          (!isDayMissing && closedDay(order, timeZone, day) === day.selected),
+      )
+    : orders;
 
   const savingSelected = selected ? (saving[selected.id] ?? null) : null;
   const barNotice = notices.find(
@@ -270,14 +319,16 @@ function Orders({
   return (
     <div className={styles.screen}>
       <div role="status">
-        {!isLive && (
-          <p className={styles.offline}>
+        {(isStuck || !isLive) && (
+          <p className={styles.offline} data-stuck={isStuck || undefined}>
             <WifiOff
               className="size-4 shrink-0"
               strokeWidth={1.75}
               aria-hidden="true"
             />
-            Sem tempo real. Conferindo a cada 30 segundos.
+            {isStuck
+              ? "Sem conexão. Os pedidos podem estar desatualizados."
+              : "Sem tempo real. Conferindo a cada 30 segundos."}
           </p>
         )}
       </div>
@@ -371,19 +422,39 @@ function Orders({
               >
                 {label}
                 <span className="tabular-nums">
-                  {orders.filter(({ status }) => viewOf(status) === key).length}
+                  {key === "closed" && isDayMissing
+                    ? "…"
+                    : listed.filter(({ status }) => viewOf(status) === key)
+                        .length}
                 </span>
               </Button>
             ))}
           </div>
-          <OrderList
-            orders={orders}
-            view={view}
-            selectedId={selectedId}
-            timeZone={timeZone}
-            now={now}
-            onSelect={select}
-          />
+          {view === "closed" && day && <DayPicker day={day} />}
+          {view === "closed" && day?.isLoading ? (
+            <p role="status" className="px-4 py-10 text-center">
+              Carregando os pedidos do dia…
+            </p>
+          ) : view === "closed" && day?.hasFailed ? (
+            <div role="alert" className="px-4 py-10 text-center">
+              <p className="text-pretty">
+                Não conseguimos carregar os pedidos deste dia.
+              </p>
+              <Button size="lg" className="mt-4" onClick={day.onRetry}>
+                Tentar de novo
+              </Button>
+            </div>
+          ) : (
+            <OrderList
+              orders={listed}
+              view={view}
+              selectedId={selectedId}
+              timeZone={timeZone}
+              now={now}
+              closedEmptyText={day && emptyText(day)}
+              onSelect={select}
+            />
+          )}
         </div>
 
         <div className={styles.detail}>
@@ -456,8 +527,36 @@ function ArrivalText({ orders }: { orders: AdminOrder[] }) {
   );
 }
 
-const paymentLabel = (status: PaymentStatus) =>
-  status === "paid" ? "pago" : "a receber";
+function leftovers(
+  orders: AdminOrder[],
+  unsaved: Props["unsaved"],
+): Notice[] {
+  return (unsaved?.read() ?? []).flatMap((entry) => {
+    const { id: orderId, number } = entry;
+    const text = unsavedText(
+      entry,
+      orders.find(({ id }) => id === orderId),
+    );
+    if (text !== null) return { orderId, number, text, isElsewhere: true };
+    unsaved!.forget(orderId);
+    return [];
+  });
+}
+
+/** Sem horário, acabou de ser encerrado nesta tela. */
+function closedDay(
+  { completedAt, cancelledAt }: AdminOrder,
+  timeZone: string,
+  { today }: ClosedDay,
+) {
+  const at = completedAt ?? cancelledAt;
+  return at ? localDay(new Date(at), timeZone) : today;
+}
+
+const emptyText = ({ selected, today }: ClosedDay) =>
+  selected === today
+    ? "Nenhum pedido encerrado hoje. Os concluídos e cancelados ficam aqui."
+    : "Nenhum pedido encerrado neste dia.";
 
 function describeArrivals(orders: AdminOrder[]): string {
   if (orders.length > 1) return `${orders.length} pedidos novos`;

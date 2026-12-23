@@ -128,3 +128,12 @@ export type PublicOrder = OrderTotals &
     /** Null quando não há chave, já foi pago ou o pedido foi cancelado. */
     pix: PixReceiver | null;
   };
+
+/** Uma leitura do painel. Os dias são "AAAA-MM-DD" no fuso do restaurante. */
+export type PanelOrders = {
+  orders: AdminOrder[];
+  timeZone: string;
+  /** O dia dos encerrados que vieram. */
+  day: string;
+  today: string;
+};

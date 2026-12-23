@@ -12,9 +12,9 @@ export async function proxy(request: NextRequest) {
   // A entrada é pronta e igual para todos: não pode sair com Set-Cookie.
   if (request.nextUrl.pathname === LOGIN) return NextResponse.next();
 
-  const { response, isSignedIn } = await updateSession(request);
+  const { response, isSignedOut } = await updateSession(request);
   // POST é Server Action: desviar quebraria a resposta que ela mesma dá.
-  if (isSignedIn || !["GET", "HEAD"].includes(request.method)) return response;
+  if (!isSignedOut || !["GET", "HEAD"].includes(request.method)) return response;
 
   const redirect = NextResponse.redirect(new URL(LOGIN, request.url));
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);

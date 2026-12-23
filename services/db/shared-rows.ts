@@ -50,7 +50,7 @@ export function toPicture(
 }
 
 /** Texto ISO se compara direto; `localeCompare` trocaria "+" e "." de lugar. */
-const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Cópia ordenada. No empate total, vale a ordem de chegada. */
 export function sortRows<Row extends { sort_order: number; created_at: string }>(

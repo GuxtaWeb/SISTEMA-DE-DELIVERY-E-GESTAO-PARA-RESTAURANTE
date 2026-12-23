@@ -39,6 +39,13 @@ describe("token do tempo real", () => {
     expect(fake.getSession).not.toHaveBeenCalled();
   });
 
+  test("sem conseguir conferir é erro comum: o `listen` tenta de novo", async () => {
+    fake.requireAdmin.mockRejectedValue(new Error("Não foi possível conferir."));
+
+    await expect(getRealtimeToken()).rejects.toThrow(/^Não foi possível/);
+    expect(fake.getSession).not.toHaveBeenCalled();
+  });
+
   test("sem sessão é erro sem detalhes", async () => {
     fake.getSession.mockResolvedValue({
       data: { session: null },

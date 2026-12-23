@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
     // que o Next.js escreveria no projeto.
     agentUpgrade: false,
   },
+  // O `next dev` escreveria no terminal os argumentos de cada ação: um objeto sai com nome
+  // e telefone. A senha da entrada, em FormData, sai como `{}`.
+  logging: { serverFunctions: false },
   turbopack: {
     rules: {
       "*.css": {
