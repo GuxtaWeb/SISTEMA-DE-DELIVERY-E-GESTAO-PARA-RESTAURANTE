@@ -16,6 +16,8 @@ type Pot = {
 
 export function CategoryPots({ catalog }: { catalog: Catalog }) {
   const { categories, products } = catalog;
+  if (categories.length === 0) return null;
+
   const pots: Pot[] = categories.map(({ id, slug, name, sceneId }) => ({
     href: `/cardapio?categoria=${slug}`,
     name,

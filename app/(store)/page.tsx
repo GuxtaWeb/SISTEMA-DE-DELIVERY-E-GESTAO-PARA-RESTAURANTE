@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Banner } from "@/components/store/banner/banner";
 import { CartBar } from "@/components/store/cart/cart-bar";
 import { StoreHeader } from "@/components/store/header/store-header";
@@ -9,8 +10,11 @@ import { FeaturedPosters } from "@/components/store/home/featured-posters";
 import { OffersBand } from "@/components/store/home/offers-band";
 import { QuickFacts } from "@/components/store/home/quick-facts";
 import { VisitInfo } from "@/components/store/home/visit-info";
+import { INVITE } from "@/components/store/menu/menu-topics";
 import { PaperEdge } from "@/components/store/paper-edge";
 import { SiteFooter } from "@/components/store/site-footer";
+import { StageMessage } from "@/components/store/stage-message";
+import { buttonVariants } from "@/components/ui/button";
 import { brand } from "@/config/brand";
 import { viewPrice } from "@/lib/catalog/price-view";
 import { getCatalog } from "@/services/catalog";
@@ -30,10 +34,35 @@ export default async function HomePage() {
   return (
     <>
       <main>
-        <h1 className="sr-only">{brand.name}: cardápio, pedidos e entrega</h1>
+        {/* Sem banner, o título do aviso já é o h1 da página. */}
+        {slides.length > 0 && (
+          <h1 className="sr-only">{brand.name}: cardápio, pedidos e entrega</h1>
+        )}
         {/* Por cima da barra do carrinho, que taparia as setas e a pausa. */}
         <div data-above-bars className="relative z-45">
-          <Banner slides={slides} header={<StoreHeader />} />
+          {slides.length > 0 ? (
+            // A página fica guardada ao navegar, com o slide em que estava: se a
+            // lista mudar, o banner recomeça em vez de apontar para quem sumiu.
+            <Banner
+              key={slides.map(({ id }) => id).join()}
+              slides={slides}
+              header={<StoreHeader />}
+            />
+          ) : (
+            <StageMessage
+              scene="brasa"
+              title={[brand.name]}
+              text={INVITE}
+              action={
+                <Link
+                  href="/cardapio"
+                  className={buttonVariants({ variant: "scene", size: "lg" })}
+                >
+                  Ver o cardápio
+                </Link>
+              }
+            />
+          )}
           <PaperEdge side="top" className="text-background" />
         </div>
         {/* Assim que o banner sai, a navegação e o carrinho ficam à mão. */}

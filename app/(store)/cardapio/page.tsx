@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { CartBar } from "@/components/store/cart/cart-bar";
 import { StoreHeader } from "@/components/store/header/store-header";
 import { MenuBrowser } from "@/components/store/menu/menu-browser";
-import { listTopics } from "@/components/store/menu/menu-topics";
+import {
+  describeMenu,
+  listTopics,
+} from "@/components/store/menu/menu-topics";
 import { ProductCard } from "@/components/store/product/product-card";
 import { SiteFooter } from "@/components/store/site-footer";
 import { StoreStatus } from "@/components/store/store-status";
@@ -10,13 +13,16 @@ import { toMenuEntry } from "@/lib/catalog/menu-filter";
 import { getCatalog } from "@/services/catalog";
 import { getRestaurant } from "@/services/restaurant";
 
-export const metadata: Metadata = {
-  title: "Cardápio",
-  description:
-    "Lanches, pizzas, saladas, doces, açaí, bebidas e combos. Escolha, monte do seu jeito e peça.",
-  // Os filtros mudam o endereço, mas a página é uma só.
-  alternates: { canonical: "/cardapio" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { categories } = await getCatalog();
+
+  return {
+    title: "Cardápio",
+    description: describeMenu(categories),
+    // Os filtros mudam o endereço, mas a página é uma só.
+    alternates: { canonical: "/cardapio" },
+  };
+}
 
 export default async function MenuPage() {
   const [catalog, restaurant] = await Promise.all([

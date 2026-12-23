@@ -36,7 +36,8 @@ export function MenuStage({ topics, active, header, status, children }: Props) {
       />
       <div aria-hidden="true" className={styles.dishes}>
         {topics
-          .filter(({ key }) => visited.includes(key))
+          // Sem foto, a sombra ficaria no chão sem prato em cima.
+          .filter(({ key, images }) => visited.includes(key) && images.length > 0)
           .map(({ key, images }) => (
             <div
               key={key}
@@ -67,12 +68,14 @@ export function MenuStage({ topics, active, header, status, children }: Props) {
           >
             <span>{active.title}</span>
           </h1>
-          <p
-            key={`${active.key}-texto`}
-            className="mt-2 animate-roll text-sm/snug text-pretty sm:mt-3 sm:text-lg/snug"
-          >
-            {active.text}
-          </p>
+          {active.text && (
+            <p
+              key={`${active.key}-texto`}
+              className="mt-2 animate-roll text-sm/snug text-pretty sm:mt-3 sm:text-lg/snug"
+            >
+              {active.text}
+            </p>
+          )}
           <div className="mt-1.5 text-sm sm:mt-3 sm:text-base">{status}</div>
         </div>
         <div className="mt-auto sm:max-w-104">{children}</div>

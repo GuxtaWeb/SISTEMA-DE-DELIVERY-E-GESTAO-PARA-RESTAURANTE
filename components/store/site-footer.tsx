@@ -50,13 +50,15 @@ export function SiteFooter({ restaurant, categories }: Props) {
           )}
         </div>
         <FooterLinks title="Loja" links={storeLinks} />
-        <FooterLinks
-          title="Cardápio"
-          links={categories.map(({ slug, name }) => ({
-            href: `/cardapio?categoria=${slug}`,
-            label: name,
-          }))}
-        />
+        {categories.length > 0 && (
+          <FooterLinks
+            title="Cardápio"
+            links={categories.map(({ slug, name }) => ({
+              href: `/cardapio?categoria=${slug}`,
+              label: name,
+            }))}
+          />
+        )}
       </div>
       <div
         aria-hidden="true"

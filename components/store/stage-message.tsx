@@ -12,7 +12,7 @@ type Props = {
   action: ReactNode;
 };
 
-/** Página de aviso da loja: endereço errado, falha, manutenção. */
+/** Aviso em palco cheio: endereço errado, falha ou loja ainda sem banner. */
 export function StageMessage({ scene, title, text, action }: Props) {
   return (
     <Stage

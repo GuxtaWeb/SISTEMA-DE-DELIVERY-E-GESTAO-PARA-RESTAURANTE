@@ -153,9 +153,11 @@ export function MenuBrowser({ topics, items, header, status }: Props) {
                 >
                   {category.title}
                 </h2>
-                <p className="mt-1 text-pretty text-muted-foreground lg:mt-2">
-                  {category.text}
-                </p>
+                {category.text && (
+                  <p className="mt-1 text-pretty text-muted-foreground lg:mt-2">
+                    {category.text}
+                  </p>
+                )}
               </div>
             </div>
             <ul className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-y-12 lg:mt-3">
@@ -165,7 +167,13 @@ export function MenuBrowser({ topics, items, header, status }: Props) {
             </ul>
           </section>
         ))}
-        {sections.length === 0 && (
+        {/* Sem prato cadastrado não há filtro que desfazer. */}
+        {items.length === 0 && (
+          <p className="mx-auto max-w-md py-20 text-center font-display text-2xl/tight text-balance">
+            O cardápio ainda está sendo montado
+          </p>
+        )}
+        {items.length > 0 && sections.length === 0 && (
           <NothingFound
             query={filters.query}
             elsewhere={

@@ -1,6 +1,6 @@
 import { viewPrice } from "@/lib/catalog/price-view";
 import type { SceneId } from "@/lib/scenes/scenes";
-import type { Catalog, Picture, Product } from "@/types/catalog";
+import type { Catalog, Category, Picture, Product } from "@/types/catalog";
 
 /** O que o palco do cardápio mostra em cada escolha. */
 export type MenuTopic = {
@@ -19,6 +19,19 @@ export type MenuTopics = {
   categories: MenuTopic[];
 };
 
+export const INVITE = "Escolha, monte do seu jeito e peça.";
+
+/** A descrição do cardápio para os buscadores, com o que há no cadastro. */
+export function describeMenu(categories: Category[]): string {
+  // Dentro da frase, só o primeiro nome começa com maiúscula.
+  const names = categories.map(({ name }, index) =>
+    index === 0 ? name : name.charAt(0).toLocaleLowerCase("pt-BR") + name.slice(1),
+  );
+  if (names.length === 0) return INVITE;
+
+  return `${new Intl.ListFormat("pt-BR").format(names)}. ${INVITE}`;
+}
+
 export function listTopics({ categories, products }: Catalog): MenuTopics {
   const offers = products.filter(
     (product) => product.isAvailable && viewPrice(product).originalCents !== null,
@@ -28,7 +41,7 @@ export function listTopics({ categories, products }: Catalog): MenuTopics {
     all: {
       key: "tudo",
       title: "Cardápio",
-      text: "Escolha, monte do seu jeito e peça.",
+      text: INVITE,
       sceneId: "brasa",
       images: picturesOf(products.filter(({ isFeatured }) => isFeatured)),
     },
@@ -42,7 +55,8 @@ export function listTopics({ categories, products }: Catalog): MenuTopics {
     categories: categories.map(({ id, slug, name, description, sceneId }) => ({
       key: slug,
       title: name,
-      text: `${description}.`,
+      // Sem descrição, não sobra um ponto solto.
+      text: description.trim() && `${description.trim()}.`,
       sceneId,
       images: picturesOf(
         products.filter(({ categoryId }) => categoryId === id),
