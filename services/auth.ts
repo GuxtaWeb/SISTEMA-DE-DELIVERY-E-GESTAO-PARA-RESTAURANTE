@@ -1,4 +1,5 @@
 import "server-only";
+import { setTimeout as sleep } from "node:timers/promises";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getSecretKey } from "@/lib/supabase/secret";
@@ -17,6 +18,11 @@ export type SignInResult =
 type Client = Awaited<ReturnType<typeof createClient>>["supabase"];
 
 const LOGIN_LIMIT = { maxHits: 10, windowSeconds: 15 * 60 };
+/**
+ * O Supabase responde mais rápido quando o e-mail não existe. Com um piso, o
+ * tempo não conta quem tem conta.
+ */
+const MIN_ANSWER_MS = 500;
 
 /** Além das públicas, entrar exige a chave secreta: é ela que conta as tentativas. */
 function readLoginEnv() {
@@ -43,10 +49,12 @@ function readProfile(supabase: Client, id: string) {
 
 /** Só este aparelho; a falha não muda a resposta de quem chamou. */
 async function endSession(supabase: Client) {
+  const failed = "Não foi possível encerrar a sessão.";
   try {
-    await supabase.auth.signOut({ scope: "local" });
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) report(failed, error);
   } catch (error) {
-    report("Não foi possível encerrar a sessão.", error);
+    report(failed, error);
   }
 }
 
@@ -54,7 +62,12 @@ export function isLoginOpen(): boolean {
   return readLoginEnv() !== null;
 }
 
-export async function signIn({
+export async function signIn(login: LoginForm): Promise<SignInResult> {
+  const [result] = await Promise.all([checkLogin(login), sleep(MIN_ANSWER_MS)]);
+  return result;
+}
+
+async function checkLogin({
   email,
   password,
 }: LoginForm): Promise<SignInResult> {

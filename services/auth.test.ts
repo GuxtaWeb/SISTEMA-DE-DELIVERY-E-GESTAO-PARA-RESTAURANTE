@@ -9,6 +9,7 @@ const fake = vi.hoisted(() => ({
   getClaims: vi.fn(),
   getSession: vi.fn(),
   profile: vi.fn(),
+  sleep: vi.fn(),
 }));
 
 type Options = {
@@ -53,6 +54,7 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect ${path}`);
   },
 }));
+vi.mock("node:timers/promises", () => ({ setTimeout: fake.sleep }));
 vi.mock("./rate-limit", () => ({ canProceed: fake.canProceed }));
 
 const credentials = { email: "nome@exemplo.com", password: "senha-de-teste" };
@@ -179,6 +181,19 @@ describe("entrar", () => {
     expect(log()).not.toMatch(/exemplo\.com|senha-de-teste/);
   });
 
+  test("a resposta nunca sai antes do piso de tempo", async () => {
+    let release = () => {};
+    fake.sleep.mockReturnValue(new Promise<void>((done) => (release = done)));
+    const settled = vi.fn();
+    const answer = signIn(credentials).then(settled);
+
+    await vi.waitFor(() => expect(fake.saved).toHaveBeenCalled());
+    expect(settled).not.toHaveBeenCalled();
+    release();
+    await answer;
+    expect(settled).toHaveBeenCalledWith("ok");
+  });
+
   test("429 do Supabase é bloqueio", async () => {
     fake.signInWithPassword.mockResolvedValue(authError(429));
 
@@ -241,6 +256,13 @@ describe("sair", () => {
 
     expect(fake.signOut).toHaveBeenCalledWith({ scope: "local" });
     expect(fake.saved).toHaveBeenCalledWith("sb-token", "", {});
+  });
+
+  test("sessão que o Supabase não encerrou fica no registro", async () => {
+    fake.signOut.mockResolvedValue({ error: { code: "falhou", status: 500 } });
+    await signOut();
+
+    expect(log()).toContain("falhou");
   });
 
   test("sem configuração, não quebra", async () => {
