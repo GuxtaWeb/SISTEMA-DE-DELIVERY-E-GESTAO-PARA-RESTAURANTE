@@ -41,9 +41,9 @@ export function ScheduleChoice({ schedule, estimate }: Props) {
   useLayoutEffect(() => {
     if (!focused.current || focused.current.isConnected) return;
     focused.current = null;
-    block.current
-      ?.querySelector<HTMLInputElement>('[name="scheduledFor"], [name="when"]:checked')
-      ?.focus();
+    const find = (selector: string) =>
+      block.current?.querySelector<HTMLInputElement>(selector);
+    (find('[name="scheduledFor"]') ?? find('[name="when"]:checked'))?.focus();
   });
 
   function choose({ at, day }: Slot) {
