@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "categories": {
+            "business_hours": {
+                  Row: {
+                    "closes_at": string,"created_at": string,"id": string,"opens_at": string,"weekday": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closes_at": string,"created_at"?: string,"id"?: string,"opens_at": string,"weekday": number
+                  }
+                  Update: {
+                    "closes_at"?: string,"created_at"?: string,"id"?: string,"opens_at"?: string,"weekday"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"categories": {
                   Row: {
                     "created_at": string,"description": string,"id": string,"is_active": boolean,"name": string,"scene": Database["public"]['Enums']["scene_id"],"slug": string,"sort_order": number
                   }
@@ -44,6 +58,20 @@ isOneToOne: false
       referencedRelation: "products"
       referencedColumns: ["id"]
     }
+                  ]
+                },"delivery_zones": {
+                  Row: {
+                    "cep_ranges": NonNullable<Json>,"created_at": string,"eta_minutes": number | null,"fee_cents": number | null,"id": string,"is_active": boolean,"min_order_cents": number | null,"name": string,"neighborhoods": (string)[],"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cep_ranges"?: NonNullable<Json>,"created_at"?: string,"eta_minutes"?: number | null,"fee_cents"?: number | null,"id"?: string,"is_active"?: boolean,"min_order_cents"?: number | null,"name": string,"neighborhoods"?: (string)[],"sort_order"?: number
+                  }
+                  Update: {
+                    "cep_ranges"?: NonNullable<Json>,"created_at"?: string,"eta_minutes"?: number | null,"fee_cents"?: number | null,"id"?: string,"is_active"?: boolean,"min_order_cents"?: number | null,"name"?: string,"neighborhoods"?: (string)[],"sort_order"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"featured_slides": {
                   Row: {
@@ -165,6 +193,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"restaurant_settings": {
+                  Row: {
+                    "accepts_pickup": boolean,"address": string | null,"city_cep_ranges": NonNullable<Json>,"created_at": string,"default_fee_cents": number,"default_min_order_cents": number,"id": boolean,"is_demo": boolean,"operation_mode": Database["public"]['Enums']["operation_mode"],"payments": (Database["public"]['Enums']["payment_method"])[],"phone": string | null,"pickup_minutes": number | null,"pix_city": string | null,"pix_key": string | null,"pix_name": string | null,"scheduling_enabled": boolean,"scheduling_max_days": number,"time_zone": string,"whatsapp": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepts_pickup"?: boolean,"address"?: string | null,"city_cep_ranges"?: NonNullable<Json>,"created_at"?: string,"default_fee_cents"?: number,"default_min_order_cents"?: number,"id"?: boolean,"is_demo"?: boolean,"operation_mode"?: Database["public"]['Enums']["operation_mode"],"payments"?: (Database["public"]['Enums']["payment_method"])[],"phone"?: string | null,"pickup_minutes"?: number | null,"pix_city"?: string | null,"pix_key"?: string | null,"pix_name"?: string | null,"scheduling_enabled"?: boolean,"scheduling_max_days"?: number,"time_zone"?: string,"whatsapp"?: string | null
+                  }
+                  Update: {
+                    "accepts_pickup"?: boolean,"address"?: string | null,"city_cep_ranges"?: NonNullable<Json>,"created_at"?: string,"default_fee_cents"?: number,"default_min_order_cents"?: number,"id"?: boolean,"is_demo"?: boolean,"operation_mode"?: Database["public"]['Enums']["operation_mode"],"payments"?: (Database["public"]['Enums']["payment_method"])[],"phone"?: string | null,"pickup_minutes"?: number | null,"pix_city"?: string | null,"pix_key"?: string | null,"pix_name"?: string | null,"scheduling_enabled"?: boolean,"scheduling_max_days"?: number,"time_zone"?: string,"whatsapp"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -174,7 +216,7 @@ isOneToOne: false
             [_ in never]: never
           }
           Enums: {
-            "option_group_kind": "size"|"extra"|"removal","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
+            "operation_mode": "schedule"|"open"|"closed","option_group_kind": "size"|"extra"|"removal","payment_method": "pix"|"cash"|"card","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -290,7 +332,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "option_group_kind": ["size", "extra", "removal"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
+            "operation_mode": ["schedule", "open", "closed"],"option_group_kind": ["size", "extra", "removal"],"payment_method": ["pix", "cash", "card"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
           }
         }
 } as const
