@@ -7,6 +7,7 @@ import {
   createAccount,
   deleteAccounts,
   local,
+  removeRole,
   serviceClient,
   visitorClient,
 } from "./local-supabase";
@@ -46,6 +47,14 @@ async function open(path: string) {
   };
 }
 
+async function formerAdmin() {
+  const client = await createAccount("admin");
+  const listed = await bucket(client).list("products");
+  expect(listed.data?.length).toBeGreaterThan(0);
+  await removeRole(client);
+  return client;
+}
+
 let original: Buffer;
 let other: Buffer;
 
@@ -66,6 +75,7 @@ afterAll(async () => {
 describe.each([
   ["visitante", async () => visitorClient()],
   ["conta comum", () => createAccount()],
+  ["ex-administrador", formerAdmin],
 ])("%s", (_, signIn) => {
   let client: ReturnType<typeof visitorClient>;
 

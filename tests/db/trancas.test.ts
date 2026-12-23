@@ -1,13 +1,15 @@
 // Provas que tentam gravar de verdade: só no banco local. A prova é o efeito,
 // comparando as linhas por SQL antes e depois.
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import {
   createAccount,
   deleteAccounts,
   local,
-  serviceClient,
+  removeRole,
   sql,
+  userId,
   visitorClient,
 } from "./local-supabase";
 import { signUpload } from "./sign-upload";
@@ -32,6 +34,11 @@ const publicToken = randomUUID();
 const intruderOrderKey = randomUUID();
 const phone = `119${String(randomInt(1e8)).padStart(8, "0")}`;
 
+/** Já como texto de SQL, para devolver no fim se alguma tentativa passar. */
+const originalPixKey = sql(
+  "select quote_nullable(pix_key) from public.restaurant_settings;",
+);
+
 /** Fotografia de tudo o que as tentativas miram. */
 function snapshot() {
   const rows = (table: string, where = "true") =>
@@ -46,6 +53,7 @@ function snapshot() {
       'produtos', ${rows("products", `slug in ('${slug}', '${intruderSlug}')`)},
       'opção', ${rows("product_options", `id = '${ids.option}'`)},
       'região', ${rows("delivery_zones", `id = '${ids.zone}'`)},
+      'configurações', ${rows("restaurant_settings")},
       'papéis', ${rows("profiles")});`),
   );
 }
@@ -93,6 +101,11 @@ const menuWrites = (client: Client) => [
     .update({ fee_cents: 0 })
     .eq("id", ids.zone)
     .select(),
+  client
+    .from("restaurant_settings")
+    .update({ pix_key: "invasor" })
+    .eq("id", true)
+    .select("id"),
   client.from("products").delete().eq("id", ids.product).select(),
   client
     .from("products")
@@ -180,12 +193,6 @@ async function expectRefused(attempts: PromiseLike<Answer>[]) {
   }
 }
 
-async function userId(client: Client) {
-  const { data, error } = await client.auth.getUser();
-  if (error) throw error;
-  return data.user.id;
-}
-
 beforeAll(() => {
   sql(`begin;
     insert into public.categories (id, slug, name, description, scene)
@@ -226,7 +233,8 @@ afterAll(async () => {
       delete from public.delivery_zones where id = '${ids.zone}';
       delete from public.products where slug in ('${slug}', '${intruderSlug}');
       delete from public.product_option_groups where id = '${ids.group}';
-      delete from public.categories where id = '${ids.category}';`);
+      delete from public.categories where id = '${ids.category}';
+      update public.restaurant_settings set pix_key = ${originalPixKey};`);
   } finally {
     await deleteAccounts();
   }
@@ -291,13 +299,7 @@ async function formerAdmin() {
   const client = await createAccount("admin");
   const read = await client.from("orders").select("id").eq("id", ids.order);
   expect(read.data).toHaveLength(1);
-
-  const { error } = await serviceClient()
-    .from("profiles")
-    .update({ role: "none" })
-    .eq("id", await userId(client));
-  if (error) throw error;
-  // A mesma sessão de quando era administrador.
+  await removeRole(client);
   return client;
 }
 
@@ -336,7 +338,7 @@ describe.each([
   test("não lê o pedido", expectNoOrder);
 
   test.each([
-    ["não muda preço, promoção, opção nem taxa, nem apaga ou cria produto", menuWrites],
+    ["não muda preço, promoção, opção, taxa nem Pix, nem apaga ou cria produto", menuWrites],
     ["não altera, cria nem apaga pedido", orderWrites],
   ])("%s", async (_, writes) => {
     const before = snapshot();
@@ -360,36 +362,47 @@ describe.each([
     await expectNoOrder();
     expect(snapshot()).toEqual(before);
   });
-});
 
-test("o visitante não cria conta", async () => {
-  const email = `invasor-${randomUUID()}@example.com`;
-  const password = randomBytes(24).toString("base64url");
-  const accounts = () => sql("select id from auth.users order by id;");
-  const before = accounts();
-  const { auth } = visitorClient();
+  // Por último: entrar de outro jeito pode encerrar a sessão do cliente.
+  test("não cria conta", async () => {
+    const email = `invasor-${randomUUID()}@example.com`;
+    const password = randomBytes(24).toString("base64url");
+    const accounts = () => sql("select id from auth.users order by id;");
+    const before = accounts();
+    const { auth } = client;
+    const { data } = await auth.getSession();
+    // A rota de administração, com o token da própria pessoa quando há um.
+    const asAdmin = createClient(local.url, local.publishableKey, {
+      global: {
+        headers: data.session
+          ? { Authorization: `Bearer ${data.session.access_token}` }
+          : {},
+      },
+      auth: { persistSession: false, autoRefreshToken: false },
+    }).auth.admin;
 
-  const attempts = [
-    [() => auth.signUp({ email, password }), "signup_disabled"],
-    [() => auth.signInAnonymously(), "anonymous_provider_disabled"],
-    [
-      () =>
-        auth.signInWithOtp({ email, options: { shouldCreateUser: true } }),
-      "signup_disabled",
-    ],
-    [() => auth.admin.createUser({ email, password }), "not_admin"],
-  ] as const;
-  const created: string[] = [];
-  try {
-    for (const [attempt, code] of attempts) {
-      const { data, error } = await attempt();
-      if (data.user) created.push(data.user.id);
-      expect(error?.code).toBe(code);
+    const attempts = [
+      [() => auth.signUp({ email, password }), "signup_disabled"],
+      [() => auth.signInAnonymously(), "anonymous_provider_disabled"],
+      [
+        () =>
+          auth.signInWithOtp({ email, options: { shouldCreateUser: true } }),
+        "signup_disabled",
+      ],
+      [() => asAdmin.createUser({ email, password }), "not_admin"],
+    ] as const;
+    const created: string[] = [];
+    try {
+      for (const [attempt, code] of attempts) {
+        const { data, error } = await attempt();
+        if (data.user) created.push(data.user.id);
+        expect(error?.code).toBe(code);
+      }
+      expect(accounts()).toBe(before);
+    } finally {
+      // Só há o que apagar se alguma tranca tiver falhado.
+      const found = created.map((id) => ` or id = '${id}'`).join("");
+      sql(`delete from auth.users where email = '${email}'${found};`);
     }
-    expect(accounts()).toBe(before);
-  } finally {
-    // Só há o que apagar se alguma tranca tiver falhado.
-    const found = created.map((id) => ` or id = '${id}'`).join("");
-    sql(`delete from auth.users where email = '${email}'${found};`);
-  }
+  });
 });

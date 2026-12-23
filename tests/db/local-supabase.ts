@@ -57,6 +57,21 @@ export async function createAccount(role?: "admin") {
   return client;
 }
 
+export async function userId(client: ReturnType<typeof visitorClient>) {
+  const { data, error } = await client.auth.getUser();
+  if (error) throw error;
+  return data.user.id;
+}
+
+/** Tira o papel e mantém a sessão de quando a conta era de administrador. */
+export async function removeRole(client: ReturnType<typeof visitorClient>) {
+  const { error } = await serviceClient()
+    .from("profiles")
+    .update({ role: "none" })
+    .eq("id", await userId(client));
+  if (error) throw error;
+}
+
 export async function deleteAccounts() {
   const service = serviceClient();
   for (const id of accounts.splice(0)) {
