@@ -1,0 +1,107 @@
+/*
+ * Com altura, a moldura ocupa a tela e cada parte rola por dentro. Em tela
+ * baixa (deitado, zoom de 200%), a página inteira rola.
+ */
+.shell {
+  display: flex;
+  min-height: var(--shell-height, 100dvh);
+  flex-direction: column;
+}
+
+.sidebar {
+  display: none;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--input);
+  padding: calc(env(safe-area-inset-top) + 0.25rem)
+    max(0.5rem, env(safe-area-inset-right)) 0.25rem
+    max(0.75rem, env(safe-area-inset-left));
+}
+
+/* Aço escovado, como o da bancada da entrada (steel-counter.module.css). */
+.sidebar,
+.topBar {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--card) 30%, transparent) 0 1px,
+      transparent 1px 3px,
+      color-mix(in oklab, var(--input) 7%, transparent) 3px 4px,
+      transparent 4px 7px
+    ),
+    var(--secondary);
+}
+
+/* Sobre o aço, a borda do tema fica clara demais para um botão. */
+.sidebar form button {
+  border-color: color-mix(in oklab, var(--input), var(--foreground) 25%);
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  min-height: 3.25rem;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.25rem max(0.75rem, env(safe-area-inset-right)) 0.25rem
+    max(1rem, env(safe-area-inset-left));
+}
+
+.main {
+  min-height: 0;
+  flex: 1;
+  outline: none;
+}
+
+@media (height >= 34rem) {
+  .shell {
+    height: var(--shell-height, 100dvh);
+    min-height: 0;
+  }
+
+  .main {
+    overflow: auto;
+  }
+}
+
+@media (width >= 64rem) {
+  .shell {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .topBar {
+    display: none;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    max-height: var(--shell-height, 100dvh);
+    flex-direction: column;
+    gap: 1.25rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--input);
+    padding: max(1.25rem, env(safe-area-inset-top)) 0.75rem
+      max(0.75rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
+  }
+}

@@ -1,0 +1,244 @@
+/*
+ * Três planos, do aço ao papel: a lateral da moldura, a lista e o detalhe. Uma
+ * coisa por vez no celular; lado a lado a partir de 48rem.
+ */
+.screen {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.panes {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Relativas: sem isso, o texto só de leitor de tela escapa da rolagem. */
+.list,
+.scroll {
+  position: relative;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.detail {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  background: var(--card);
+}
+
+.panes[data-open] .list,
+.panes:not([data-open]) .detail {
+  display: none;
+}
+
+.scroll {
+  flex: 1;
+}
+
+/*
+ * A calha de comandas: a régua de inox onde a cozinha prende os papéis. A quina
+ * de cima pega a luz e o friso de baixo segura a folha.
+ */
+.rail {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  border-top: 1px solid var(--card);
+  border-bottom: 3px solid
+    color-mix(in oklab, var(--input), var(--foreground) 20%);
+  background: linear-gradient(
+    color-mix(in oklab, var(--secondary), var(--card) 55%),
+    color-mix(in oklab, var(--secondary), var(--input) 30%)
+  );
+  box-shadow: 0 3px 5px -2px
+    color-mix(in oklab, var(--foreground) 30%, transparent);
+  font-weight: 700;
+}
+
+.rail[data-pending] {
+  border-bottom-color: var(--primary);
+  color: var(--accent-foreground);
+}
+
+.row {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  scroll-margin-top: 3rem;
+}
+
+button.row:hover {
+  background: color-mix(in oklab, var(--card) 60%, transparent);
+}
+
+button.row:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+
+button.row[aria-current] {
+  background: var(--card);
+}
+
+.actionBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  border-top: 1px solid var(--input);
+  background: var(--card);
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom))
+    max(0.75rem, env(safe-area-inset-left));
+  container-type: inline-size;
+}
+
+.actions {
+  display: flex;
+  max-width: 40rem;
+  margin-inline: auto;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* As classes do Button ficam numa camada: estas, fora dela, vencem. */
+.previous {
+  min-height: 2.75rem;
+  height: auto;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.next {
+  min-height: 4rem;
+  height: auto;
+  white-space: normal;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+@container (width >= 30rem) {
+  .actions {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .previous {
+    max-width: 13rem;
+    flex: none;
+  }
+
+  .next {
+    flex: 1;
+  }
+}
+
+.offline,
+.banner,
+.elsewhere {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem
+    max(0.75rem, env(safe-area-inset-left));
+}
+
+.offline {
+  border-bottom: 1px solid var(--input);
+  background: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.banner {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* O anel do tema é o próprio cobre da faixa. */
+.banner :focus-visible {
+  outline-color: var(--primary-foreground);
+}
+
+.elsewhere {
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--input);
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+@media (width >= 48rem) {
+  .panes {
+    display: grid;
+    grid-template-columns: clamp(22rem, 34%, 26rem) minmax(0, 1fr);
+  }
+
+  /* Os mesmos seletores de cima, para vencer pelo peso. */
+  .panes[data-open] .list,
+  .panes:not([data-open]) .list {
+    display: block;
+  }
+
+  .panes[data-open] .detail,
+  .panes:not([data-open]) .detail {
+    display: flex;
+  }
+
+  /* A linha escolhida cobre este fio e se abre para o detalhe. */
+  .list {
+    background: linear-gradient(var(--input), var(--input)) right / 1px 100%
+      no-repeat;
+  }
+
+  .list li > .row:not([aria-current]) {
+    border-right: 1px solid var(--input);
+  }
+}
+
+@media (height >= 34rem) {
+  .screen {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .panes {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .list,
+  .scroll {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .detail {
+    min-height: 0;
+  }
+}
+
+/* Em tela baixa a barra presa não pode cobrir quem recebe o foco. */
+@media (height < 34rem) {
+  .scroll :is(a, button) {
+    scroll-margin-bottom: 9rem;
+  }
+}
