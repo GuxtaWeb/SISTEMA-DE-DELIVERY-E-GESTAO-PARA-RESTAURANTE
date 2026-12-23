@@ -4,72 +4,171 @@ Loja virtual e painel administrativo de um restaurante com entrega em região li
 
 ## Situação
 
-O projeto é construído em sete fases. As duas primeiras estão prontas:
+O projeto é construído em sete fases.
 
-- **Fase 1:** planejamento, arquitetura, identidade visual e as regras de dinheiro, horário e região de entrega;
-- **Fase 2:** a loja, com banner, cardápio, produto, carrinho e checkout.
+- **Fase 1, pronta:** planejamento, arquitetura, identidade visual e as regras de dinheiro, horário e região de entrega.
+- **Fase 2, pronta:** a loja, com banner, cardápio, produto, carrinho e checkout.
+- **Fase 3, quase pronta:** banco de dados, permissões, fotos, entrada do administrador e a loja lendo do banco. Tudo funciona no banco local; falta ligar o projeto de verdade no Supabase.
 
-A loja funciona com um cardápio de **demonstração**, e um aviso diz isso em todas as páginas. O checkout confere tudo, mas **ainda não envia o pedido a ninguém**: não há banco de dados nem painel. O que entra em cada fase está em [docs/planejamento.md](docs/planejamento.md).
+O cardápio é de **demonstração**, e um aviso diz isso em todas as páginas. O checkout confere tudo, mas **ainda não envia o pedido a ninguém**: isso é a Fase 4. O painel já tem entrada, mas as telas dele chegam nas Fases 4 a 6. O que entra em cada uma está em [docs/planejamento.md](docs/planejamento.md).
 
-## Rodar no computador
+## Ver a loja
 
-Precisa do Node.js 22 ou mais novo.
+Precisa do [Node.js](https://nodejs.org) 22.18 ou mais novo (linhas 22, 24 ou 26). Não precisa de banco nem de configuração.
 
 ```powershell
-npm install
+npm ci
 ```
 
 ```powershell
 npm run dev
 ```
 
-Abra <http://localhost:3100>. O quadro da identidade visual fica em <http://localhost:3100/identidade> e só existe em desenvolvimento.
+Abra <http://localhost:3100>. Para experimentar o checkout, use o CEP de exemplo 12345-678. O quadro da identidade visual fica em <http://localhost:3100/identidade> e só existe em desenvolvimento.
 
-Nenhuma variável de ambiente é obrigatória até a Fase 3. A partir dela, copie `.env.example` para `.env.local` e preencha.
+## Ligar o banco local
 
-Para experimentar o checkout, use o CEP de exemplo 12345-678.
+O banco local é um Supabase inteiro dentro do Docker, só deste projeto. Não precisa de conta nem de internet depois da primeira vez.
+
+**1.** Instale e abra o [Docker Desktop](https://www.docker.com/products/docker-desktop/). Espere ele dizer que está pronto.
+
+**2.** Ligue o banco. Na primeira vez, ele baixa as imagens e demora alguns minutos.
+
+```powershell
+npm run db:start
+```
+
+**3.** Crie as tabelas e carregue o cardápio de demonstração, com as fotos:
+
+```powershell
+npm run db:reset
+```
+
+**4.** Crie o arquivo de configuração:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+**5.** Veja o endereço e as chaves do banco local:
+
+```powershell
+npx supabase status -o env
+```
+
+**6.** Abra o `.env.local` e copie três valores, sem as aspas:
+
+| No `.env.local` | Copie de |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | `API_URL` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` |
+| `SUPABASE_SECRET_KEY` | `SECRET_KEY` |
+
+**7.** Crie a conta de administrador. O comando pede e-mail e senha; no banco local, pode ser um e-mail inventado.
+
+```powershell
+npm run criar-admin
+```
+
+**8.** Se o `npm run dev` já estava aberto, feche com Ctrl+C e abra de novo. A loja agora lê do banco, e o painel fica em <http://localhost:3100/admin>.
+
+**9.** Confira se as permissões do banco estão certas:
+
+```powershell
+npm run db:test
+```
+
+Ao terminar o dia, desligue. Os dados ficam guardados.
+
+```powershell
+npm run db:stop
+```
+
+Para voltar à loja sem banco, apague os valores das três variáveis no `.env.local`.
+
+### Bom saber
+
+- **`db:reset` apaga tudo** o que havia no banco local, inclusive a conta de administrador. Repita o passo 7 depois dele.
+- Com o banco ligado, as portas 54321 e 54322 ficam abertas para a rede. Em Wi-Fi público, desligue o banco.
+- Se o Docker for fechado sem `npm run db:stop`, o banco volta sozinho na próxima vez que ele abrir.
+- Mudou `supabase/config.toml`? Rode `db:stop` e `db:start`.
+- Não ponha no `.env.local` variáveis que comecem com `SUPABASE_AUTH_`: a linha de comando do Supabase também lê esse arquivo, e uma delas pode reabrir o cadastro público.
+
+### Se algo der errado
+
+| O que aparece | O que fazer |
+| --- | --- |
+| "Não achei o banco local" | Abra o Docker Desktop e rode `npm run db:start` |
+| Erro de porta em uso, ou acesso negado à porta | Outro programa usa 54320, 54321 ou 54322, ou o Windows as reservou. Feche o programa ou reinicie o computador |
+| "Falta preencher…", com o `.env.local` preenchido | Salve o arquivo como UTF-8, sem BOM. No Bloco de Notas: Salvar como, Codificação, UTF-8 |
+| "Falta preencher…" ao abrir a loja | As duas variáveis `NEXT_PUBLIC_SUPABASE_` andam juntas: preencha as duas ou nenhuma |
+| A tela de entrada diz que não está ligada | Falta a `SUPABASE_SECRET_KEY`. Preencha e reinicie; na versão de produção, refaça o build |
+| "Muitas tentativas" ao entrar | São 10 tentativas a cada 15 minutos. Espere, ou rode `npm run db:reset` no banco local |
+
+## Comandos
 
 | Comando | O que faz |
 | --- | --- |
 | `npm run dev` | Servidor de desenvolvimento, na porta 3100 |
-| `npm test` | Testes das regras de negócio, do cardápio de exemplo, do contraste das cenas e dos botões |
-| `npm run typecheck` | Confere os tipos |
-| `npm run lint` | Confere o estilo do código |
 | `npm run build` | Gera a versão de produção |
 | `npm start` | Serve a versão de produção, na porta 3100 |
+| `npm test` | Testes do código. Não precisam de banco |
+| `npm run typecheck` | Confere os tipos |
+| `npm run lint` | Confere o estilo do código |
+| `npm run db:start`, `db:stop` | Liga e desliga o banco local |
+| `npm run db:reset` | Recria o banco local, com a demonstração e as fotos |
+| `npm run db:test` | Provas do banco local: tabelas, permissões, fotos e limite de tentativas |
+| `npm run db:types` | Atualiza `types/database.ts` depois de mudar uma tabela |
+| `npm run db:test:remoto` | Provas de permissão que não gravam nada, no banco do `.env.local`. Serve para o banco de verdade |
+| `npm run check:bundle` | Prova que a chave secreta não vai ao navegador. Precisa do banco local ligado |
+| `npm run criar-admin` | Cria o administrador ou troca a senha dele, no banco do `.env.local` |
+
+Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o banco sem o cardápio de demonstração, e `npx vitest run services/demo/seed.test.ts -u` refaz o `supabase/seed.sql` depois de mudar a demonstração.
 
 ## Onde está cada coisa
 
 | Pasta | Conteúdo |
 | --- | --- |
 | `app/(store)` | Páginas da loja |
+| `app/admin` | Entrada e páginas do painel |
+| `app/api/catalogo` | O cardápio em JSON, para o carrinho |
 | `components/brand` | Símbolo, logotipo e o tacho |
 | `components/animations` | Fundo das cenas, vapor, explosão do banner e o prato que voa até o carrinho |
 | `components/store` | As telas da loja, uma pasta por parte: `banner`, `home`, `menu`, `product`, `cart`, `checkout` |
+| `components/admin` | As telas do painel |
 | `components/ui` | Base do shadcn/ui e campos de formulário |
 | `config` | Marca, fontes, menu e endereço do site |
 | `hooks` | O que a tela precisa saber do navegador |
-| `lib` | Regras de negócio, com testes ao lado: dinheiro, horário, entrega, cardápio, carrinho e checkout |
-| `services` | De onde vêm os dados. Hoje, da pasta `demo`; na Fase 3, do banco |
-| `types` | Tipos do domínio |
+| `lib` | Regras de negócio, com testes ao lado: dinheiro, horário, entrega, cardápio, carrinho e checkout. Em `lib/supabase`, as conexões com o banco |
+| `services` | De onde vêm os dados: `services/db` lê o banco e `services/demo` é o cardápio de exemplo |
+| `scripts` | Os comandos do banco, do administrador e da chave |
+| `supabase` | Tabelas e permissões (`migrations`), a demonstração (`seed.sql`) e as provas em SQL (`tests`) |
+| `tests/db` | Provas do banco pela API, como um visitante ou um invasor faria |
+| `types` | Tipos do domínio e do banco |
+| `proxy.ts` | Renova a sessão do painel e leva à entrada quem não entrou |
 
 ## Convenções
 
 - Nomes no código em inglês; rotas, textos, comentários e documentos em português.
 - Dinheiro é sempre um número inteiro de centavos.
 - Regra de negócio nasce com teste e não lê banco, relógio nem ambiente.
+- Tabela nova nasce com permissões na mesma migration e com teste em `supabase/tests`.
+- A chave secreta só é lida por `getSecretKey`, em `lib/supabase/secret.ts`.
+- Toda página e toda ação do painel começam com `requireAdmin()`.
 - A dependência entra no `package.json` na fase que a usa.
 
 ## O que falta configurar
 
+- **Supabase de verdade.** O passo a passo do dono está na [Fase 3](docs/fase-3.md#6-o-que-só-o-dono-pode-fazer).
 - **Marca.** "Tacho" é um nome provisório, em `config/brand.ts`. Enquanto for, o site pede aos buscadores que não o indexem.
-- **Supabase.** A partir da Fase 3: as três variáveis descritas em `.env.example`.
 - **Todo o resto** (fotos, cardápio, horários, bairros, Pix, domínio): a lista, com a fase em que cada item faz falta, está no [planejamento](docs/planejamento.md#6-o-que-preciso-de-você).
+
+Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 
 ## Documentos
 
 - [Planejamento](docs/planejamento.md): fases, telas, lacunas do pedido, custos e riscos
-- [Fase 3](docs/fase-3.md): a próxima etapa, em cards: banco, login e segurança
+- [Fase 3](docs/fase-3.md): banco, login e segurança, em cards, e o que ela deixa para as próximas fases
 - [Arquitetura](docs/arquitetura.md): banco, caminho do pedido, dinheiro, segurança, desempenho
 - [Decisões](docs/decisoes.md): o que foi escolhido, o que foi descartado e por quê
 - [Identidade visual](docs/identidade-visual.md): cenas, letras, superfícies e especificação das fotos
