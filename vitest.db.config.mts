@@ -27,7 +27,13 @@ export default defineConfig(({ mode }) => {
 
   return {
     ...(isRemote && { envDir: false as const }),
-    resolve: { alias: { "@": root } },
+    resolve: {
+      alias: {
+        "@": root,
+        // Como em vitest.config.mts: fora do Next não há quem resolva `server-only`.
+        "server-only": `${root}node_modules/next/dist/compiled/server-only/empty.js`,
+      },
+    },
     test: {
       include: [
         isRemote

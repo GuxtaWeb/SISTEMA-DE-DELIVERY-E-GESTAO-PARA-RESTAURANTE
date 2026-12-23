@@ -11,7 +11,7 @@ const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** O que a página do cliente mostra, como `get_public_order` devolve. */
-export type PublicOrder = {
+export type PublicOrderRow = {
   number: number;
   status: Enums["order_status"];
   fulfillment: Enums["order_fulfillment"];
@@ -63,7 +63,7 @@ function readEnv() {
 /** Nulo quando o pedido não existe. */
 export async function getPublicOrder(
   token: string,
-): Promise<PublicOrder | null> {
+): Promise<PublicOrderRow | null> {
   if (!UUID.test(token)) return null;
   const { data, error } = await createSecretClient(
     readEnv().url,
@@ -72,7 +72,7 @@ export async function getPublicOrder(
   if (error) {
     throw new Error(`Não deu para ler o pedido (${error.code ?? "sem código"}).`);
   }
-  return data as PublicOrder | null;
+  return data as PublicOrderRow | null;
 }
 
 /** Quem trava é o banco, com a sessão de quem chamou. */

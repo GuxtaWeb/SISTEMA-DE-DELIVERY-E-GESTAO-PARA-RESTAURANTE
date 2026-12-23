@@ -21,10 +21,7 @@ type Props = {
   onChange: () => void;
 };
 
-/**
- * O fim do caminho enquanto não há onde gravar pedidos. Na Fase 4, aqui entra o
- * envio, e esta tela dá lugar à página do pedido.
- */
+/** O fim do caminho na loja sem banco: não há onde gravar, e nada é enviado. */
 export function CheckoutDone({
   restaurant,
   lines,

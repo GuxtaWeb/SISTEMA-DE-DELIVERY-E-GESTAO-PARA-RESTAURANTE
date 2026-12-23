@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceCard } from "@/components/ui/choice-card";
 import { Field, FieldError } from "@/components/ui/field";
 import { formatBRL } from "@/lib/calculations/money";
+import { NO_PAYMENTS } from "@/lib/checkout/blocker";
 import { suggestChange } from "@/lib/checkout/change";
 import type { CheckoutForm } from "@/types/checkout";
 import type { Cents } from "@/types/order";
@@ -42,24 +43,28 @@ export function PaymentStep({ payments, receiving, totalCents }: Props) {
 
   return (
     <CheckoutStep {...steps.payment}>
-      <div
-        role="radiogroup"
-        aria-label="Forma de pagamento"
-        aria-required="true"
-        aria-describedby={errors.payment && "pagamento-erro"}
-        className="grid gap-2 lg:grid-cols-3"
-      >
-        {payments.map((method) => (
-          <ChoiceCard
-            key={method}
-            icon={icons[method]}
-            title={paymentNames[method]}
-            description={descriptions[method]}
-            value={method}
-            {...register("payment")}
-          />
-        ))}
-      </div>
+      {payments.length === 0 ? (
+        <p className="text-pretty text-muted-foreground">{NO_PAYMENTS}</p>
+      ) : (
+        <div
+          role="radiogroup"
+          aria-label="Forma de pagamento"
+          aria-required="true"
+          aria-describedby={errors.payment && "pagamento-erro"}
+          className="grid gap-2 lg:grid-cols-3"
+        >
+          {payments.map((method) => (
+            <ChoiceCard
+              key={method}
+              icon={icons[method]}
+              title={paymentNames[method]}
+              description={descriptions[method]}
+              value={method}
+              {...register("payment")}
+            />
+          ))}
+        </div>
+      )}
       {errors.payment && (
         <div id="pagamento-erro" className="mt-3">
           <FieldError>{errors.payment.message}</FieldError>

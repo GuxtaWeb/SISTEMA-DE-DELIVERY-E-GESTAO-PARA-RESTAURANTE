@@ -260,3 +260,21 @@ describe("createCatalogStore", () => {
     expect(api.urls()).toEqual([PAGE, NOW]);
   });
 });
+
+test("refresh troca o cardápio pelo de agora, e a falha não muda nada", async () => {
+  const api = server(menu("a"), menu("a", "b"));
+  const store = await loaded(api);
+  const cart = [item("a")];
+
+  await store.refresh(cart);
+  expect(store.get()).toEqual({
+    status: "ready",
+    catalog: menu("a", "b"),
+    checked: cart,
+  });
+
+  api.answers[NOW] = null;
+  const before = store.get();
+  await store.refresh(cart);
+  expect(store.get()).toBe(before);
+});

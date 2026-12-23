@@ -4,6 +4,7 @@ import { StoreHeader } from "@/components/store/header/store-header";
 import { SiteFooter } from "@/components/store/site-footer";
 import { getCatalog } from "@/services/catalog";
 import { getRestaurant } from "@/services/restaurant";
+import { getSource } from "@/services/source";
 
 export const metadata: Metadata = {
   title: "Fechar pedido",
@@ -18,7 +19,11 @@ export default async function CheckoutPage() {
 
   return (
     <>
-      <CheckoutScreen restaurant={restaurant} header={<StoreHeader />} />
+      <CheckoutScreen
+        restaurant={restaurant}
+        acceptsOrders={getSource() !== null}
+        header={<StoreHeader />}
+      />
       <SiteFooter restaurant={restaurant} categories={categories} />
     </>
   );

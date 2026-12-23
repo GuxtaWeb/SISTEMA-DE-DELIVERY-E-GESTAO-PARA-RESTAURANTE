@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { CartNotice } from "@/components/store/cart/cart-notice";
 import { MissingItemsNotice } from "@/components/store/cart/missing-items-notice";
+import { OrderSkeleton } from "@/components/store/order/order-skeleton";
 import { useCart, useCartLines } from "@/hooks/use-cart";
 import { normalizeCep } from "@/lib/calculations/delivery";
 import { savedCep } from "@/lib/cart/browser-cart";
@@ -18,11 +19,17 @@ import type { Restaurant } from "@/types/restaurant";
 import { CheckoutDone } from "./checkout-done";
 import { CheckoutFormView } from "./checkout-form-view";
 import { CheckoutSkeleton } from "./checkout-skeleton";
+import { usePlaceOrder } from "./use-place-order";
 
-type Props = { restaurant: Restaurant; header: ReactNode };
+type Props = {
+  restaurant: Restaurant;
+  /** Com banco, o pedido é enviado; sem, só conferido. */
+  acceptsOrders: boolean;
+  header: ReactNode;
+};
 
 /** Do carrinho ao pedido conferido. O que foi digitado vive aqui em cima. */
-export function CheckoutScreen({ restaurant, header }: Props) {
+export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
   const cart = useCartLines();
   const items = useCart();
   // Vale só para o carrinho conferido: outra aba pode mudá-lo.
@@ -42,6 +49,11 @@ export function CheckoutScreen({ restaurant, header }: Props) {
     ),
   });
 
+  const placing = usePlaceOrder({
+    acceptsOrders,
+    acceptsPickup: restaurant.acceptsPickup,
+  });
+
   // O CEP já informado no carrinho, sem passar por cima de um pela metade.
   const { getValues, setValue } = form;
   useEffect(() => {
@@ -59,6 +71,15 @@ export function CheckoutScreen({ restaurant, header }: Props) {
     setDone({ details: ready, items });
     window.scrollTo({ top: 0, behavior: "instant" });
     announce("Pedido conferido. A loja ainda não recebe pedidos.");
+  }
+
+  // O carrinho já esvaziou: sem isto, apareceria "vazio" antes da página do pedido.
+  if (placing.isSent) {
+    return (
+      <main>
+        <OrderSkeleton header={header} />
+      </main>
+    );
   }
 
   if (cart.status === "ready" && done && done.items === items) {
@@ -89,7 +110,11 @@ export function CheckoutScreen({ restaurant, header }: Props) {
             <CheckoutFormView
               restaurant={restaurant}
               lines={cart.lines}
-              onReady={finish}
+              placing={placing}
+              onReady={(details, shown) => {
+                if (!acceptsOrders) return finish(details);
+                void placing.send(details, cart.lines, shown);
+              }}
             />
           </FormProvider>
         ) : cart.status === "loading" ? (

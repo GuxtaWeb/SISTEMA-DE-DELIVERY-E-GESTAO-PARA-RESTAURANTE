@@ -1,0 +1,155 @@
+import { useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { placeOrder } from "@/app/(store)/checkout/actions";
+import { refreshCatalog } from "@/hooks/use-catalog";
+import { cartStore } from "@/lib/cart/browser-cart";
+import { removeOrdered } from "@/lib/cart/cart";
+import { describeAnswer, type AnswerText } from "@/lib/checkout/answer-text";
+import { createAttempt } from "@/lib/checkout/attempt";
+import { markRepeated } from "@/lib/orders/repeated-order";
+import type { Cart, CartLine } from "@/types/cart";
+import type {
+  CheckoutDetails,
+  CheckoutForm,
+  PlaceOrderResult,
+} from "@/types/checkout";
+import type { Cents } from "@/types/order";
+
+const KEY = "pedido";
+
+const attempt = createAttempt({
+  read: () => localStorage.getItem(KEY),
+  write: (text) => localStorage.setItem(KEY, text),
+  remove: () => localStorage.removeItem(KEY),
+});
+
+/** O que a tela mostrava quando a pessoa mandou. */
+export type Shown = {
+  /** O total junto do botão. */
+  totalCents: Cents;
+  receiving: CheckoutForm["receiving"];
+  zoneId: string | null;
+};
+
+/** O total mudou: vale enquanto o carrinho, a forma de receber e a região forem os mesmos. */
+type Confirmation = Shown & { items: Cart; message: string };
+
+export function usePlaceOrder({
+  acceptsOrders,
+  acceptsPickup,
+}: {
+  acceptsOrders: boolean;
+  acceptsPickup: boolean;
+}) {
+  const router = useRouter();
+  const [isSending, setSending] = useState(false);
+  /** O pedido foi gravado e a página dele está chegando. */
+  const [isSent, setSent] = useState(false);
+  const [answer, setAnswer] = useState<AnswerText | null>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  // O estado demora um desenho: o segundo clique chegaria antes.
+  const isBusy = useRef(false);
+  const isShown = useRef(false);
+
+  useEffect(() => {
+    if (acceptsOrders) attempt.open();
+  }, [acceptsOrders]);
+
+  // O Next esconde a página em vez de desmontar: quem volta não vê a espera nem o aviso velho.
+  useLayoutEffect(() => {
+    isShown.current = true;
+    return () => {
+      isShown.current = false;
+      setSent(false);
+      setAnswer(null);
+    };
+  }, []);
+
+  async function send(
+    details: CheckoutDetails,
+    lines: CartLine[],
+    shown: Shown,
+  ) {
+    if (isBusy.current) return;
+    if (cartStore.sync()) {
+      setAnswer({
+        message:
+          "O carrinho mudou em outra aba. Confira o pedido e finalize de novo.",
+      });
+      return;
+    }
+    isBusy.current = true;
+    setSending(true);
+    setAnswer(null);
+
+    // O carrinho deste envio: outra aba pode mudá-lo antes da resposta.
+    const items = cartStore.get();
+    const sent = lines.map(({ item }) => item);
+    const { key, unanswered } = attempt.start(sent);
+    // Sem rede, ou a loja publicada de novo com a página aberta, fica sem resposta.
+    const result: PlaceOrderResult = await placeOrder({
+      key,
+      seenTotalCents: shown.totalCents,
+      details,
+      items: sent,
+    }).catch(() => ({ result: "unavailable" }));
+    isBusy.current = false;
+    setSending(false);
+
+    if ("token" in result) {
+      const isRepeated = result.result === "existing";
+      if (isRepeated) markRepeated(result.token);
+      if (isShown.current) {
+        setSent(true);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      // Já existia: virou pedido o envio anterior, e só dá para saber qual se for um só.
+      const ordered = !isRepeated
+        ? sent
+        : unanswered.length === 1
+          ? unanswered[0]
+          : null;
+      if (attempt.close(key) && ordered) {
+        cartStore.sync();
+        cartStore.update((cart) => removeOrdered(cart, ordered));
+      }
+      // Quem já saiu do checkout não perde a página em que está.
+      router[isShown.current ? "replace" : "push"](`/pedido/${result.token}`);
+      return;
+    }
+
+    const isRefused =
+      result.result === "total_changed" || result.result === "refused";
+    if (isRefused) attempt.settle();
+    if (
+      result.result === "total_changed" ||
+      (result.result === "refused" &&
+        ["items", "below_minimum", "change"].includes(result.reason))
+    ) {
+      void refreshCatalog(cartStore.get());
+    }
+    if (!isShown.current) return;
+
+    const text = describeAnswer(result, {
+      lines,
+      acceptsPickup,
+      seenCents: shown.totalCents,
+    });
+    if (result.result === "total_changed") {
+      setConfirmation({
+        ...shown,
+        totalCents: result.totalCents,
+        items,
+        message: text.message,
+      });
+    } else {
+      setAnswer(text);
+      // Sem resposta certa, o total a confirmar continua o mesmo.
+      if (isRefused) setConfirmation(null);
+    }
+  }
+
+  return { send, isSending, isSent, answer, confirmation };
+}
+
+export type PlaceOrder = ReturnType<typeof usePlaceOrder>;

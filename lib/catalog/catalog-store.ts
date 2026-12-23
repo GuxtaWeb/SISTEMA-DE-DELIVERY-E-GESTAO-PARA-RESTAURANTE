@@ -87,6 +87,11 @@ export function createCatalogStore(
     get: state.get,
     subscribe: state.subscribe,
     check,
+    /** O banco recusou algo do carrinho: busca o cardápio de agora. */
+    async refresh(cart: Cart) {
+      const current = await fetchCatalog("/api/catalogo/agora", "no-store");
+      if (current) finish(current, cart);
+    },
     /** Uma vez por visita. Depois de falha, é a nova tentativa. */
     async load() {
       const { status } = state.get();

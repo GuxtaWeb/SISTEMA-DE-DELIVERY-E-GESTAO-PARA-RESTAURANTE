@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { StoreHeader } from "@/components/store/header/store-header";
-import { OrderScreen } from "@/components/store/order/order-screen";
+import { LiveOrder } from "@/components/store/order/live-order";
 import { OrderSkeleton } from "@/components/store/order/order-skeleton";
 import { SiteFooter } from "@/components/store/site-footer";
 import { getCatalog } from "@/services/catalog";
@@ -47,7 +47,9 @@ async function Order({ params }: Props) {
   await io();
 
   return (
-    <OrderScreen
+    <LiveOrder
+      key={id}
+      token={id}
       order={order}
       phone={phone}
       timeZone={operation.timeZone}

@@ -49,6 +49,24 @@ export function removeItem(cart: Cart, key: string): Cart {
   return cart.filter((item) => itemKey(item) !== key);
 }
 
+/** Tira só o que virou pedido: o que entrou depois, em outra aba, fica. */
+export function removeOrdered(cart: Cart, ordered: Cart): Cart {
+  const left = new Map<string, number>();
+  for (const item of ordered) {
+    const key = itemKey(item);
+    left.set(key, (left.get(key) ?? 0) + item.quantity);
+  }
+  return cart.flatMap((item) => {
+    const key = itemKey(item);
+    const taken = Math.min(left.get(key) ?? 0, item.quantity);
+    if (taken === 0) return item;
+    left.set(key, left.get(key)! - taken);
+    return taken < item.quantity
+      ? { ...item, quantity: item.quantity - taken }
+      : [];
+  });
+}
+
 /** Sem nada a tirar, devolve o mesmo carrinho: quem chama compara e não grava. */
 export function removeMissing(
   cart: Cart,
