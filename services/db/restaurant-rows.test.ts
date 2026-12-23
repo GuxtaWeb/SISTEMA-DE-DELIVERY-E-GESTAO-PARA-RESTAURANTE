@@ -139,6 +139,7 @@ describe("hora e dia", () => {
       "18:60:00",
       "18:00:30",
       "8:00:00",
+      "118:00:00",
       "18:00:00-03",
       "",
     ]) {
@@ -173,6 +174,8 @@ describe("faixas de CEP", () => {
   test.each([
     ["sem from", { to: "12345999" }],
     ["sete dígitos", { from: "1234500", to: "12345999" }],
+    ["nove dígitos no início", { from: "012345000", to: "12345999" }],
+    ["nove dígitos no fim", { from: "12345000", to: "123459990" }],
     ["com traço", { from: "12345-000", to: "12345999" }],
     ["número", { from: 12345000, to: "12345999" }],
     ["invertida", { from: "12345999", to: "12345000" }],

@@ -336,14 +336,18 @@ describe("promoção", () => {
     ).toBe(price);
   });
 
-  test.each(["promo_starts_at", "promo_ends_at"])(
-    "data ilegível em %s é erro",
-    (field) => {
-      expect(() =>
-        at("2026-12-23T16:00:00Z", { [field]: "amanhã" }),
-      ).toThrow(`products.${field} (linha slug-p1)`);
-    },
-  );
+  describe.each(["promo_starts_at", "promo_ends_at"])("%s", (field) => {
+    test.each([
+      ["ilegível", "amanhã"],
+      ["incompleta", "2026"],
+      // Seria lida no fuso da máquina.
+      ["sem fuso", "2026-12-23T15:00:00"],
+    ])("data %s é erro", (_, wrong) => {
+      expect(() => at("2026-12-23T16:00:00Z", { [field]: wrong })).toThrow(
+        `products.${field} (linha slug-p1)`,
+      );
+    });
+  });
 });
 
 describe("combo", () => {

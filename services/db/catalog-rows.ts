@@ -184,6 +184,9 @@ function getParent<Parent>(
   return parent;
 }
 
+/** Sem o fuso no texto, o `Date` usaria o da máquina. */
+const TIMESTAMP = /^\d{4}-\d\d-\d\dT.+(Z|[+-]\d\d:\d\d)$/;
+
 /** Sem data, a promoção não tem limite daquele lado. */
 function readPromoPeriod(row: Tables<"products">) {
   const read = (
@@ -196,7 +199,7 @@ function readPromoPeriod(row: Tables<"products">) {
     if (value === "infinity") return Infinity;
     if (value === "-infinity") return -Infinity;
 
-    const instant = Date.parse(value);
+    const instant = TIMESTAMP.test(value) ? Date.parse(value) : NaN;
     if (Number.isNaN(instant)) {
       throw formatError(`products.${column}`, row.slug, "data ilegível");
     }

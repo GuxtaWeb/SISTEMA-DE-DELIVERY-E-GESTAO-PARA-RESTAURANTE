@@ -81,6 +81,7 @@ describe("chave", () => {
     "eyJexemplo.eyJexemplo.exemplo",
     "sb_publishable_",
     "sb_publishable_exemplo com espaço",
+    "exemplo_sb_publishable_1",
     "chave-exemplo",
   ])("recusa a que não é publicável sem repetir o valor", (wrong) => {
     const message = messageFor(address, wrong);
