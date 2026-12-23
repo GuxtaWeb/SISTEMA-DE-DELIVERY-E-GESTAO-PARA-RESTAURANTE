@@ -1,16 +1,11 @@
 // A chave do pedido em andamento. Fica no aparelho até o pedido ser gravado: recarregar,
 // perder a internet ou abrir outra aba repete a chave, e o banco não duplica.
-import { parseCart, serializeCart } from "@/lib/cart/cart-storage";
-import type { Cart } from "@/types/cart";
 
 export type AttemptStorage = {
   read: () => string | null;
-  write: (text: string) => void;
+  write: (key: string) => void;
   remove: () => void;
 };
-
-/** `sent` são os carrinhos enviados e ainda sem resposta certa. */
-type Attempt = { key: string; sent: string[] };
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -25,29 +20,25 @@ function randomKey(): string {
   );
 }
 
-export function createAttempt(
-  storage: AttemptStorage,
-  newKey: () => string = randomKey,
-) {
-  let memory: Attempt | null = null;
+export function createAttempt(storage: AttemptStorage) {
+  let memory: string | null = null;
   /** A última gravação falhou: vale a memória. */
   let isUnsaved = false;
 
-  function load(): Attempt | null {
+  function load(): string | null {
     if (isUnsaved) return memory;
-    let text: string | null;
     try {
-      text = storage.read();
+      const key = storage.read();
+      return key && UUID.test(key) ? key : null;
     } catch {
       return memory;
     }
-    return parse(text);
   }
 
-  function save(next: Attempt | null) {
-    memory = next;
+  function save(key: string | null) {
+    memory = key;
     try {
-      if (next) storage.write(JSON.stringify(next));
+      if (key) storage.write(key);
       else storage.remove();
       isUnsaved = false;
     } catch {
@@ -55,48 +46,20 @@ export function createAttempt(
     }
   }
 
-  function current(): Attempt {
-    const found = load();
-    if (found) return found;
-    const fresh = { key: newKey(), sent: [] };
-    save(fresh);
-    return fresh;
-  }
-
   return {
-    /** Ao abrir o checkout, para duas abas dividirem a mesma chave. */
-    open: () => current().key,
-    /** Antes de enviar. `unanswered` são os envios anteriores a este. */
-    start(items: Cart): { key: string; unanswered: Cart[] } {
-      const { key, sent } = current();
-      const text = serializeCart(items);
-      save({ key, sent: sent.includes(text) ? sent : [...sent, text] });
-      return { key, unanswered: sent.map(parseCart) };
-    },
-    /** O banco respondeu que não gravou: nada ficou em aberto. */
-    settle() {
+    /** Ao abrir o checkout, para duas abas dividirem a mesma, e em cada envio. */
+    getKey(): string {
       const found = load();
-      if (found) save({ key: found.key, sent: [] });
+      if (found) return found;
+      const fresh = randomKey();
+      save(fresh);
+      return fresh;
     },
     /** Pedido gravado. False se outra aba já tinha encerrado esta chave. */
     close(key: string): boolean {
-      if (load()?.key !== key) return false;
+      if (load() !== key) return false;
       save(null);
       return true;
     },
   };
-}
-
-function parse(text: string | null): Attempt | null {
-  try {
-    const { key, sent } = JSON.parse(text ?? "") as Partial<Attempt>;
-    const isValid =
-      typeof key === "string" &&
-      UUID.test(key) &&
-      Array.isArray(sent) &&
-      sent.every((each) => typeof each === "string");
-    return isValid ? { key, sent } : null;
-  } catch {
-    return null;
-  }
 }

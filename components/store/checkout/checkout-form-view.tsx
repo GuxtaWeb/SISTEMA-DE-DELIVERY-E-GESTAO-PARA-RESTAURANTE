@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { PhoneLink } from "@/components/store/order/phone-link";
 import { PaperEdge } from "@/components/store/paper-edge";
@@ -42,9 +42,10 @@ export function CheckoutFormView({
     getFieldState,
     trigger,
     setError,
-    setFocus,
+    watch,
   } = useFormContext<CheckoutForm, unknown, CheckoutDetails>();
-  const { isSending, answer, confirmation } = placing;
+  const { isSending, answer, clearAnswer, confirmation } = placing;
+  const form = useRef<HTMLFormElement>(null);
   const items = useCart();
   const { receiving, quote, served, totals } = useCheckoutTotals(
     lines,
@@ -94,8 +95,16 @@ export function CheckoutFormView({
   useEffect(() => {
     if (isSending || !answer?.field) return;
     setError(answer.field, { message: answer.message });
-    setFocus(answer.field);
-  }, [answer, isSending, setError, setFocus]);
+    // O setFocus do formulário iria sempre ao primeiro rádio, e não ao marcado.
+    form.current
+      ?.querySelector<HTMLInputElement>(
+        `[name="${answer.field}"]:is(:checked, :not([type="radio"]))`,
+      )
+      ?.focus();
+    // Mexeu no que foi recusado: o aviso já não fala do que está na tela.
+    const { unsubscribe } = watch(clearAnswer);
+    return unsubscribe;
+  }, [answer, isSending, setError, watch, clearAnswer]);
 
   function finish(details: CheckoutDetails) {
     // A loja pode ter fechado desde o último desenho da tela.
@@ -117,10 +126,12 @@ export function CheckoutFormView({
     <>
       <ClosedNotice operation={restaurant.operation} />
       <form
+        ref={form}
         noValidate
         onSubmit={(event) => {
-          if (isSending) return event.preventDefault();
-          void handleSubmit(finish)(event);
+          if (!isSending && !blocker) return void handleSubmit(finish)(event);
+          event.preventDefault();
+          if (blocker) announce(blocker);
         }}
         className="lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-x-14"
       >
@@ -208,9 +219,8 @@ export function CheckoutFormView({
                 <Button
                   type="submit"
                   size="lg"
-                  disabled={blocker !== null && !isSending}
                   // aria-disabled, e não disabled, que tiraria o foco do botão.
-                  aria-disabled={isSending || undefined}
+                  aria-disabled={isSending || blocker !== null || undefined}
                   className="grow aria-disabled:opacity-50 sm:ml-auto sm:grow-0"
                 >
                   <ButtonLabel

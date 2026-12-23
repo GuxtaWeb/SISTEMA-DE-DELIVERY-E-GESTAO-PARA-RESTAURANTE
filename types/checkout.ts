@@ -1,5 +1,5 @@
 import type { Cart } from "./cart";
-import type { Cents } from "./order";
+import type { Cents, PublicOrderItem } from "./order";
 import type { PaymentMethod } from "./restaurant";
 
 export type Address = {
@@ -41,7 +41,9 @@ export type OrderRequest = {
 };
 
 export type PlaceOrderResult =
-  | { result: "created" | "existing"; token: string }
+  | { result: "created"; token: string }
+  /** `items` é o que o pedido levou; ausente, não deu para ler. */
+  | { result: "existing"; token: string; items?: PublicOrderItem[] }
   | { result: "total_changed"; totalCents: Cents }
   | {
       result: "refused";

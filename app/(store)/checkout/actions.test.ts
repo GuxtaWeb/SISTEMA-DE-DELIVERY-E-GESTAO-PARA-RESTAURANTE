@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { placeOrder } from "./actions";
 
-const fake = vi.hoisted(() => ({ canProceed: vi.fn(), createOrder: vi.fn() }));
+const fake = vi.hoisted(() => ({
+  canProceed: vi.fn(),
+  createOrder: vi.fn(),
+  readOrder: vi.fn(),
+}));
 
 vi.mock("@/services/rate-limit", () => ({ canProceed: fake.canProceed }));
+vi.mock("@/app/(store)/pedido/[id]/read-order", () => ({
+  readOrder: fake.readOrder,
+}));
 vi.mock("@/services/orders", () => ({ createOrder: fake.createOrder }));
 
 const id = "00000000-0000-4000-8000-000000000001";
@@ -47,6 +54,17 @@ test("conta a tentativa e grava o que foi conferido", async () => {
     windowSeconds: 900,
   });
   expect(fake.createOrder).toHaveBeenCalledWith(order);
+});
+
+test("pedido que já existia volta com o que ele levou, se der para ler", async () => {
+  const existing = { result: "existing", token: "t" };
+  fake.createOrder.mockResolvedValue(existing);
+  fake.readOrder.mockResolvedValueOnce({ number: 1, items: ["item"] });
+
+  expect(await placeOrder(order)).toEqual({ ...existing, items: ["item"] });
+
+  fake.readOrder.mockRejectedValueOnce(new Error("fora do ar"));
+  expect(await placeOrder(order)).toEqual(existing);
 });
 
 test.each([

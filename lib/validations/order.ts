@@ -2,14 +2,10 @@
 // que lê o valor de agora. O que não está aqui (preço, total) é descartado.
 import { z } from "zod";
 import { MAX_NOTE_LENGTH, MAX_QUANTITY } from "@/lib/cart/cart";
+import { cleanLine } from "@/lib/utils/clean-line";
 import { maxLengths, PHONE, text } from "./checkout";
 
-/** O Postgres recusa o caractere nulo e a metade de um emoji. */
-const clean = z
-  .string()
-  .transform((typed) =>
-    typed.replace(/\p{Cc}+/gu, " ").toWellFormed().trim(),
-  );
+const clean = z.string().transform(cleanLine);
 
 const line = (field: keyof typeof maxLengths) => clean.pipe(text(field));
 const required = (field: keyof typeof maxLengths) =>

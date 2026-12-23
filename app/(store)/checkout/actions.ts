@@ -1,9 +1,11 @@
 "use server";
 
+import { readOrder } from "@/app/(store)/pedido/[id]/read-order";
 import { orderSchema } from "@/lib/validations/order";
 import { createOrder } from "@/services/orders";
 import { canProceed } from "@/services/rate-limit";
 import type { PlaceOrderResult } from "@/types/checkout";
+import type { PublicOrderItem } from "@/types/order";
 
 const LIMIT = { maxHits: 20, windowSeconds: 900 };
 const LIMIT_TIMEOUT_MS = 10_000;
@@ -21,6 +23,15 @@ async function countAttempt(): Promise<boolean | null> {
   }
 }
 
+/** O carrinho pode ter mudado desde o envio que virou pedido: a loja tira dele só estes. */
+async function readItems(token: string): Promise<PublicOrderItem[] | undefined> {
+  try {
+    return (await readOrder(token))?.items;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Endpoint público: nada do que chega vale antes de conferido. */
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const order = orderSchema.safeParse(input);
@@ -30,5 +41,9 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!isAllowed) {
     return { result: isAllowed === false ? "limited" : "unavailable" };
   }
-  return createOrder(order.data);
+
+  const result = await createOrder(order.data);
+  return result.result === "existing"
+    ? { ...result, items: await readItems(result.token) }
+    : result;
 }

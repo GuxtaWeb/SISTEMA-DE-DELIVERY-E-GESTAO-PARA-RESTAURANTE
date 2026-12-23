@@ -1,11 +1,18 @@
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { placeOrder } from "@/app/(store)/checkout/actions";
 import { refreshCatalog } from "@/hooks/use-catalog";
 import { cartStore } from "@/lib/cart/browser-cart";
 import { removeOrdered } from "@/lib/cart/cart";
 import { describeAnswer, type AnswerText } from "@/lib/checkout/answer-text";
 import { createAttempt } from "@/lib/checkout/attempt";
+import { findOrdered } from "@/lib/checkout/find-ordered";
 import { markRepeated } from "@/lib/orders/repeated-order";
 import type { Cart, CartLine } from "@/types/cart";
 import type {
@@ -19,7 +26,7 @@ const KEY = "pedido";
 
 const attempt = createAttempt({
   read: () => localStorage.getItem(KEY),
-  write: (text) => localStorage.setItem(KEY, text),
+  write: (key) => localStorage.setItem(KEY, key),
   remove: () => localStorage.removeItem(KEY),
 });
 
@@ -52,7 +59,7 @@ export function usePlaceOrder({
   const isShown = useRef(false);
 
   useEffect(() => {
-    if (acceptsOrders) attempt.open();
+    if (acceptsOrders) attempt.getKey();
   }, [acceptsOrders]);
 
   // O Next esconde a página em vez de desmontar: quem volta não vê a espera nem o aviso velho.
@@ -85,7 +92,7 @@ export function usePlaceOrder({
     // O carrinho deste envio: outra aba pode mudá-lo antes da resposta.
     const items = cartStore.get();
     const sent = lines.map(({ item }) => item);
-    const { key, unanswered } = attempt.start(sent);
+    const key = attempt.getKey();
     // Sem rede, ou a loja publicada de novo com a página aberta, fica sem resposta.
     const result: PlaceOrderResult = await placeOrder({
       key,
@@ -97,19 +104,17 @@ export function usePlaceOrder({
     setSending(false);
 
     if ("token" in result) {
-      const isRepeated = result.result === "existing";
-      if (isRepeated) markRepeated(result.token);
+      if (result.result === "existing") markRepeated(result.token);
       if (isShown.current) {
         setSent(true);
         window.scrollTo({ top: 0, behavior: "instant" });
       }
-      // Já existia: virou pedido o envio anterior, e só dá para saber qual se for um só.
-      const ordered = !isRepeated
-        ? sent
-        : unanswered.length === 1
-          ? unanswered[0]
-          : null;
-      if (attempt.close(key) && ordered) {
+      // Já existia: o que virou pedido foi um envio anterior, talvez com outro carrinho.
+      const ordered =
+        result.result === "existing"
+          ? findOrdered(lines, result.items ?? [])
+          : sent;
+      if (attempt.close(key)) {
         cartStore.sync();
         cartStore.update((cart) => removeOrdered(cart, ordered));
       }
@@ -118,9 +123,6 @@ export function usePlaceOrder({
       return;
     }
 
-    const isRefused =
-      result.result === "total_changed" || result.result === "refused";
-    if (isRefused) attempt.settle();
     if (
       result.result === "total_changed" ||
       (result.result === "refused" &&
@@ -145,11 +147,13 @@ export function usePlaceOrder({
     } else {
       setAnswer(text);
       // Sem resposta certa, o total a confirmar continua o mesmo.
-      if (isRefused) setConfirmation(null);
+      if (result.result === "refused") setConfirmation(null);
     }
   }
 
-  return { send, isSending, isSent, answer, confirmation };
+  const clearAnswer = useCallback(() => setAnswer(null), []);
+
+  return { send, isSending, isSent, answer, clearAnswer, confirmation };
 }
 
 export type PlaceOrder = ReturnType<typeof usePlaceOrder>;
