@@ -19,6 +19,7 @@ export function orderWith(changes: Partial<AdminOrder> = {}): AdminOrder {
     paymentStatus: "pending",
     changeForCents: null,
     createdAt: "2026-12-23T22:42:00Z",
+    scheduledFor: null,
     confirmedAt: null,
     preparingAt: null,
     readyAt: null,

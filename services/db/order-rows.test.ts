@@ -33,6 +33,7 @@ const row: OrderRow = {
   payment_method: "cash",
   payment_status: "pending",
   change_for_cents: null,
+  scheduled_for: null,
   created_at: "2026-12-23T12:00:00+00:00",
   confirmed_at: null,
   preparing_at: null,
@@ -71,4 +72,12 @@ test("itens na ordem de criação, até o microssegundo, e por id no empate", ()
   const order = toAdminOrder({ ...row, order_items: items });
 
   expect(order.items.map(({ id }) => id)).toEqual(["a", "b", "c", "d"]);
+});
+
+test("o horário marcado chega ao painel", () => {
+  const scheduled_for = "2026-12-24T21:30:00+00:00";
+
+  expect(toAdminOrder({ ...row, scheduled_for }).scheduledFor).toBe(
+    scheduled_for,
+  );
 });

@@ -1,6 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { Shift, Weekday } from "@/types/restaurant";
-import { describeStatus, formatTime, listWeek } from "./hours-text";
+import {
+  describeSlot,
+  describeSlotDay,
+  describeStatus,
+  formatTime,
+  listWeek,
+} from "./hours-text";
 
 test.each([
   ["18:00", "18h"],
@@ -85,5 +91,29 @@ describe("listWeek", () => {
   test("vira o dia inteiro quando abre e fecha na mesma hora", () => {
     const [monday] = listWeek([shift(1, "00:00", "00:00")]);
     expect(monday.hours).toBe("24 horas");
+  });
+});
+
+describe("horário marcado", () => {
+  const today = "2026-12-23";
+  const slot = (day: string, weekday: 3 | 4 | 5, time = "18:30") => ({
+    at: "",
+    day,
+    weekday,
+    time,
+  });
+
+  test.each([
+    [slot("2026-12-23", 3), "Hoje", "Hoje, 23/12, às 18h30"],
+    [slot("2026-12-24", 4), "Amanhã", "Amanhã, 24/12, às 18h30"],
+    [slot("2026-12-25", 5), "Sexta 25/12", "Sexta, 25/12, às 18h30"],
+    [
+      slot("2026-12-25", 5, "00:00"),
+      "Sexta 25/12",
+      "Sexta, 25/12, à meia-noite",
+    ],
+  ])("%o", (value, day, full) => {
+    expect(describeSlotDay(value, today)).toBe(day);
+    expect(describeSlot(value, today)).toBe(full);
   });
 });

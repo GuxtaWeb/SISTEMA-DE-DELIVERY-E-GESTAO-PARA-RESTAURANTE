@@ -40,6 +40,8 @@ export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
   const form = useForm<CheckoutForm, unknown, CheckoutDetails>({
     // Erro só depois de sair do campo; corrigindo, ele some na hora.
     mode: "onTouched",
+    // O foco no primeiro erro é o da ordem da tela, e quem faz é o formulário.
+    shouldFocusError: false,
     defaultValues: emptyCheckout,
     resolver: zodResolver(
       checkoutSchema({

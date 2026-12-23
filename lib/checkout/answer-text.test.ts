@@ -42,6 +42,7 @@ test.each([
   ["not_served", "cep"],
   ["pickup", "receiving"],
   ["payment", "payment"],
+  ["schedule", "scheduledFor"],
 ] as const)("%s marca o campo %s", (reason, field) => {
   expect(describeIt(refused(reason)).field).toBe(field);
 });
@@ -74,4 +75,23 @@ test.each([
   refused("schedule"),
 ] as const)("%j tem texto", (answer) => {
   expect(describeIt(answer).message).not.toBe("");
+});
+
+test("horário recusado pede outro", () => {
+  expect(describeIt(refused("schedule")).message).toBe(
+    "Esse horário não está mais disponível. Escolha outro.",
+  );
+});
+
+test("fechado para agora, podendo agendar, leva à escolha", () => {
+  const context = { lines, acceptsPickup: true, seenCents: 3000 };
+
+  expect(
+    describeAnswer(refused("closed"), { ...context, canSchedule: true }),
+  ).toEqual({
+    message:
+      "O restaurante não está recebendo pedidos para agora. Dá para escolher um horário.",
+    field: "when",
+  });
+  expect(describeIt(refused("closed")).field).toBeUndefined();
 });

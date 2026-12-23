@@ -73,6 +73,8 @@ export type AdminOrder = OrderTotals & {
   paymentStatus: PaymentStatus;
   changeForCents: Cents | null;
   createdAt: string;
+  /** Null é o quanto antes. */
+  scheduledFor: string | null;
   confirmedAt: string | null;
   preparingAt: string | null;
   readyAt: string | null;

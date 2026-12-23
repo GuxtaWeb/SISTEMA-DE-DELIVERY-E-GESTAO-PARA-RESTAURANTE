@@ -16,6 +16,16 @@ export function formatWaiting(minutes: number): string {
   return days === 1 ? "1 dia" : `${days} dias`;
 }
 
+/** Para quando foi marcado: "hoje, 19:42" ou "24/12, 19:42". */
+export function formatScheduled(
+  iso: string,
+  timeZone: string,
+  now: number | null,
+): string {
+  const text = formatOrderTime(iso, timeZone, now);
+  return now === null || text.includes(",") ? text : `hoje, ${text}`;
+}
+
 /** "19:42", ou "22/12, 19:42" quando não é de hoje, no fuso do restaurante. */
 export function formatOrderTime(
   iso: string,

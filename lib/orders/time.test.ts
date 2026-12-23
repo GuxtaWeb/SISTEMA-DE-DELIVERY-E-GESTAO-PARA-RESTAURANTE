@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatOrderTime, formatWaiting, waitingMinutes } from "./time";
+import { formatOrderTime, formatScheduled, formatWaiting, waitingMinutes } from "./time";
 
 const ZONE = "America/Sao_Paulo";
 const at = (iso: string) => Date.parse(iso);
@@ -34,4 +34,13 @@ test("hora no fuso do restaurante, com a data quando é de outro dia", () => {
   );
   // Sem relógio ainda (no servidor), só a hora.
   expect(formatOrderTime(created, ZONE, null)).toBe("19:42");
+});
+
+test("o marcado sempre diz o dia", () => {
+  const scheduled = "2026-12-23T22:42:00Z";
+  const say = (now: number | null) => formatScheduled(scheduled, ZONE, now);
+
+  expect(say(at("2026-12-23T12:00:00Z"))).toBe("hoje, 19:42");
+  expect(say(at("2026-12-22T12:00:00Z"))).toBe("23/12, 19:42");
+  expect(say(null)).toBe("19:42");
 });

@@ -26,7 +26,6 @@ export type OrderRow = Omit<
   | "idempotency_key"
   | "customer_id"
   | "delivery_zone_id"
-  | "scheduled_for"
 > & { order_items: ItemRow[] };
 
 /** Sem coluna de ordem: o `created_at` avança a cada linha; o id só desempata. */
@@ -54,6 +53,7 @@ export function toAdminOrder(row: OrderRow): AdminOrder {
     paymentStatus: row.payment_status,
     changeForCents: row.change_for_cents,
     createdAt: row.created_at,
+    scheduledFor: row.scheduled_for,
     confirmedAt: row.confirmed_at,
     preparingAt: row.preparing_at,
     readyAt: row.ready_at,

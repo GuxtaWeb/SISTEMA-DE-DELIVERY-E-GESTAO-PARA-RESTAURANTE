@@ -25,21 +25,27 @@ function subscribe(listener: () => void) {
 
 const currentMinute = () => Math.floor(Date.now() / MINUTE);
 
-/**
- * Aberto ou fechado, acompanhando o relógio com a página aberta. Null até o
- * navegador assumir. É só para avisar: quem decide é o servidor.
- */
-export function useStoreStatus(operation: Operation): StoreStatus | null {
+/** O começo do minuto de agora, que vira com a página aberta. */
+export function useMinute(): Date | null {
   const minute = useSyncExternalStore<number | null>(
     subscribe,
     currentMinute,
     () => null,
   );
   return useMemo(
-    () =>
-      minute === null
-        ? null
-        : getStoreStatus(operation, new Date(minute * MINUTE)),
-    [operation, minute],
+    () => (minute === null ? null : new Date(minute * MINUTE)),
+    [minute],
+  );
+}
+
+/**
+ * Aberto ou fechado, acompanhando o relógio com a página aberta. Null até o
+ * navegador assumir. É só para avisar: quem decide é o servidor.
+ */
+export function useStoreStatus(operation: Operation): StoreStatus | null {
+  const now = useMinute();
+  return useMemo(
+    () => (now ? getStoreStatus(operation, now) : null),
+    [operation, now],
   );
 }

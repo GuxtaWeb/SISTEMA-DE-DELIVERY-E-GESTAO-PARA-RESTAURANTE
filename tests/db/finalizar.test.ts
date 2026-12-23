@@ -1,16 +1,19 @@
 // A ação do checkout de verdade contra o banco local, e a leitura do que ela gravou.
-// Só o que o Next daria é falso: os cabeçalhos do pedido.
+// Só o que o Next daria é falso: os cabeçalhos do pedido e o aviso de cache velho.
 import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { placeOrder } from "@/app/(store)/checkout/actions";
 import { readOrder } from "@/app/(store)/pedido/[id]/read-order";
+import { listSlots } from "@/lib/calculations/store-hours";
 import type { OrderRequest, PlaceOrderResult } from "@/types/checkout";
+import type { Shift } from "@/types/restaurant";
 import { local, serviceClient, sql } from "./local-supabase";
 
 // IP sorteado: a contagem de tentativas deste arquivo não soma com a de ninguém.
 const ip = vi.hoisted(
   () => `203.0.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`,
 );
+vi.mock("next/cache", async (original) => ({ ...(await original<object>()), updateTag: vi.fn() }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": ip }),
   cookies: async () => ({ getAll: () => [] }),
@@ -20,7 +23,7 @@ const own = { category: randomUUID(), product: randomUUID(), zone: randomUUID() 
 const slug = `finalizar-${randomUUID()}`;
 const keys: string[] = [];
 const phones: string[] = [];
-let originalMode: string;
+let originalSettings: string;
 
 /** Dois pratos a 1500, mais 500 de entrega. */
 function order(changes: Partial<OrderRequest> = {}, note = ""): OrderRequest {
@@ -45,6 +48,7 @@ function order(changes: Partial<OrderRequest> = {}, note = ""): OrderRequest {
       },
       payment: "cash",
       changeForCents: null,
+      scheduledFor: null,
     },
     items: [{ productId: own.product, quantity: 2, note, options: [] }],
     ...changes,
@@ -63,7 +67,9 @@ beforeAll(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", local.url);
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", local.publishableKey);
   vi.stubEnv("SUPABASE_SECRET_KEY", local.secretKey);
-  originalMode = sql("select operation_mode from public.restaurant_settings;");
+  originalSettings = sql(
+    "select format('%L, %L, %s', operation_mode, scheduling_enabled, scheduling_max_days) from public.restaurant_settings;",
+  );
   sql(`begin;
     insert into public.categories (id, slug, name, description, scene)
       values ('${own.category}', '${slug}', 'Categoria de prova', 'Prova', 'brasa');
@@ -78,7 +84,8 @@ beforeAll(() => {
 afterAll(async () => {
   vi.unstubAllEnvs();
   const list = (values: string[]) => values.map((value) => `'${value}'`).join(",") || "null";
-  sql(`update public.restaurant_settings set operation_mode = '${originalMode}';
+  sql(`update public.restaurant_settings
+      set (operation_mode, scheduling_enabled, scheduling_max_days) = (${originalSettings});
     delete from public.orders where idempotency_key in (${list(keys)});
     delete from public.customers where phone in (${list(phones)});
     delete from public.delivery_zones where id = '${own.zone}';
@@ -150,6 +157,39 @@ describe("finalizar pelo servidor da loja", () => {
       productIds: [productId],
     });
     expect(stored(request.key)).toBe(0);
+  });
+
+  test("o horário que a tela oferece é aceito e chega à página; o adulterado não", async () => {
+    const set = (values: string) => sql(`update public.restaurant_settings set ${values};`);
+    const schedule = (scheduledFor: string) => {
+      const request = order();
+      request.details.scheduledFor = scheduledFor;
+      return request;
+    };
+    const { timeZone, shifts } = JSON.parse(
+      sql(`select json_build_object('timeZone', (select time_zone from public.restaurant_settings),
+        'shifts', (select json_agg(json_build_object('weekday', weekday,
+          'opensAt', to_char(opens_at, 'HH24:MI'), 'closesAt', to_char(closes_at, 'HH24:MI')))
+          from public.business_hours));`),
+    ) as { timeZone: string; shifts: Shift[] };
+    const slots = listSlots({ mode: "open", scheduleDays: 2, timeZone, shifts }, new Date(), 5);
+    const chosen = slots.at(-1)!.at;
+    const refused = { result: "refused", reason: "schedule" };
+
+    expect(await placeOrder(schedule(chosen))).toEqual(refused); // desligado
+    set("scheduling_enabled = true, scheduling_max_days = 2");
+    for (const at of [slots[0].at, chosen]) {
+      const token = tokenOf(await placeOrder(schedule(at)));
+      expect(new Date((await readOrder(token))!.scheduledFor!).toISOString()).toBe(at);
+    }
+    const DAY = 86_400_000;
+    for (const wrong of [Date.now() - 60_000, Date.parse(chosen) + 7 * DAY]) {
+      expect(await placeOrder(schedule(new Date(wrong).toISOString()))).toEqual(refused);
+    }
+    expect(await placeOrder(schedule("amanhã"))).toEqual({ result: "invalid" });
+    set("operation_mode = 'closed'");
+    expect(await placeOrder(schedule(chosen))).toEqual({ result: "refused", reason: "closed" });
+    set("operation_mode = 'open', scheduling_enabled = false");
   });
 
   test("código que não existe não é pedido", async () => {

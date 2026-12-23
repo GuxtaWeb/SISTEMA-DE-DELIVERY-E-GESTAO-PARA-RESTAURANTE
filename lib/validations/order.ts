@@ -41,6 +41,7 @@ export const orderSchema = z.object({
       address: address.nullable(),
       payment: z.enum(["pix", "cash", "card"]),
       changeForCents: cents.nullable(),
+      scheduledFor: z.iso.datetime({ offset: true }).nullable(),
     })
     .refine(
       ({ payment, changeForCents }) =>

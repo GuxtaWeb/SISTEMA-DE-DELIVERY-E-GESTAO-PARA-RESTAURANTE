@@ -109,6 +109,7 @@ export function makeOrder(
     deliveryFeeCents,
     totalCents: subtotalCents - discountCents + deliveryFeeCents,
     createdAt,
+    scheduledFor: null,
     confirmedAt: passed("confirmed"),
     preparingAt: passed("preparing"),
     readyAt: passed("ready"),

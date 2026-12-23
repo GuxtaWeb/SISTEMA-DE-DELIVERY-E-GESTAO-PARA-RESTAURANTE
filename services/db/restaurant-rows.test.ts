@@ -198,3 +198,13 @@ describe("faixas de CEP", () => {
     ).toThrow("delivery_zones.cep_ranges (linha z1): precisa ser uma lista");
   });
 });
+
+test("os dias para marcar só valem com o agendamento ligado", () => {
+  const days = (scheduling_enabled: boolean) =>
+    convert({
+      settings: settings({ scheduling_enabled, scheduling_max_days: 5 }),
+    }).operation.scheduleDays;
+
+  expect(days(true)).toBe(5);
+  expect(days(false)).toBeNull();
+});

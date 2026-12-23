@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
 import { useStoreStatus } from "@/hooks/use-store-status";
 import { formatBRL, parseBRL } from "@/lib/calculations/money";
-import { getStoreStatus } from "@/lib/calculations/store-hours";
+import { getStoreStatus, hasSlots } from "@/lib/calculations/store-hours";
 import { describeBlocker } from "@/lib/checkout/blocker";
 import { announce } from "@/lib/utils/announce";
 import type { CartLine } from "@/types/cart";
@@ -20,6 +20,7 @@ import { OrderSummary } from "./order-summary";
 import { PaymentStep } from "./payment-step";
 import { ReceivingStep } from "./receiving-step";
 import { useCheckoutTotals } from "./use-checkout-totals";
+import { useSchedule } from "./use-schedule";
 import type { PlaceOrder, Shown } from "./use-place-order";
 
 type Props = {
@@ -42,6 +43,7 @@ export function CheckoutFormView({
     getFieldState,
     trigger,
     setError,
+    setValue,
     watch,
   } = useFormContext<CheckoutForm, unknown, CheckoutDetails>();
   const { isSending, answer, clearAnswer, confirmation } = placing;
@@ -52,9 +54,18 @@ export function CheckoutFormView({
     restaurant.delivery,
   );
   const status = useStoreStatus(restaurant.operation);
+  const schedule = useSchedule(restaurant, receiving, served);
+  const canSchedule = schedule.isOffered;
   const blocker =
     status &&
-    describeBlocker({ restaurant, status, lines, totals, served });
+    describeBlocker({
+      restaurant,
+      status,
+      lines,
+      totals,
+      served,
+      canSchedule,
+    });
   const zoneId = served?.zoneId ?? null;
   const isConfirming =
     confirmation !== null &&
@@ -94,42 +105,53 @@ export function CheckoutFormView({
   // Só depois do envio: durante ele, as etapas não aceitam foco.
   useEffect(() => {
     if (isSending || !answer?.field) return;
+    // O horário recusado sai; o resto do formulário fica.
+    if (answer.field === "scheduledFor") setValue("scheduledFor", "");
     setError(answer.field, { message: answer.message });
-    // O setFocus do formulário iria sempre ao primeiro rádio, e não ao marcado.
-    form.current
-      ?.querySelector<HTMLInputElement>(
-        `[name="${answer.field}"]:is(:checked, :not([type="radio"]))`,
-      )
-      ?.focus();
+    focusFirst(form.current, [answer.field]);
     // Mexeu no que foi recusado: o aviso já não fala do que está na tela.
     const { unsubscribe } = watch(clearAnswer);
     return unsubscribe;
-  }, [answer, isSending, setError, watch, clearAnswer]);
+  }, [answer, isSending, setError, setValue, watch, clearAnswer]);
 
   function finish(details: CheckoutDetails) {
     // A loja pode ter fechado desde o último desenho da tela.
+    const now = new Date();
     const reason = describeBlocker({
       restaurant,
-      status: getStoreStatus(restaurant.operation, new Date()),
+      status: getStoreStatus(restaurant.operation, now),
       lines,
       totals,
       served,
+      // Fechada, só passa o que foi marcado.
+      canSchedule: details.scheduledFor !== null,
     });
     if (reason === null) {
-      return onReady(details, { totalCents, receiving, zoneId });
+      return onReady(details, { totalCents, receiving, zoneId, canSchedule });
     }
     rereadClock();
-    announce(reason);
+    announce(
+      hasSlots(restaurant.operation, now)
+        ? `${reason} Dá para escolher um horário.`
+        : reason,
+    );
   }
 
   return (
     <>
-      <ClosedNotice operation={restaurant.operation} />
+      <ClosedNotice
+        operation={restaurant.operation}
+        canSchedule={canSchedule}
+      />
       <form
         ref={form}
         noValidate
         onSubmit={(event) => {
-          if (!isSending && !blocker) return void handleSubmit(finish)(event);
+          if (!isSending && !blocker) {
+            return void handleSubmit(finish, (errors) =>
+              focusFirst(form.current, Object.keys(errors)),
+            )(event);
+          }
           event.preventDefault();
           if (blocker) announce(blocker);
         }}
@@ -141,6 +163,7 @@ export function CheckoutFormView({
             restaurant={restaurant}
             receiving={receiving}
             quote={quote}
+            schedule={schedule}
           />
           <PaymentStep
             payments={restaurant.payments}
@@ -168,6 +191,7 @@ export function CheckoutFormView({
               totals={totals}
               receiving={receiving}
               isServed={served !== null}
+              scheduleText={schedule.summary}
               etaMinutes={
                 receiving === "pickup"
                   ? restaurant.pickupMinutes
@@ -244,6 +268,31 @@ export function CheckoutFormView({
   );
 }
 
+/**
+ * Vai ao primeiro campo da lista na ordem da tela; num grupo, ao marcado. O
+ * setFocus do formulário iria sempre ao primeiro rádio registrado.
+ */
+function focusFirst(form: HTMLFormElement | null, fields: string[]) {
+  const inputs = [...(form?.elements ?? [])].filter(
+    (element) => element instanceof HTMLInputElement,
+  );
+  // "Para quando" e o horário são a mesma escolha: vale o que estiver na tela.
+  const alias: Record<string, string> = {
+    when: "scheduledFor",
+    scheduledFor: "when",
+  };
+  const wanted = fields.map((field) =>
+    inputs.some(({ name }) => name === field) ? field : alias[field],
+  );
+  const first = inputs.find(({ name }) => wanted.includes(name));
+  if (!first) return;
+  // Horário recusado ainda aparece marcado neste instante: vai ao primeiro.
+  const checked =
+    first.name !== "scheduledFor" &&
+    inputs.find(({ name, checked }) => name === first.name && checked);
+  (checked || first).focus();
+}
+
 /** Os textos empilhados: o botão tem a largura do maior e não pula. */
 function ButtonLabel({
   labels,
@@ -268,7 +317,7 @@ function ButtonLabel({
 
 type TicketProps = Pick<
   Parameters<typeof OrderSummary>[0],
-  "lines" | "totals" | "isServed" | "etaMinutes"
+  "lines" | "totals" | "isServed" | "etaMinutes" | "scheduleText"
 > &
   Pick<CheckoutForm, "receiving">;
 

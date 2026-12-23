@@ -7,8 +7,8 @@ import { readAll, retryOnce } from "./read";
 const COLUMNS = `id, number, status, fulfillment, customer_name, customer_phone,
   delivery_zone_name, address_cep, address_street, address_number, address_neighborhood,
   address_complement, address_reference, subtotal_cents, discount_cents, delivery_fee_cents,
-  total_cents, payment_method, payment_status, change_for_cents, created_at, confirmed_at,
-  preparing_at, ready_at, out_at, completed_at, cancelled_at,
+  total_cents, payment_method, payment_status, change_for_cents, created_at, scheduled_for,
+  confirmed_at, preparing_at, ready_at, out_at, completed_at, cancelled_at,
   order_items (id, name, unit_price_cents, unit_discount_cents, quantity, note, created_at,
     order_item_options (id, group_name, kind, name, price_cents, quantity, created_at))`;
 

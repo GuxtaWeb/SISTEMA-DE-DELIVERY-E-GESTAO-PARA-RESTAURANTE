@@ -20,6 +20,8 @@ type Situation = {
   totals: OrderTotals;
   /** Null quando é retirada ou ainda não há endereço. */
   served: Served | null;
+  /** Fechada pelo horário, ainda dá para marcar. */
+  canSchedule?: boolean;
 };
 
 /** O que impede de finalizar, fora os campos. Null quando está liberado. */
@@ -29,8 +31,9 @@ export function describeBlocker({
   lines,
   totals,
   served,
+  canSchedule = false,
 }: Situation): string | null {
-  if (!status.isOpen) {
+  if (!status.isOpen && !canSchedule) {
     return status.nextOpening
       ? `Fechado agora. ${describeStatus(status)}.`
       : `${describeStatus(status)}.`;

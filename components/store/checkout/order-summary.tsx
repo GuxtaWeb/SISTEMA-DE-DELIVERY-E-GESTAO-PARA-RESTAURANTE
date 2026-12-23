@@ -19,6 +19,8 @@ type Props = {
   /** Já se sabe quanto custa entregar aí. */
   isServed: boolean;
   etaMinutes: number | null;
+  /** O horário marcado, ou o que falta. Vai no lugar do tempo estimado. */
+  scheduleText?: string;
   payment: PaymentMethod | "";
   changeForCents: Cents | null;
 };
@@ -31,6 +33,7 @@ export function OrderSummary({
   address,
   isServed,
   etaMinutes,
+  scheduleText,
   payment,
   changeForCents,
 }: Props) {
@@ -83,7 +86,11 @@ export function OrderSummary({
         >
           {place?.map((text) => <Detail key={text}>{text}</Detail>)}
           {place?.length === 0 && <Detail>Falta o endereço.</Detail>}
-          {etaMinutes !== null && <Detail>Cerca de {etaMinutes} min</Detail>}
+          {scheduleText ? (
+            <Detail>{scheduleText}</Detail>
+          ) : (
+            etaMinutes !== null && <Detail>Cerca de {etaMinutes} min</Detail>
+          )}
         </Fact>
         <Fact title="Pagamento">
           <Detail>

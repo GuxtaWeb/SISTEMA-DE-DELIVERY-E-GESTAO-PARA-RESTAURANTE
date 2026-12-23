@@ -19,7 +19,8 @@ type Answer =
 
 /** O jsonb do contrato (docs/fase-4.md, seção 3). */
 function toRequest({ key, seenTotalCents, details, items }: OrderRequest) {
-  const { name, phone, address, payment, changeForCents } = details;
+  const { name, phone, address, payment, changeForCents, scheduledFor } =
+    details;
   return {
     key,
     seen_total_cents: seenTotalCents,
@@ -29,6 +30,7 @@ function toRequest({ key, seenTotalCents, details, items }: OrderRequest) {
     address,
     payment,
     ...(changeForCents !== null && { change_for_cents: changeForCents }),
+    ...(scheduledFor !== null && { scheduled_for: scheduledFor }),
     items: items.map(({ productId, quantity, note, options }) => ({
       product_id: productId,
       quantity,

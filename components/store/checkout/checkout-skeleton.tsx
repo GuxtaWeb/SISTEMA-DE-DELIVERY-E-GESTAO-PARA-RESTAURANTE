@@ -1,20 +1,32 @@
 import { PaperEdge } from "@/components/store/paper-edge";
+import { getStoreStatus } from "@/lib/calculations/store-hours";
+import { leadMinutes } from "@/lib/checkout/schedule";
 import type { Restaurant } from "@/types/restaurant";
 import { CheckoutStep, ReviewTitle, steps } from "./checkout-step";
 import { ClosedNotice } from "./closed-notice";
+import { ScheduleSkeleton } from "./schedule-choice";
+import { useSlots } from "./use-schedule";
 
 /**
  * Lugar do formulário enquanto o carrinho chega. Os títulos já são os de
  * verdade, e os blocos têm a altura dos campos para nada mudar de lugar.
  */
 export function CheckoutSkeleton({
-  restaurant: { isDemo, acceptsPickup, pickupMinutes, payments, operation },
+  restaurant,
 }: {
   restaurant: Restaurant;
 }) {
+  const { isDemo, acceptsPickup, pickupMinutes, payments, operation } =
+    restaurant;
+  const { now, slots } = useSlots(
+    operation,
+    leadMinutes(restaurant, "delivery", null),
+  );
+  const canSchedule = slots.length > 0;
+
   return (
     <>
-      <ClosedNotice operation={operation} />
+      <ClosedNotice operation={operation} canSchedule={canSchedule} />
       <div>
         <p role="status" className="sr-only">
           Carregando o pedido
@@ -52,6 +64,12 @@ export function CheckoutSkeleton({
                   <FieldBlock className="sm:col-span-6 lg:col-span-3" />
                   <FieldBlock className="sm:col-span-6" />
                 </div>
+                {now && canSchedule && (
+                  <ScheduleSkeleton
+                    isOpen={getStoreStatus(operation, now).isOpen}
+                    slots={slots}
+                  />
+                )}
               </div>
             </CheckoutStep>
             <CheckoutStep {...steps.payment}>

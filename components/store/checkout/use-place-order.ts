@@ -36,6 +36,8 @@ export type Shown = {
   totalCents: Cents;
   receiving: CheckoutForm["receiving"];
   zoneId: string | null;
+  /** Havia horário para marcar. */
+  canSchedule: boolean;
 };
 
 /** O total mudou: vale enquanto o carrinho, a forma de receber e a região forem os mesmos. */
@@ -136,6 +138,7 @@ export function usePlaceOrder({
       lines,
       acceptsPickup,
       seenCents: shown.totalCents,
+      canSchedule: details.scheduledFor === null && shown.canSchedule,
     });
     if (result.result === "total_changed") {
       setConfirmation({

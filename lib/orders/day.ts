@@ -15,9 +15,9 @@ export function localDay(instant: Date, timeZone: string): string {
   return `${read("year").padStart(4, "0")}-${read("month")}-${read("day")}`;
 }
 
-export function nextDay(day: string): string {
+export function nextDay(day: string, count = 1): string {
   const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + 1);
+  date.setUTCDate(date.getUTCDate() + count);
   return date.toISOString().slice(0, 10);
 }
 

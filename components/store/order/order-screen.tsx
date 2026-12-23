@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { PaperEdge } from "@/components/store/paper-edge";
 import { SceneTitle } from "@/components/store/scene-title";
-import { formatOrderTime } from "@/lib/orders/time";
+import { formatScheduled } from "@/lib/orders/time";
 import { pixCode } from "@/lib/pix/code";
 import type { OrderStatus, PublicOrder } from "@/types/order";
 import type { Restaurant } from "@/types/restaurant";
@@ -61,7 +61,7 @@ export function OrderScreen({
           orderNumber: number,
         })
       : null;
-  const scheduled = scheduledFor && whenText(scheduledFor, timeZone, now);
+  const scheduled = scheduledFor && formatScheduled(scheduledFor, timeZone, now);
   const isWaiting =
     status === "pending" || status === "confirmed" || status === "preparing";
 
@@ -154,10 +154,4 @@ function nowText(
     case "cancelled":
       return "Este pedido não segue adiante.";
   }
-}
-
-/** Dia e hora. "Hoje" é o que `formatOrderTime` deixa sem data. */
-function whenText(iso: string, timeZone: string, now: number): string {
-  const text = formatOrderTime(iso, timeZone, now);
-  return text.includes(",") ? text : `hoje, ${text}`;
 }

@@ -4,7 +4,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { quoteDelivery, normalizeNeighborhood } from "@/lib/calculations/delivery";
 import { missingForMinimumCents } from "@/lib/calculations/order-totals";
-import { getStoreStatus } from "@/lib/calculations/store-hours";
+import { getStoreStatus, isInShift } from "@/lib/calculations/store-hours";
 import { priceCart, toCartLines } from "@/lib/cart/cart-lines";
 import { plainText } from "@/lib/utils/plain-text";
 import { toCatalog, type CatalogRows } from "@/services/db/catalog-rows";
@@ -314,19 +314,26 @@ test("turnos, inclusive os que passam da meia-noite, em três fusos", () => {
     ${zones.map((zone, index) => `
       update public.restaurant_settings set time_zone = '${zone}';
       ${READ_ROWS}
-      select jsonb_agg(private.is_open(u::timestamptz) order by n)
-        from jsonb_array_elements_text(${literal(instantsFor(offsets[index]))}) with ordinality as t (u, n);`).join("")}
+      ${["is_open", "is_in_shift"].map((rule) => `
+        -- O horário marcado segue os turnos também com a loja em "sempre aberto".
+        update public.restaurant_settings set operation_mode = '${rule === "is_open" ? "schedule" : "open"}';
+        select jsonb_agg(private.${rule}(u::timestamptz) order by n)
+          from jsonb_array_elements_text(${literal(instantsFor(offsets[index]))}) with ordinality as t (u, n);`).join("")}
+      update public.restaurant_settings set operation_mode = 'schedule';`).join("")}
     ${["open", "closed"].map((mode) => `
       update public.restaurant_settings set operation_mode = '${mode}';
       select to_jsonb(private.is_open('${PROMO.start}'));`).join("")}`);
 
   zones.forEach((zone, index) => {
-    const { operation } = toRestaurant(answers[index * 2] as Rows);
+    const { operation } = toRestaurant(answers[index * 3] as Rows);
     expect(operation.timeZone).toBe(zone);
     const instants = instantsFor(offsets[index]);
     const expected = instants.map((at) => getStoreStatus(operation, new Date(at)).isOpen);
-    const answer = answers[index * 2 + 1] as boolean[];
+    const answer = answers[index * 3 + 1] as boolean[];
     expect(instants.filter((_, i) => answer[i] !== expected[i]), zone).toEqual([]);
+    const inShift = answers[index * 3 + 2] as boolean[];
+    expect(instants.filter((at, i) => inShift[i] !== isInShift(operation, new Date(at))), zone).toEqual([]);
+    expect(inShift).toEqual(answer);
     expect(new Set(expected).size).toBe(2);
   });
   expect(answers.slice(-2)).toEqual([true, false]);

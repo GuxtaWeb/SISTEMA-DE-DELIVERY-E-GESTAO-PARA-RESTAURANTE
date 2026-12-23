@@ -1,3 +1,5 @@
+import type { Slot } from "@/lib/calculations/store-hours";
+import { nextDay } from "@/lib/orders/day";
 import type { Shift, StoreStatus, Weekday } from "@/types/restaurant";
 
 const DAY_NAMES = [
@@ -30,6 +32,25 @@ export function describeStatus(status: StoreStatus): string {
     ["hoje", "amanhã"][daysAhead] ?? DAY_NAMES[weekday].toLowerCase();
   return `Abre ${day} ${at(opensAt)}`;
 }
+
+/** "Hoje", "Amanhã" ou "Sexta 25/12". `today` é "AAAA-MM-DD". */
+export function describeSlotDay(slot: Slot, today: string): string {
+  const name = DAY_NAMES[slot.weekday];
+  return nearDay(slot, today) ?? `${name} ${shortDate(slot)}`;
+}
+
+/** "Amanhã, 24/12, às 18h30". */
+export function describeSlot(slot: Slot, today: string): string {
+  const name = nearDay(slot, today) ?? DAY_NAMES[slot.weekday];
+  return `${name}, ${shortDate(slot)}, ${at(slot.time)}`;
+}
+
+function nearDay({ day }: Slot, today: string): string | null {
+  if (day === today) return "Hoje";
+  return day === nextDay(today) ? "Amanhã" : null;
+}
+
+const shortDate = ({ day }: Slot) => `${day.slice(8)}/${day.slice(5, 7)}`;
 
 export type DayHours = { weekday: Weekday; name: string; hours: string };
 

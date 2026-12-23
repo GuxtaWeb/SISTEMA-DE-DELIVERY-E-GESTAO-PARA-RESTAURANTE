@@ -18,6 +18,9 @@ export type CheckoutForm = Address & {
   receiving: "delivery" | "pickup";
   payment: PaymentMethod | "";
   changeFor: string;
+  when: "now" | "later";
+  /** Instante em ISO; "" enquanto não há escolha. */
+  scheduledFor: string;
 };
 
 /** O que vai no pedido, já conferido. Telefone e CEP só com números. */
@@ -29,6 +32,8 @@ export type CheckoutDetails = {
   payment: PaymentMethod;
   /** Null quando não precisa de troco. */
   changeForCents: Cents | null;
+  /** Instante em ISO. Null é o quanto antes. */
+  scheduledFor: string | null;
 };
 
 /** O que o navegador manda para gravar. Preço nenhum: `seenTotalCents` só serve para comparar. */
