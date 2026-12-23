@@ -38,7 +38,7 @@ export default async function HomePage() {
         {slides.length > 0 && (
           <h1 className="sr-only">{brand.name}: cardápio, pedidos e entrega</h1>
         )}
-        {/* Por cima da barra do carrinho, que taparia as setas e a pausa. */}
+        {/* Por cima da barra do carrinho, que taparia os botões daqui. */}
         <div data-above-bars className="relative z-45">
           {slides.length > 0 ? (
             // A página fica guardada ao navegar, com o slide em que estava: se a

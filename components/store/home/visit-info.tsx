@@ -9,7 +9,10 @@ import { listWeek } from "@/lib/restaurant/hours-text";
 import type { Operation, Restaurant } from "@/types/restaurant";
 import { SectionTitle } from "./section-title";
 
-/** Onde entrega, por quanto, e quando abre: duas comandas lado a lado. */
+/**
+ * Onde entrega, por quanto, e quando abre. Sem entrega nem retirada, fica só a
+ * comanda dos horários.
+ */
 export function VisitInfo({ restaurant }: { restaurant: Restaurant }) {
   const { operation, delivery, acceptsPickup, pickupMinutes, isDemo } =
     restaurant;

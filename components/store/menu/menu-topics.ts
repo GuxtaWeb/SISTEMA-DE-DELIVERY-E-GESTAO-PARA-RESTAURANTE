@@ -23,12 +23,9 @@ export const INVITE = "Escolha, monte do seu jeito e peça.";
 
 /** A descrição do cardápio para os buscadores, com o que há no cadastro. */
 export function describeMenu(categories: Category[]): string {
-  // Dentro da frase, só o primeiro nome começa com maiúscula.
-  const names = categories.map(({ name }, index) =>
-    index === 0 ? name : name.charAt(0).toLocaleLowerCase("pt-BR") + name.slice(1),
-  );
-  if (names.length === 0) return INVITE;
+  if (categories.length === 0) return INVITE;
 
+  const names = categories.map(({ name }) => name);
   return `${new Intl.ListFormat("pt-BR").format(names)}. ${INVITE}`;
 }
 
@@ -55,14 +52,18 @@ export function listTopics({ categories, products }: Catalog): MenuTopics {
     categories: categories.map(({ id, slug, name, description, sceneId }) => ({
       key: slug,
       title: name,
-      // Sem descrição, não sobra um ponto solto.
-      text: description.trim() && `${description.trim()}.`,
+      text: endSentence(description),
       sceneId,
       images: picturesOf(
         products.filter(({ categoryId }) => categoryId === id),
       ).slice(0, 1),
     })),
   };
+}
+
+/** Um ponto no fim, a não ser que já haja um ou que não haja frase. */
+function endSentence(text: string): string {
+  return text.trim().replace(/[^.!?…]$/, "$&.");
 }
 
 function picturesOf(products: Product[]): Picture[] {
