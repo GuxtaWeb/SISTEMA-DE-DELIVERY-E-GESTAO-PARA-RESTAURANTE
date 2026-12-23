@@ -10,10 +10,12 @@ const item = (productId: string): CartItem => ({
   quantity: 1,
 });
 
-/** Só o id importa para saber o que saiu. */
+const dish = (id: string, changes: Partial<Product> = {}) =>
+  ({ id, isAvailable: true, optionGroups: [], ...changes }) as Product;
+
 const menu = (...ids: string[]): Catalog => ({
   categories: [],
-  products: ids.map((id) => ({ id }) as Product),
+  products: ids.map((id) => dish(id)),
 });
 
 const PAGE = "/api/catalogo";
@@ -145,6 +147,69 @@ describe("createCatalogStore", () => {
     expect(store.get().checked).toBe(cart);
   });
 
+  test.each<[string, Partial<Product>]>([
+    ["esgotado", { isAvailable: false }],
+    [
+      "com opção que mudou",
+      {
+        optionGroups: [
+          {
+            id: "tamanho",
+            kind: "size",
+            name: "Tamanho",
+            minSelect: 1,
+            maxSelect: 1,
+            options: [],
+          },
+        ],
+      },
+    ],
+  ])("prato %s é conferido, com o cardápio na tela", async (_, changes) => {
+    const old = { categories: [], products: [dish("a", changes)] };
+    const api = server(old, menu("a"));
+    const store = await loaded(api);
+    const cart = [item("a")];
+
+    const pending = store.check(cart);
+    expect(store.get()).toMatchObject({ status: "ready", catalog: old });
+    await pending;
+
+    expect(store.get()).toEqual({
+      status: "ready",
+      catalog: menu("a"),
+      checked: cart,
+    });
+  });
+
+  test("prato que segue esgotado é conferido uma vez por carrinho", async () => {
+    const soldOut = {
+      categories: [],
+      products: [dish("a", { isAvailable: false })],
+    };
+    const api = server(soldOut);
+    const store = await loaded(api);
+    const cart = [item("a")];
+
+    await store.check(cart);
+    await store.check(cart);
+
+    expect(api.urls()).toEqual([PAGE, NOW]);
+  });
+
+  test("sem banco, prato esgotado não derruba o carrinho", async () => {
+    const soldOut = {
+      categories: [],
+      products: [dish("a", { isAvailable: false })],
+    };
+    const api = server(soldOut, null);
+    const store = await loaded(api);
+    const before = store.get();
+
+    await store.check([item("a")]);
+
+    expect(store.get()).toBe(before);
+  });
+
   test("falha na primeira busca também espera o retry", async () => {
     const api = server(null);
     const store = await loaded(api);
@@ -161,7 +226,6 @@ describe("createCatalogStore", () => {
     const second: Cart = [item("x"), item("y")];
 
     const pending = store.check(first);
-    expect(store.get()).toMatchObject({ status: "loading", catalog: null });
     await store.check(second);
     await pending;
 

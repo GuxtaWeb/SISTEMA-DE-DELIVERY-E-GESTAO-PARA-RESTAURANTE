@@ -1,4 +1,5 @@
 import { removeMissing } from "@/lib/cart/cart";
+import { toCartLines } from "@/lib/cart/cart-lines";
 import { createStore } from "@/lib/utils/store";
 import type { Cart } from "@/types/cart";
 import type { Catalog } from "@/types/catalog";
@@ -26,26 +27,36 @@ export function needsCheck(
   return checked !== cart && removeMissing(cart, catalog.products) !== cart;
 }
 
+/** O cardápio velho também erra opção nova e prato que voltou. */
+function hasProblem(cart: Cart, catalog: Catalog): boolean {
+  return toCartLines(cart, catalog.products).some(({ problem }) => problem);
+}
+
 export function createCatalogStore(
   request: (url: string, init: RequestInit) => Promise<Response>,
 ) {
   const state = createStore<CatalogState>(() => idleCatalog);
+  let isChecking = false;
 
-  // O "loading" posto antes da busca é o que barra chamadas simultâneas.
+  /** Null é falha. */
   async function fetchCatalog(
     url: string,
     cache: RequestCache,
-    checked: Cart | null,
-  ) {
-    state.set({ status: "loading", catalog: null, checked: null });
+  ): Promise<Catalog | null> {
     try {
       const response = await request(url, { cache });
-      if (!response.ok) throw new Error(`Cardápio: ${response.status}`);
-      const catalog: Catalog = await response.json();
-      state.set({ status: "ready", catalog, checked });
+      return response.ok ? await response.json() : null;
     } catch {
-      state.set({ status: "failed", catalog: null, checked: null });
+      return null;
     }
+  }
+
+  function finish(catalog: Catalog | null, checked: Cart | null) {
+    state.set(
+      catalog
+        ? { status: "ready", catalog, checked }
+        : { status: "failed", catalog: null, checked: null },
+    );
   }
 
   return {
@@ -55,14 +66,22 @@ export function createCatalogStore(
     async load() {
       const { status } = state.get();
       if (status === "loading" || status === "ready") return;
+      state.set({ status: "loading", catalog: null, checked: null });
       // Sem "no-cache", o navegador serviria a cópia velha, com preço velho.
-      await fetchCatalog("/api/catalogo", "no-cache", null);
+      finish(await fetchCatalog("/api/catalogo", "no-cache"), null);
     },
-    /** A página pronta pode estar atrasada: confirma no banco o que falta. */
+    /** A página pronta pode estar atrasada: confirma no banco o que destoa. */
     async check(cart: Cart) {
       const { catalog, checked } = state.get();
-      if (!catalog || !needsCheck(cart, catalog, checked)) return;
-      await fetchCatalog("/api/catalogo/agora", "no-store", cart);
+      if (!catalog || isChecking || checked === cart) return;
+      const isMissing = needsCheck(cart, catalog, checked);
+      if (!isMissing && !hasProblem(cart, catalog)) return;
+
+      isChecking = true;
+      const current = await fetchCatalog("/api/catalogo/agora", "no-store");
+      isChecking = false;
+      // Sem resposta, prato conhecido segue com o que já se sabia dele.
+      if (current || isMissing) finish(current, cart);
     },
   };
 }

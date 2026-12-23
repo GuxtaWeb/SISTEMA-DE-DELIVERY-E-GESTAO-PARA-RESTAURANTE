@@ -8,5 +8,7 @@ import { getCatalogNow } from "@/services/catalog";
  */
 export async function GET() {
   await connection();
-  return Response.json(await getCatalogNow());
+  return Response.json(await getCatalogNow(), {
+    headers: { "Cache-Control": "no-store" },
+  });
 }
