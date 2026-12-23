@@ -3,17 +3,15 @@ import { renderToString } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
 import { LoginForm } from "./login-form";
 
-const state = vi.hoisted(() => ({
-  current: null as null | [string, () => void, boolean],
-}));
+const state = vi.hoisted(() => ({ answer: "", isSending: false }));
 
 // Sem navegador, é o único jeito de ver a tela com uma resposta ou enviando.
 vi.mock("react", async (importOriginal) => {
   const react = await importOriginal<typeof import("react")>();
   return {
     ...react,
-    useActionState: (...args: Parameters<typeof react.useActionState>) =>
-      state.current ?? react.useActionState(...args),
+    useActionState: (action: () => void) => [state.answer, action, false],
+    useTransition: () => [state.isSending, () => {}],
   };
 });
 
@@ -22,7 +20,7 @@ const render = () =>
 
 let html = "";
 beforeEach(() => {
-  state.current = null;
+  Object.assign(state, { answer: "", isSending: false });
   html = render();
 });
 
@@ -75,19 +73,18 @@ test("um botão de entrar, sem criar conta nem recuperar senha", () => {
   expect(html).not.toMatch(/criar conta|cadastr|esqueci|<a\b/i);
 });
 
-test("a resposta do servidor aparece no lugar dela", () => {
-  state.current = ["E-mail ou senha não conferem.", () => {}, false];
+test("sem JavaScript, a resposta do servidor já vem no lugar dela", () => {
+  state.answer = "E-mail ou senha não conferem.";
 
   expect(render()).toMatch(
     /<div role="alert"><p[^>]*>.*E-mail ou senha não conferem\.<\/p><\/div>/,
   );
 });
 
-test("enviando: sem a resposta velha e com o botão ainda alcançável", () => {
-  state.current = ["E-mail ou senha não conferem.", () => {}, true];
+test("enviando: o botão diz e continua alcançável", () => {
+  state.isSending = true;
   html = render();
 
-  expect(html).toMatch(/<div role="alert"><\/div>/);
   expect(html).toMatch(/<button type="submit"[^>]*>Entrando…<\/button>/);
   expect(tag("button", "")).toContain('aria-disabled="true"');
   expect(tag("button", "")).not.toContain('disabled=""');

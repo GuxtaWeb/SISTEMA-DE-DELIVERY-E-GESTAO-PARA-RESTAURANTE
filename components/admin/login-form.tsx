@@ -2,7 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info } from "lucide-react";
-import { startTransition, useActionState, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useActionState, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -11,6 +12,9 @@ import { loginSchema, type LoginForm as Login } from "@/lib/validations/login";
 type Props = {
   action: (previous: string, formData: FormData) => Promise<string>;
 };
+
+const NO_CONNECTION =
+  "Não deu para enviar. Confira a internet e tente de novo. Se continuar, recarregue a página.";
 
 export function LoginForm({ action }: Props) {
   // Sem defaultValues: com eles, ao ligar, o que a pessoa ou o gerenciador de
@@ -21,29 +25,38 @@ export function LoginForm({ action }: Props) {
     resolver: zodResolver(loginSchema),
   });
   const { errors } = formState;
-  const [answer, send, isSending] = useActionState(action, "");
-  // Depois de um envio com campo errado, a resposta anterior já não vale.
-  const [isStale, setStale] = useState(false);
-  // Sai enquanto envia e volta depois, para a mesma resposta ser falada de novo.
-  const shown = isSending || isStale ? "" : answer;
+  // Sem JavaScript, o Next envia por POST e a resposta já vem nesta tela.
+  const [firstAnswer, submit] = useActionState(action, "");
+  const [answer, setAnswer] = useState(firstAnswer);
+  const [isSending, startSending] = useTransition();
+
+  function send(formData: FormData) {
+    // Sai antes de voltar, para a mesma resposta ser falada de novo.
+    setAnswer("");
+    startSending(async () => {
+      try {
+        setAnswer(await action("", formData));
+      } catch (error) {
+        // O redirecionamento de quem entrou também chega como erro.
+        unstable_rethrow(error);
+        setAnswer(NO_CONNECTION);
+      }
+    });
+  }
 
   return (
-    // Sem JavaScript, o Next envia por POST e a resposta volta nesta tela.
     <form
       noValidate
-      action={send}
+      action={submit}
       onSubmit={(event) => {
         // Impede o envio direto: com JavaScript, os campos são conferidos antes.
         event.preventDefault();
         if (isSending) return;
         const form = event.currentTarget;
+        // Fora do envio do próprio formulário, o digitado fica nos campos.
         handleSubmit(
-          () => {
-            setStale(false);
-            // Fora do envio do próprio formulário, o digitado fica nos campos.
-            startTransition(() => send(new FormData(form)));
-          },
-          () => setStale(true),
+          () => send(new FormData(form)),
+          () => setAnswer(""),
         )(event);
       }}
     >
@@ -67,10 +80,10 @@ export function LoginForm({ action }: Props) {
         {...register("password")}
       />
       <div role="alert">
-        {shown && (
+        {answer && (
           <p className="mt-4 flex animate-roll items-start gap-2 text-sm text-pretty">
             <Info className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
-            {shown}
+            {answer}
           </p>
         )}
       </div>
