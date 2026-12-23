@@ -118,7 +118,8 @@ afterAll(async () => {
     vi.unstubAllEnvs();
     await deleteAccounts();
   }
-});
+  // Com o computador ocupado, fechar as conexões passa dos 10 segundos padrão.
+}, 60_000);
 
 // Sozinho, para contar os sinais do painel.
 test("o administrador recebe pedido criado, status e pagamento, só com um id", async () => {
