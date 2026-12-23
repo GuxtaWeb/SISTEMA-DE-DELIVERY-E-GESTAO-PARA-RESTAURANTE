@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import sharp from "sharp";
+import { getSupabaseEnv } from "@/lib/supabase/env";
+import { photoBaseUrl } from "@/lib/supabase/storage";
 
 export type PhotoLimits = { timeoutMs: number; maxBytes: number };
 
@@ -44,17 +46,15 @@ async function download(
   { timeoutMs, maxBytes }: PhotoLimits,
 ): Promise<Buffer> {
   if (!URL.canParse(src)) throw new Error("Foto recusada: endereço inválido");
-  const { protocol, username, password } = new URL(src);
-  if (protocol !== "http:" && protocol !== "https:") {
-    throw new Error(`Foto recusada: protocolo ${protocol}`);
-  }
-  // O fetch também recusa, mas repetiria a senha na mensagem.
-  if (username || password) {
-    throw new Error("Foto recusada: endereço com usuário ou senha");
+  // Já normalizado, para um ".." não sair da pasta depois de conferido.
+  const { href } = new URL(src);
+  const supabase = getSupabaseEnv();
+  if (!supabase || !href.startsWith(photoBaseUrl(supabase.url))) {
+    throw new Error("Foto recusada: endereço fora do armazenamento de fotos");
   }
 
   try {
-    const response = await fetch(src, {
+    const response = await fetch(href, {
       redirect: "error",
       // Obrigatório: no build, o Next guarda sozinho no fetch-cache qualquer
       // resposta 200, mesmo a que não é foto.

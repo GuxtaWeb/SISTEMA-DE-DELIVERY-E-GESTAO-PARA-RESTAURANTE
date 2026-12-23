@@ -1,7 +1,10 @@
 import type { Restaurant } from "@/types/restaurant";
+import { readRestaurant } from "./db/restaurant";
 import { demoRestaurant } from "./demo/restaurant";
+import { getSource } from "./source";
 
-/** Horário, entrega e pagamento. Na Fase 3 vem das Configurações do painel. */
+/** Horário, entrega e pagamento, como estão nas Configurações. */
 export async function getRestaurant(): Promise<Restaurant> {
-  return demoRestaurant;
+  const source = getSource();
+  return source ? readRestaurant(source) : demoRestaurant;
 }

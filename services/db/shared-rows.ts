@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Picture } from "@/types/catalog";
+import { photoBaseUrl } from "@/lib/supabase/storage";
 import type { Json } from "@/types/database";
 
 /* O que os conversores de linhas do banco dividem. */
@@ -10,10 +11,9 @@ export function formatError(field: string, row: string, problem: string): Error 
 }
 
 export function photoUrl(supabaseUrl: string, path: string): string {
-  const base = supabaseUrl.replace(/\/+$/, "");
   // Parte a parte: as barras das pastas não podem ser codificadas.
   const encoded = path.split("/").map(encodeURIComponent).join("/");
-  return `${base}/storage/v1/object/public/cardapio/${encoded}`;
+  return `${photoBaseUrl(supabaseUrl)}${encoded}`;
 }
 
 type PictureColumns = {

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import sharp from "sharp";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { sceneIds } from "@/lib/scenes/scenes";
 import { demoCatalog } from "@/services/demo/catalog";
 import { drawEmptyStage, drawShareImage } from "./share-image";
@@ -19,10 +19,15 @@ let url: string;
 
 beforeAll(async () => {
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/photo`;
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  // A foto só é baixada do armazenamento do banco.
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", origin);
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_teste");
+  url = `${origin}/storage/v1/object/public/cardapio/photo`;
 });
 
 afterAll(() => {
+  vi.unstubAllEnvs();
   server.closeAllConnections();
   server.close();
 });

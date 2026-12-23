@@ -94,7 +94,9 @@ export function DeliveryEstimate({ served, fulfillment }: Props) {
         <p className="-mt-1 flex items-center justify-between text-sm text-muted-foreground">
           {served
             ? `${served.zoneName}${served.etaMinutes ? `, cerca de ${served.etaMinutes} min` : ""}`
-            : "Sem taxa para retirar no balcão"}
+            : acceptsPickup
+              ? "Sem taxa para retirar no balcão"
+              : "Veja a taxa para o seu CEP"}
           <button
             type="button"
             onClick={() => setIsAsking(true)}
