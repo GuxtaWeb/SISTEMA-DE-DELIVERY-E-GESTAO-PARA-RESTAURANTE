@@ -5,10 +5,18 @@ import { formatError, parseList, sortRows } from "./shared-rows";
 
 /* Das linhas do banco para o que a loja sabe do restaurante. */
 
-/** O visitante não lê o Pix. */
+/** O visitante não lê o Pix. Nome, descrição e logotipo a loja ainda não usa. */
 export type SettingsRow = Omit<
   Tables<"restaurant_settings">,
-  "pix_key" | "pix_name" | "pix_city"
+  | "pix_key"
+  | "pix_name"
+  | "pix_city"
+  | "pix_key_type"
+  | "name"
+  | "description"
+  | "logo_path"
+  | "logo_width"
+  | "logo_height"
 >;
 
 const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6];

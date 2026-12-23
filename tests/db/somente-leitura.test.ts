@@ -91,6 +91,7 @@ describe("leitura", () => {
     "select=pix_key",
     "select=pix_name",
     "select=pix_city",
+    "select=pix_key_type",
     "select=*",
     "select=id&pix_key=not.is.null",
     "select=id&pix_name=like.A*",

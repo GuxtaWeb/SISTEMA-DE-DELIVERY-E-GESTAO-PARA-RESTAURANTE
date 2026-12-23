@@ -262,8 +262,11 @@ test("disponibilidade de produtos e combos, e regras de opção", () => {
       ${product(other.soldOut, "true, false, 'simple'")}, ${product(other.hidden, "false, true, 'simple'")},
       ${product(other.inHidden, "true, true, 'simple'", id.hiddenCategory)},
       ${Object.values(combo).map((comboId) => product(comboId, "true, true, 'combo'")).join(",")};
+    -- Ciclo e combo de combo, que o gatilho recusa: a disponibilidade tem de aguentá-los.
+    alter table public.combo_items disable trigger combo_items_no_nested_combo;
     insert into public.combo_items (combo_id, product_id, quantity) values
       ${links.map(([parent, child]) => `('${parent}', '${child}', 1)`).join(",")};
+    alter table public.combo_items enable trigger combo_items_no_nested_combo;
     ${READ_ROWS}
     select jsonb_agg(private.is_product_available(u) order by n)
       from unnest('{${ids.join(",")}}'::uuid[]) with ordinality as t (u, n);

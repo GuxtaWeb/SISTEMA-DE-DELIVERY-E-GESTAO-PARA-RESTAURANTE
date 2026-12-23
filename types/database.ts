@@ -321,14 +321,14 @@ isOneToOne: false
                   ]
                 },"restaurant_settings": {
                   Row: {
-                    "accepts_pickup": boolean,"address": string | null,"city_cep_ranges": NonNullable<Json>,"created_at": string,"default_fee_cents": number,"default_min_order_cents": number,"id": boolean,"is_demo": boolean,"operation_mode": Database["public"]['Enums']["operation_mode"],"payments": (Database["public"]['Enums']["payment_method"])[],"phone": string | null,"pickup_minutes": number | null,"pix_city": string | null,"pix_key": string | null,"pix_name": string | null,"scheduling_enabled": boolean,"scheduling_max_days": number,"time_zone": string,"whatsapp": string | null
+                    "accepts_pickup": boolean,"address": string | null,"city_cep_ranges": NonNullable<Json>,"created_at": string,"default_fee_cents": number,"default_min_order_cents": number,"description": string | null,"id": boolean,"is_demo": boolean,"logo_height": number | null,"logo_path": string | null,"logo_width": number | null,"name": string | null,"operation_mode": Database["public"]['Enums']["operation_mode"],"payments": (Database["public"]['Enums']["payment_method"])[],"phone": string | null,"pickup_minutes": number | null,"pix_city": string | null,"pix_key": string | null,"pix_key_type": Database["public"]['Enums']["pix_key_type"] | null,"pix_name": string | null,"scheduling_enabled": boolean,"scheduling_max_days": number,"time_zone": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepts_pickup"?: boolean,"address"?: string | null,"city_cep_ranges"?: NonNullable<Json>,"created_at"?: string,"default_fee_cents"?: number,"default_min_order_cents"?: number,"id"?: boolean,"is_demo"?: boolean,"operation_mode"?: Database["public"]['Enums']["operation_mode"],"payments"?: (Database["public"]['Enums']["payment_method"])[],"phone"?: string | null,"pickup_minutes"?: number | null,"pix_city"?: string | null,"pix_key"?: string | null,"pix_name"?: string | null,"scheduling_enabled"?: boolean,"scheduling_max_days"?: number,"time_zone"?: string,"whatsapp"?: string | null
+                    "accepts_pickup"?: boolean,"address"?: string | null,"city_cep_ranges"?: NonNullable<Json>,"created_at"?: string,"default_fee_cents"?: number,"default_min_order_cents"?: number,"description"?: string | null,"id"?: boolean,"is_demo"?: boolean,"logo_height"?: number | null,"logo_path"?: string | null,"logo_width"?: number | null,"name"?: string | null,"operation_mode"?: Database["public"]['Enums']["operation_mode"],"payments"?: (Database["public"]['Enums']["payment_method"])[],"phone"?: string | null,"pickup_minutes"?: number | null,"pix_city"?: string | null,"pix_key"?: string | null,"pix_key_type"?: Database["public"]['Enums']["pix_key_type"] | null,"pix_name"?: string | null,"scheduling_enabled"?: boolean,"scheduling_max_days"?: number,"time_zone"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "accepts_pickup"?: boolean,"address"?: string | null,"city_cep_ranges"?: NonNullable<Json>,"created_at"?: string,"default_fee_cents"?: number,"default_min_order_cents"?: number,"id"?: boolean,"is_demo"?: boolean,"operation_mode"?: Database["public"]['Enums']["operation_mode"],"payments"?: (Database["public"]['Enums']["payment_method"])[],"phone"?: string | null,"pickup_minutes"?: number | null,"pix_city"?: string | null,"pix_key"?: string | null,"pix_name"?: string | null,"scheduling_enabled"?: boolean,"scheduling_max_days"?: number,"time_zone"?: string,"whatsapp"?: string | null
+                    "accepts_pickup"?: boolean,"address"?: string | null,"city_cep_ranges"?: NonNullable<Json>,"created_at"?: string,"default_fee_cents"?: number,"default_min_order_cents"?: number,"description"?: string | null,"id"?: boolean,"is_demo"?: boolean,"logo_height"?: number | null,"logo_path"?: string | null,"logo_width"?: number | null,"name"?: string | null,"operation_mode"?: Database["public"]['Enums']["operation_mode"],"payments"?: (Database["public"]['Enums']["payment_method"])[],"phone"?: string | null,"pickup_minutes"?: number | null,"pix_city"?: string | null,"pix_key"?: string | null,"pix_key_type"?: Database["public"]['Enums']["pix_key_type"] | null,"pix_name"?: string | null,"scheduling_enabled"?: boolean,"scheduling_max_days"?: number,"time_zone"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     
@@ -348,6 +348,21 @@ isOneToOne: false
 "hit_rate_limit":
 { Args: { "max_hits": number,"rate_key": string,"window_seconds": number }; Returns: boolean
                            },
+"save_business_hours":
+{ Args: { "shifts": Json }; Returns: undefined
+                           },
+"save_combo":
+{ Args: { "combo": Json }; Returns: string
+                           },
+"save_option_group":
+{ Args: { "option_group": Json }; Returns: string
+                           },
+"save_product":
+{ Args: { "product": Json }; Returns: string
+                           },
+"save_sort_order":
+{ Args: { "ids": (string)[],"target": string }; Returns: undefined
+                           },
 "set_order_status":
 { Args: { "from_status": Database["public"]['Enums']["order_status"],"order_id": string,"to_status": Database["public"]['Enums']["order_status"] }; Returns: Json
                            },
@@ -356,7 +371,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "operation_mode": "schedule"|"open"|"closed","option_group_kind": "size"|"extra"|"removal","order_fulfillment": "delivery"|"pickup","order_status": "pending"|"confirmed"|"preparing"|"ready"|"out"|"completed"|"cancelled","payment_method": "pix"|"cash"|"card","payment_status": "pending"|"paid","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
+            "operation_mode": "schedule"|"open"|"closed","option_group_kind": "size"|"extra"|"removal","order_fulfillment": "delivery"|"pickup","order_status": "pending"|"confirmed"|"preparing"|"ready"|"out"|"completed"|"cancelled","payment_method": "pix"|"cash"|"card","payment_status": "pending"|"paid","pix_key_type": "cpf"|"cnpj"|"phone"|"email"|"random","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -472,7 +487,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "operation_mode": ["schedule", "open", "closed"],"option_group_kind": ["size", "extra", "removal"],"order_fulfillment": ["delivery", "pickup"],"order_status": ["pending", "confirmed", "preparing", "ready", "out", "completed", "cancelled"],"payment_method": ["pix", "cash", "card"],"payment_status": ["pending", "paid"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
+            "operation_mode": ["schedule", "open", "closed"],"option_group_kind": ["size", "extra", "removal"],"order_fulfillment": ["delivery", "pickup"],"order_status": ["pending", "confirmed", "preparing", "ready", "out", "completed", "cancelled"],"payment_method": ["pix", "cash", "card"],"payment_status": ["pending", "paid"],"pix_key_type": ["cpf", "cnpj", "phone", "email", "random"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
           }
         }
 } as const

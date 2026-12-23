@@ -52,9 +52,12 @@ from (values
   (16, 80, 'Combo em ciclo B', 5000, null, 'combo', true, true),
   (17, 80, 'Combo de combo', 5000, null, 'combo', true, true)
 ) as p (n, category, name, price, promo, kind, active, available);
+-- Ciclo e combo de combo, que o gatilho recusa: a disponibilidade tem de aguentá-los mesmo assim.
+alter table public.combo_items disable trigger combo_items_no_nested_combo;
 insert into public.combo_items (combo_id, product_id, quantity)
 select pg_temp.id(combo), pg_temp.id(item), 1
 from (values (10, 1), (10, 2), (11, 2), (11, 5), (12, 4), (13, 6), (15, 16), (16, 15), (17, 10)) as c (combo, item);
+alter table public.combo_items enable trigger combo_items_no_nested_combo;
 
 insert into public.product_option_groups (id, name, kind, min_select, max_select) values
   (pg_temp.id(20), 'Adicionais', 'extra', 0, 3),
