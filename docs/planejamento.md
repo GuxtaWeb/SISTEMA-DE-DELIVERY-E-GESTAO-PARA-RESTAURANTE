@@ -114,9 +114,14 @@ Checkout funcional, criação no servidor, Pix, troca de status, tempo real, tel
 
 ### Fase 5: painel
 
-Dashboard, produtos, opções, categorias, combos, promoções, banner, clientes e configurações.
+Dashboard, produtos, opções, categorias, combos, promoções, banner, clientes e configurações. O restaurante cadastra e configura tudo sozinho ([decisão 33](decisoes.md)):
 
-**Pronto quando:** uma pessoa sem conhecimento técnico cadastra um produto com foto pelo celular, e ele aparece na loja em seguida.
+- **Cardápio:** categorias, produtos com preço, promoção e foto, tamanhos, adicionais e combos.
+- **Restaurante:** nome, logotipo, descrição, telefone, WhatsApp, endereço, horários, tempo de preparo e o botão de abrir e fechar.
+- **Entrega e pagamento:** CEPs da cidade, regiões com taxa, prazo e mínimo, retirada, formas de pagamento e chave Pix.
+- **Primeiro acesso:** uma lista do que falta para abrir. A loja só aceita pedidos quando o essencial está preenchido.
+
+**Pronto quando:** partindo de um banco vazio, uma pessoa sem conhecimento técnico cadastra um produto com foto pelo celular, configura o restaurante e recebe o primeiro pedido, sem ajuda e sem mexer no código.
 
 ### Fase 6: financeiro
 
@@ -130,20 +135,20 @@ Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o 
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
-## 6. O que preciso de você
+## 6. Dados do restaurante
 
-Nada disto foi inventado no sistema. Enquanto não chega, a coluna da direita vale.
+Nada disto foi inventado no sistema. Cardápio, fotos e configurações são preenchidos pelo próprio restaurante, no painel, a partir da Fase 5. Até lá, a coluna da direita vale.
 
-| O quê | Para | Enquanto isso |
+| O quê | Quando | Enquanto isso |
 | --- | --- | --- |
-| Nome, logotipo e tipo de cozinha | Fase 2 | Marca provisória "Tacho" |
-| Fotos de 3 a 6 pratos recortados e dos ingredientes soltos ([como fotografar](identidade-visual.md#6-fotos)) | Fase 2 | Pratos e ingredientes de exemplo, em 3D, feitos para este projeto |
-| Cardápio: categorias, produtos, preços, tamanhos, adicionais | Fase 3 | Demonstração marcada como exemplo |
-| Projeto no Supabase: endereço e chaves | Fase 3 | Banco local para desenvolvimento |
-| E-mail de quem vai administrar | Fase 3 | Nenhum acesso ao painel |
-| Telefone, WhatsApp, endereço, horários | Fase 3 | Telefone e endereço vazios; horário de exemplo |
-| Faixa de CEP da cidade, bairros, taxas, prazos | Fase 4 | Regiões de exemplo, com o aviso na tela |
-| Chave Pix, nome do recebedor e cidade | Fase 4 | Pix só na demonstração |
+| Nome, logotipo e tipo de cozinha | Painel, Fase 5 | Marca provisória "Tacho" |
+| Fotos de 3 a 6 pratos recortados e dos ingredientes soltos ([como fotografar](identidade-visual.md#6-fotos)) | Painel, Fase 5 | Pratos e ingredientes de exemplo, em 3D, feitos para este projeto |
+| Cardápio: categorias, produtos, preços, tamanhos, adicionais | Painel, Fase 5 | Demonstração marcada como exemplo |
+| Projeto no Supabase: endereço e chaves | Feito na Fase 3 | |
+| E-mail de quem vai administrar | `npm run criar-admin`, uma vez por pessoa | Um administrador criado |
+| Telefone, WhatsApp, endereço, horários | Painel, Fase 5 | Telefone e endereço vazios; horário de exemplo |
+| Faixa de CEP da cidade, bairros, taxas, prazos | Painel, Fase 5 | Regiões de exemplo, com o aviso na tela |
+| Chave Pix, nome do recebedor e cidade | Painel, Fase 5 | Pix só na demonstração |
 | Texto da política de privacidade | Fase 7 | Sem publicação |
 | Conta na Vercel e domínio | Fase 7 | O código está no GitHub; a loja, só no seu computador |
 

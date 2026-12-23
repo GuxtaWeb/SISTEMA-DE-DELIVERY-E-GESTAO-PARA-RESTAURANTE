@@ -1,8 +1,8 @@
 # Fase 3: banco e segurança
 
-O cardápio passa a vir do Supabase, e só um administrador entra no painel. São 15 cards; só o último depende do dono.
+O cardápio passa a vir do Supabase, e só um administrador entra no painel. São 15 cards.
 
-**Situação em 23 de dezembro de 2026:** cards 1 a 14 prontos e conferidos no banco local. Falta o 15, que depende do dono. Nada foi testado contra um projeto do Supabase na internet.
+**Situação em 23 de dezembro de 2026:** cards 1 a 14 prontos. No 15, o projeto na internet tem as tabelas, o cadastro público está desligado, há um administrador e passam as 50 provas que não gravam. Falta testar a entrada no painel com ele. O cardápio não é mais carregado por nós ([decisão 33](decisoes.md)).
 
 **Pronto quando:** a loja lê do banco; testes provam que um visitante não lê pedidos nem escreve preços; nenhuma chave secreta aparece no código enviado ao navegador.
 
@@ -196,12 +196,11 @@ Prova o "pronto quando" da fase.
 Liga o Supabase do restaurante. Depende da [lista do dono](#6-o-que-só-o-dono-pode-fazer).
 
 - **Arquivos:** nenhum vai para o Git.
-- **Aceite:** migrations aplicadas, sem a demonstração; criar conta é recusado; toda região tem taxa própria; passam as provas do card 13 que não gravam nada.
+- **Aceite:** migrations aplicadas, sem a demonstração; criar conta é recusado; passam as provas do card 13 que não gravam nada.
 - **Cuidados:**
   - nesta versão da linha de comando, `db push` pode agir no banco local: conferir na ajuda se é preciso `--remote` e simular antes;
   - nunca usar `--include-seed`, `seed buckets` nem `config push`: levariam a demonstração ou a configuração local;
   - o cadastro público é desligado à mão no painel do Supabase, porque o `config.toml` só vale no banco local;
-  - carregar o cardápio em uma transação só, para a loja não ler pela metade;
   - conferir de quem são os objetos criados e o que `supabase_admin` concede por padrão.
 - **Provas:** `npm run db:test:remoto` com o `.env.local` do projeto; `npm run criar-admin` e a entrada no painel, que ainda não rodaram contra um banco na internet.
 
@@ -331,10 +330,8 @@ A RLS é ligada na mesma migration que cria a tabela.
 2. Copiar de lá o endereço e as duas chaves para o arquivo `.env.local`. A que começa com `sb_secret_` nunca vai por mensagem, foto ou e-mail.
 3. Fazer o login que liga este computador ao projeto.
 4. Escolher o e-mail do administrador e digitar a senha.
-5. Enviar o cardápio: categorias, produtos, preços, tamanhos, adicionais e fotos.
-6. Informar telefone, WhatsApp, endereço, horários, retirada e formas de pagamento.
 
-CEP, taxas e Pix ficam para a Fase 4.
+Os quatro foram feitos. Cardápio, entrega, pagamento e dados do restaurante são preenchidos no painel, na Fase 5.
 
 ## 7. Escolhas e riscos
 
@@ -344,11 +341,11 @@ CEP, taxas e Pix ficam para a Fase 4.
 | Listas fechadas em enum | Diferença entre banco e código aparece ao compilar | Cena nova pede migration |
 | Cache de até 1 hora | Mudança feita direto no banco aparece sozinha. Altera a [decisão 8](decisoes.md) | Até 1 hora de espera nesse caso |
 | Combo com item esgotado fica indisponível inteiro | Vender e não ter como entregar é pior | Hoje ele continua à venda |
-| Cardápio de verdade em carga única, feita por nós | As telas de cadastro só chegam na Fase 5 | O endereço da categoria `combos` é fixo, porque o menu aponta para ele |
+| Cardápio de verdade cadastrado pelo restaurante, no painel | Quem cuida do restaurante muda preço e foto sem depender de ninguém | A loja de verdade só abre depois da Fase 5. O endereço da categoria `combos` é fixo, porque o menu aponta para ele |
 
 - **Pausa do plano gratuito.** O Supabase pausa projetos gratuitos depois de uma semana de pouco uso, e páginas prontas consultam pouco o banco. Assinar o pago antes de publicar.
 - **Limite do login na Vercel.** O Supabase também limita entradas por IP, e na Vercel todas saem dos IPs dela: um ataque de muitos lugares poderia barrar o dono por um tempo. Avaliar antes de publicar.
-- **Entrega grátis por engano.** Região sem taxa própria usa a padrão, que nasce em zero. A carga do card 15 e a tela da Fase 5 exigem a taxa.
+- **Entrega grátis por engano.** Região sem taxa própria usa a padrão, que nasce em zero. A tela da Fase 5 exige a taxa.
 
 ## 8. O que fica para as próximas fases
 
@@ -365,6 +362,9 @@ Achados desta fase que mudam o trabalho das seguintes.
 **Fase 5: painel**
 
 - Toda página e toda ação começam com `requireAdmin()`. Ao salvar, chamar `updateTag`.
+- Falta coluna para nome, logotipo, descrição e tempo de preparo. Hoje a marca vem de `config/brand.ts`.
+- O banco de verdade começa vazio: a loja sem produto, sem horário e sem região precisa de telas próprias, e o painel, da lista do que falta.
+- Opção de retirar aparece na cozinha como foi escrita: a tela precisa exigir o "Sem" ("Sem cebola").
 - Foto trocada precisa de nome novo: a imagem é guardada pelo endereço.
 - Enviar foto com o endereço assinado do `supabase-js` é recusado para o administrador, porque a biblioteca pede com tipo JSON. Assinar no servidor, com a chave secreta e depois de conferir o papel, funciona.
 - O banco não impede, e a tela precisa impedir: combo dentro de combo; turnos sobrepostos; regiões que se cruzam ou sem faixa nem bairro; região sem taxa própria; data de promoção a partir do ano 10000; caminho de foto com `../`; telefone e chave Pix em formato errado.

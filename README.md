@@ -8,7 +8,7 @@ O projeto é construído em sete fases.
 
 - **Fase 1, pronta:** planejamento, arquitetura, identidade visual e as regras de dinheiro, horário e região de entrega.
 - **Fase 2, pronta:** a loja, com banner, cardápio, produto, carrinho e checkout.
-- **Fase 3, quase pronta:** banco de dados, permissões, fotos, entrada do administrador e a loja lendo do banco. Tudo funciona no banco local; falta ligar o projeto de verdade no Supabase.
+- **Fase 3, quase pronta:** banco de dados, permissões, fotos, entrada do administrador e a loja lendo do banco. O projeto de verdade no Supabase tem as tabelas e as permissões, ainda sem cardápio; falta testar a entrada no painel com ele.
 
 O cardápio é de **demonstração**, e um aviso diz isso em todas as páginas. O checkout confere tudo, mas **ainda não envia o pedido a ninguém**: isso é a Fase 4. O painel já tem entrada, mas as telas dele chegam nas Fases 4 a 6. O que entra em cada uma está em [docs/planejamento.md](docs/planejamento.md).
 
@@ -161,7 +161,7 @@ Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o ban
 
 - **Supabase de verdade.** O passo a passo do dono está na [Fase 3](docs/fase-3.md#6-o-que-só-o-dono-pode-fazer).
 - **Marca.** "Tacho" é um nome provisório, em `config/brand.ts`. Enquanto for, o site pede aos buscadores que não o indexem.
-- **Todo o resto** (fotos, cardápio, horários, bairros, Pix, domínio): a lista, com a fase em que cada item faz falta, está no [planejamento](docs/planejamento.md#6-o-que-preciso-de-você).
+- **Todo o resto** (fotos, cardápio, horários, bairros, Pix, domínio): a lista, com a fase em que cada item faz falta, está no [planejamento](docs/planejamento.md#6-dados-do-restaurante).
 
 Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 

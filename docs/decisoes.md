@@ -227,3 +227,10 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Decisão.** As provas que tentam gravar rodam só no banco local. No de verdade rodam as que não alcançam nenhuma linha, e só com a chave publicável.
 - **Descartado.** Rodar tudo no banco de verdade e desfazer depois: uma queda no meio deixaria a sujeira.
 - **Preço.** Dois conjuntos de provas para manter.
+
+## 33. O restaurante cadastra tudo sozinho
+
+- **Problema.** O cardápio, as fotos e as configurações dependeriam de alguém técnico, na estreia e a cada mudança de preço.
+- **Decisão.** Tudo o que é do restaurante fica no painel, inclusive nome, logotipo, entrega e chave Pix. O banco de verdade começa vazio, e o primeiro acesso mostra o que falta para abrir.
+- **Descartado.** Carregar o cardápio por nós, em uma transação só, como a Fase 3 previa.
+- **Preço.** A loja de verdade só abre depois da Fase 5. Chaves do Supabase, domínio e conta de cada administrador continuam com quem cuida do sistema.
