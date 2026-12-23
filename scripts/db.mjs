@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const COMMANDS = ["start", "stop", "reset", "test", "types"];
 const PROJECT_ROOT = fileURLToPath(new URL("..", import.meta.url));
 // Caminhos relativos a este arquivo: a CLI e o vitest instalados no projeto.
-export const SUPABASE_CLI = path.join(PROJECT_ROOT, "node_modules", "supabase", "dist", "supabase.js");
+const SUPABASE_CLI = path.join(PROJECT_ROOT, "node_modules", "supabase", "dist", "supabase.js");
 const VITEST_CLI = path.join(PROJECT_ROOT, "node_modules", "vitest", "vitest.mjs");
 
 // Atenção: a CLI publica as portas (54321 e 54322) em todas as interfaces, e não há
@@ -35,6 +35,28 @@ export function cleanEnv(env) {
     DO_NOT_TRACK: "1",
     SUPABASE_NO_UPDATE_NOTIFIER: "1",
   });
+}
+
+/**
+ * Endereço e chaves do banco local. Nada daqui repete a saída da CLI, que traz as chaves.
+ * @returns {{ url: string, publishableKey: string, secretKey: string }}
+ */
+export function readStatus() {
+  const { status, stdout } = spawnSync(
+    process.execPath,
+    [SUPABASE_CLI, "status", "--output", "json", "--workdir", PROJECT_ROOT, "--agent", "no"],
+    { cwd: PROJECT_ROOT, env: cleanEnv(process.env), encoding: "utf8" },
+  );
+  try {
+    const found = status === 0 ? JSON.parse(stdout) : {};
+    const { API_URL, PUBLISHABLE_KEY, SECRET_KEY } = found;
+    if (API_URL && PUBLISHABLE_KEY && SECRET_KEY) {
+      return { url: String(API_URL), publishableKey: String(PUBLISHABLE_KEY), secretKey: String(SECRET_KEY) };
+    }
+  } catch {
+    // O erro do JSON repetiria a saída.
+  }
+  throw new Error("Não achei o banco local: ligue o banco com npm run db:start.");
 }
 
 /**

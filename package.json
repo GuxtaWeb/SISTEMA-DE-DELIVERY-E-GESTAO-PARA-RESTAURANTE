@@ -9,10 +9,12 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "check:bundle": "node scripts/check-bundle.mjs",
     "db:start": "node scripts/db.mjs start",
     "db:stop": "node scripts/db.mjs stop",
     "db:reset": "node scripts/db.mjs reset",
     "db:test": "node scripts/db.mjs test",
+    "db:test:remoto": "vitest run --config vitest.db.config.mts --mode remoto",
     "db:types": "node scripts/db.mjs types",
     "criar-admin": "node scripts/criar-admin.mjs"
   },
