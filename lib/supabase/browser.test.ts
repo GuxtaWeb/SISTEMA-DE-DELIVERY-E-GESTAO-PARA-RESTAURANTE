@@ -119,6 +119,21 @@ describe("token", () => {
     stop();
   });
 
+  test("busca que nunca responde é abandonada e refeita", async () => {
+    const getToken = vi
+      .fn()
+      .mockReturnValueOnce(new Promise(() => {}))
+      .mockResolvedValue({ token: "um", expiresAt: inSeconds(3600) });
+    const stop = listen({ topic: "painel", getToken, onChange, onConnection });
+    await vi.waitFor(() => expect(getToken).toHaveBeenCalled());
+
+    await tick(10_000);
+    expect(onConnection).toHaveBeenCalledExactlyOnceWith(false);
+    await tick(5_000);
+    await opened();
+    stop();
+  });
+
   test("parar antes de o token chegar não abre nada", async () => {
     let answer = (value: object) => void value;
     const getToken = vi.fn(

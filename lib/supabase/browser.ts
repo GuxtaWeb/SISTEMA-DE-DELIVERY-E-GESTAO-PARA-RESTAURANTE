@@ -5,6 +5,8 @@ import { getSupabaseEnv } from "./env";
 /** O servidor renova a sessão quando faltam menos de 90 s. */
 const RENEW_BEFORE_SECONDS = 80;
 const MIN_TOKEN_INTERVAL_MS = 5_000;
+/** Sem prazo, uma busca que nunca responde calaria a escuta para sempre. */
+const TOKEN_TIMEOUT_MS = 10_000;
 const RETRY_MS = 5_000;
 /** Quem conhece o link pode mandar sinal falso: no máximo uma busca a cada janela. */
 const SIGNAL_WINDOW_MS = 2_000;
@@ -31,11 +33,13 @@ function keepToken(getToken: GetToken) {
       isStale = true;
     },
     fetch() {
-      pending ??= Promise.resolve()
-        .then(() => {
-          fetchedAt = Date.now();
-          return getToken();
-        })
+      if (pending) return pending;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(reject, TOKEN_TIMEOUT_MS);
+      });
+      fetchedAt = Date.now();
+      pending = Promise.race([Promise.resolve().then(getToken), timeout])
         .then(
           (answer) => {
             ({ token: value, expiresAt } = answer);
@@ -44,6 +48,7 @@ function keepToken(getToken: GetToken) {
           () => {},
         )
         .finally(() => {
+          clearTimeout(timer);
           pending = undefined;
         });
       return pending;
