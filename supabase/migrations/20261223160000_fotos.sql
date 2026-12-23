@@ -9,4 +9,9 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 -- `public` já libera abrir pelo endereço. Sem política de leitura para o visitante, ele não lista.
 create policy cardapio_photos_admin_all on storage.objects for all to authenticated
   using (bucket_id = 'cardapio' and (select private.is_admin()))
-  with check (bucket_id = 'cardapio' and (select private.is_admin()));
+  with check (
+    bucket_id = 'cardapio' and (select private.is_admin())
+    -- O Storage não confere os tipos do bucket ao copiar nem no envio em partes sem tipo, e um
+    -- SVG passaria por ali. Tipo ausente passa: há etapas do envio em que ele ainda não existe.
+    and coalesce(metadata ->> 'mimetype' in ('image/webp', 'image/avif', 'image/jpeg', 'image/png'), true)
+  );

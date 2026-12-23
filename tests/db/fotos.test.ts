@@ -120,6 +120,20 @@ describe.each([
 describe("administrador", () => {
   let admin: ReturnType<typeof visitorClient>;
 
+  /** Rotas que o supabase-js não oferece com estas opções. */
+  async function callStorage(route: string, init: RequestInit) {
+    const { data } = await admin.auth.getSession();
+    return fetch(`${local.url}/storage/v1/${route}`, {
+      method: "POST",
+      ...init,
+      headers: {
+        apikey: local.publishableKey,
+        authorization: `Bearer ${data.session?.access_token}`,
+        ...init.headers,
+      },
+    });
+  }
+
   beforeAll(async () => {
     admin = await createAccount("admin");
   });
@@ -155,6 +169,63 @@ describe("administrador", () => {
     expect(error).toMatchObject({
       statusCode: "415",
       message: "mime type image/svg+xml is not supported",
+    });
+  });
+
+  // Nestes dois caminhos o Storage não confere os tipos do bucket: quem barra é a política.
+  test("não transforma uma foto em SVG ao copiar", async () => {
+    const source = `${folder}/para-copiar.webp`;
+    const copy = `${folder}/copia`;
+    const sent = await bucket(admin).upload(source, original, webp);
+    expect(sent.error).toBeNull();
+
+    const send = (destinationKey: string, metadata?: { mimetype: string }) =>
+      callStorage("object/copy", {
+        headers: { "content-type": "application/json", "x-upsert": "true" },
+        body: JSON.stringify({
+          bucketId: "cardapio",
+          sourceKey: source,
+          destinationKey,
+          copyMetadata: !metadata,
+          metadata,
+        }),
+      });
+
+    for (const destination of [copy, source]) {
+      const refused = await send(destination, { mimetype: "image/svg+xml" });
+      expect(refused.ok, destination).toBe(false);
+    }
+    expect((await open(copy)).status).not.toBe(200);
+    expect(await open(source)).toMatchObject({ type: "image/webp" });
+
+    expect((await send(copy)).ok).toBe(true);
+    expect(await open(copy)).toMatchObject({ status: 200, type: "image/webp" });
+  });
+
+  test("não envia em partes um arquivo sem tipo", async () => {
+    const start = (name: string, type?: string) => {
+      const metadata = Object.entries({
+        bucketName: "cardapio",
+        objectName: `${folder}/${name}`,
+        ...(type && { contentType: type }),
+      }).map(([key, value]) => `${key} ${Buffer.from(value).toString("base64")}`);
+      return callStorage("upload/resumable", {
+        headers: {
+          "tus-resumable": "1.0.0",
+          "upload-length": String(original.length),
+          "upload-metadata": metadata.join(","),
+          "content-type": "application/offset+octet-stream",
+        },
+        body: new Uint8Array(original),
+      });
+    };
+
+    expect((await start("sem-tipo.svg")).ok).toBe(false);
+    expect((await open(`${folder}/sem-tipo.svg`)).status).not.toBe(200);
+    expect((await start("com-tipo.webp", "image/webp")).status).toBe(201);
+    expect(await open(`${folder}/com-tipo.webp`)).toMatchObject({
+      status: 200,
+      type: "image/webp",
     });
   });
 

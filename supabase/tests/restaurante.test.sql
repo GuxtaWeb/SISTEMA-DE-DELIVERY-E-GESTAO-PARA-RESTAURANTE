@@ -77,11 +77,12 @@ select is(
   0::bigint, 'nenhuma região vem cadastrada'
 );
 
--- Começo próprio, com ou sem a carga; o rollback devolve tudo.
+-- Começo próprio, com ou sem a carga; o rollback devolve tudo. Sem ela, a linha conferida
+-- abaixo é a que a migration criou.
 delete from public.business_hours;
 delete from public.delivery_zones;
-delete from public.restaurant_settings;
-insert into public.restaurant_settings default values;
+delete from public.restaurant_settings where is_demo;
+insert into public.restaurant_settings default values on conflict do nothing;
 
 select is(
   (select to_jsonb(s) - 'created_at' from public.restaurant_settings as s),

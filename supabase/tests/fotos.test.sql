@@ -1,7 +1,7 @@
 -- Fotos: o bucket `cardapio` e quem pode o quê em storage.objects.
 begin;
 
-select plan(32);
+select plan(38);
 
 select results_eq(
   $$ select public, file_size_limit, allowed_mime_types::text from storage.buckets where id = 'cardapio' $$,
@@ -95,6 +95,23 @@ select is(
   pg_temp.affected($$ delete from storage.objects where name = 'teste/trocada.webp' $$),
   1::bigint, 'admin apaga'
 );
+
+-- O limite de tipos do bucket não vale em toda rota da API (cópia, envio em partes): a política repete a lista.
+select throws_ok(
+  $$ insert into storage.objects (bucket_id, name, metadata) values ('cardapio', 'teste/x.svg', '{"mimetype":"image/svg+xml"}') $$,
+  '42501', null, 'admin não insere SVG'
+);
+select throws_ok(
+  $$ update storage.objects set metadata = '{"mimetype":"image/svg+xml"}' where bucket_id = 'cardapio' and name = 'teste/a.webp' $$,
+  '42501', null, 'admin não transforma uma foto em SVG'
+);
+select lives_ok(
+  format(
+    $$ update storage.objects set metadata = '{"mimetype":"%s"}' where bucket_id = 'cardapio' and name = 'teste/a.webp' $$,
+    type
+  ),
+  'admin grava ' || type
+) from unnest(array['image/webp', 'image/avif', 'image/jpeg', 'image/png']) as type;
 
 -- Tirado o papel, a mesma sessão perde na hora.
 reset role;

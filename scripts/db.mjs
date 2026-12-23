@@ -112,7 +112,8 @@ export function main(argv, { root = PROJECT_ROOT, spawn = spawnSync } = {}) {
       case "stop":
         return code(supabase([command]));
       case "reset":
-        return code(supabase(["db", "reset"]));
+        // `--yes`: o bucket das fotos já existe quando a CLI vai enviá-las, e ela perguntaria.
+        return code(supabase(["db", "reset", "--yes"]));
       case "test": {
         let pgtap = 0;
         // Sem nenhum arquivo, a CLI termina com erro; isso não é falha de teste.
