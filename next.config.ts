@@ -1,9 +1,23 @@
 import type { NextConfig } from "next";
+// Caminho relativo: o `@/` não vale neste arquivo.
+import { getSupabaseEnv } from "./lib/supabase/env";
+import { photoBaseUrl } from "./lib/supabase/storage";
+
+const supabase = getSupabaseEnv();
 
 const nextConfig: NextConfig = {
   // Páginas prontas com partes dinâmicas em <Suspense>. Ver docs/decisoes.md, item 8.
   cacheComponents: true,
   partialPrefetching: true,
+  // Com banco, o Next otimiza só as fotos do Storage dele.
+  ...(supabase && {
+    images: {
+      remotePatterns: [new URL(`${photoBaseUrl(supabase.url)}**`)],
+      maximumRedirects: 0,
+      // http só é aceito neste computador: é o banco local.
+      dangerouslyAllowLocalIP: supabase.url.startsWith("http:"),
+    },
+  }),
   experimental: {
     // Atualizações de segurança são vistas com `npm audit`, não por lembretes
     // que o Next.js escreveria no projeto.
