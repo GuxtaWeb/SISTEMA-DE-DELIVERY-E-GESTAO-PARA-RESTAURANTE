@@ -2,16 +2,21 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useActionState, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { loginSchema, type LoginForm as Login } from "@/lib/validations/login";
 
-const NOT_CONNECTED =
-  "Os campos estão certos, mas a entrada ainda não foi ligada. Nada foi enviado.";
+type Props = {
+  action: (previous: string, formData: FormData) => Promise<string>;
+};
 
-export function LoginForm() {
+const NO_CONNECTION =
+  "Não deu para enviar. Confira a internet e tente de novo. Se continuar, recarregue a página.";
+
+export function LoginForm({ action }: Props) {
   // Sem defaultValues: com eles, ao ligar, o que a pessoa ou o gerenciador de
   // senhas já pôs nos campos seria apagado.
   const { register, handleSubmit, formState } = useForm<Login>({
@@ -20,38 +25,41 @@ export function LoginForm() {
     resolver: zodResolver(loginSchema),
   });
   const { errors } = formState;
-  const [answer, setAnswer] = useState("");
-  const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(pending.current), []);
+  // Sem JavaScript, o Next envia por POST e a resposta já vem nesta tela.
+  const [firstAnswer, submit] = useActionState(action, "");
+  const [answer, setAnswer] = useState(firstAnswer);
+  const [isSending, startSending] = useTransition();
 
-  if (answer && (errors.email || errors.password)) setAnswer("");
-
-  // O card 12 põe aqui a resposta do servidor ("e-mail ou senha não conferem",
-  // "muitas tentativas"). O texto sai antes de voltar, para ser falado de novo.
-  function respond(text: string) {
-    clearTimeout(pending.current);
+  function send(formData: FormData) {
+    // Sai antes de voltar, para a mesma resposta ser falada de novo.
     setAnswer("");
-    if (text) pending.current = setTimeout(() => setAnswer(text), 100);
+    startSending(async () => {
+      try {
+        setAnswer(await action("", formData));
+      } catch (error) {
+        // O redirecionamento de quem entrou também chega como erro.
+        unstable_rethrow(error);
+        setAnswer(NO_CONNECTION);
+      }
+    });
   }
 
   return (
-    // Fora de um <dialog>, o método dialog não envia nada: sem JavaScript, a
-    // senha não vai para o endereço nem para o servidor.
     <form
       noValidate
-      method="dialog"
-      onSubmit={(event) =>
+      action={submit}
+      onSubmit={(event) => {
+        // Impede o envio direto: com JavaScript, os campos são conferidos antes.
+        event.preventDefault();
+        if (isSending) return;
+        const form = event.currentTarget;
+        // Fora do envio do próprio formulário, o digitado fica nos campos.
         handleSubmit(
-          () => respond(NOT_CONNECTED),
-          () => respond(""),
-        )(event)
-      }
+          () => send(new FormData(form)),
+          () => setAnswer(""),
+        )(event);
+      }}
     >
-      <noscript>
-        <p className="mb-4 font-semibold">
-          Para entrar, ative o JavaScript do navegador.
-        </p>
-      </noscript>
       <Field
         label="E-mail"
         type="email"
@@ -79,8 +87,14 @@ export function LoginForm() {
           </p>
         )}
       </div>
-      <Button type="submit" size="lg" className="mt-5 w-full">
-        Entrar
+      {/* aria-disabled, e não disabled, que tiraria o foco do botão. */}
+      <Button
+        type="submit"
+        size="lg"
+        className="mt-5 w-full aria-disabled:opacity-50"
+        aria-disabled={isSending || undefined}
+      >
+        {isSending ? "Entrando…" : "Entrar"}
       </Button>
     </form>
   );
