@@ -71,6 +71,20 @@ describe("cleanEnv", () => {
   });
 });
 
+describe("bucket das fotos", () => {
+  // O `db:reset` grava o config.toml por cima da migration: no banco local, um valor
+  // errado nela não apareceria. Só ela vai para a nuvem.
+  it("é o mesmo na migration e no config.toml", () => {
+    const config = readFileSync("supabase/config.toml", "utf8").split("[storage.buckets.cardapio]")[1];
+    const migration = readFileSync("supabase/migrations/20261223160000_fotos.sql", "utf8");
+    const [, isPublic, limit, types] = /'cardapio', 'cardapio', (\w+), (\d+), array\[(.+)\]/.exec(migration) ?? [];
+
+    expect(config).toContain(`public = ${isPublic}\n`);
+    expect(config).toContain(`file_size_limit = "${Number(limit) / 1024 / 1024}MiB"\n`);
+    expect(config).toContain(`allowed_mime_types = [${types?.replaceAll("'", '"')}]\n`);
+  });
+});
+
 describe("parseCommand", () => {
   it.each(["start", "stop", "reset", "test", "types"])("aceita %s", (command) => {
     expect(parseCommand([command])).toBe(command);
@@ -100,7 +114,7 @@ describe("main", () => {
   it.each([
     ["start", ["start"]],
     ["stop", ["stop"]],
-    ["reset", ["db", "reset"]],
+    ["reset", ["db", "reset", "--yes"]],
   ])("%s chama a CLI pelo Node, presa a este projeto", (command, expected) => {
     const spawn = fakeSpawn();
 
