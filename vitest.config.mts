@@ -7,7 +7,8 @@ export default defineConfig({
   },
   test: {
     include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", ".next/**"],
+    // `.claude` guarda outras worktrees; `tests/db` precisa do banco (vitest.db.config.mts).
+    exclude: ["node_modules/**", ".next/**", ".claude/**", "tests/db/**"],
     // Fuso de propósito longe do restaurante: conta que usar o relógio da
     // máquina, em vez do fuso configurado, falha aqui e não na Vercel.
     env: { TZ: "Asia/Tokyo" },

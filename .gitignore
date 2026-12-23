@@ -43,3 +43,7 @@ next-env.d.ts
 
 # material de referência com marcas de terceiros
 /references/
+
+# estado local da CLI do Supabase
+/supabase/.temp/
+/supabase/.branches/

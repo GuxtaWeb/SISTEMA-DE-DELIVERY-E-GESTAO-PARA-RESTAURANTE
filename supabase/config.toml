@@ -1,0 +1,68 @@
+# Supabase local. Só entra aqui o que difere do padrão da CLI ou que importa fixar.
+# `auto_expose_new_tables` fica de fora de propósito: vale o padrão da nuvem, para
+# os testes de permissão não passarem por engano.
+
+# Nomeia os contêineres e volumes; sem isto, o nome viria da pasta (muda a cada worktree).
+project_id = "delivery-restaurante"
+
+[api]
+enabled = true
+port = 54321
+# Só o nosso schema na API; o GraphQL não é usado.
+schemas = ["public"]
+
+[db]
+port = 54322
+shadow_port = 54320
+# Tem de ser a mesma versão principal do banco na nuvem.
+major_version = 17
+
+[db.pooler]
+enabled = false
+
+# Serviços que o projeto não usa ficam desligados para poupar memória.
+[studio]
+enabled = false
+
+[realtime]
+enabled = false
+
+[local_smtp]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[storage]
+enabled = true
+
+[storage.image_transformation]
+enabled = false
+
+[storage.s3_protocol]
+enabled = false
+
+[storage.vector]
+enabled = false
+
+[storage.analytics]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:3100"
+additional_redirect_urls = []
+# Ninguém se cadastra sozinho: o administrador é criado pela API de administração.
+enable_signup = false
+enable_anonymous_sign_ins = false
+minimum_password_length = 8
+
+[auth.email]
+# Ligado mesmo sem cadastro: é por e-mail que o administrador entra.
+enabled = true
+
+[auth.sms]
+enabled = false

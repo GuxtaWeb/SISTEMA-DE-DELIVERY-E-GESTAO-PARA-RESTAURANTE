@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Outras worktrees e o estado local da CLI do Supabase.
+    ".claude/**",
+    "supabase/.temp/**",
+    "supabase/.branches/**",
   ]),
 ]);
 
