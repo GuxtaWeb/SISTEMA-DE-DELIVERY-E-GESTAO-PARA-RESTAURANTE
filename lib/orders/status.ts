@@ -1,0 +1,57 @@
+import type { AdminOrder, OrderStatus } from "@/types/order";
+
+/** A página do cliente usa os mesmos: nada aqui é só do painel. */
+const STATUS: Record<OrderStatus, string> = {
+  pending: "Aguardando confirmação",
+  confirmed: "Confirmado",
+  preparing: "Em preparação",
+  ready: "Pronto para retirada",
+  out: "Saiu para entrega",
+  completed: "Concluído",
+  cancelled: "Cancelado",
+};
+
+const ACTION: Partial<Record<OrderStatus, string>> = {
+  confirmed: "Confirmar pedido",
+  preparing: "Começar o preparo",
+  ready: "Pronto para retirada",
+  out: "Saiu para entrega",
+  completed: "Concluir pedido",
+};
+
+export const statusText = (status: OrderStatus) => STATUS[status];
+
+/** O que o botão que leva a `to` diz. */
+export const actionText = (to: OrderStatus) => ACTION[to] ?? STATUS[to];
+
+export const backText = (to: OrderStatus) => `Voltar para ${STATUS[to]}`;
+
+/** As etapas na ordem, conforme o tipo do pedido. */
+function flow({ fulfillment }: AdminOrder): OrderStatus[] {
+  const handover = fulfillment === "delivery" ? "out" : "ready";
+  return ["pending", "confirmed", "preparing", handover, "completed"];
+}
+
+export function nextStatus(order: AdminOrder): OrderStatus | null {
+  if (order.status === "cancelled") return null;
+  const steps = flow(order);
+  return steps[steps.indexOf(order.status) + 1] ?? null;
+}
+
+export function previousStatus(order: AdminOrder): OrderStatus | null {
+  if (order.status === "cancelled") return lastStep(order);
+  const steps = flow(order);
+  return steps[steps.indexOf(order.status) - 1] ?? null;
+}
+
+/** A última etapa com horário gravado. Sem nenhum, o pedido só aguardava. */
+function lastStep(order: AdminOrder): OrderStatus {
+  if (order.completedAt) return "completed";
+  if (order.outAt) return "out";
+  if (order.readyAt) return "ready";
+  if (order.preparingAt) return "preparing";
+  return order.confirmedAt ? "confirmed" : "pending";
+}
+
+export const canCancel = (status: OrderStatus) =>
+  status !== "completed" && status !== "cancelled";
