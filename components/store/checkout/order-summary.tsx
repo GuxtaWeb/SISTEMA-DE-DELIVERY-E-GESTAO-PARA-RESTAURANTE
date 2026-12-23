@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Detail, Fact } from "@/components/store/fact";
 import { LeaderLine } from "@/components/store/leader-line";
 import { TotalsList } from "@/components/store/totals-list";
 import { formatBRL } from "@/lib/calculations/money";
@@ -99,22 +99,5 @@ export function OrderSummary({
         </Fact>
       </div>
     </div>
-  );
-}
-
-function Fact({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="font-semibold text-pretty wrap-anywhere">{title}</p>
-      {children}
-    </div>
-  );
-}
-
-function Detail({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-sm text-pretty wrap-anywhere text-muted-foreground">
-      {children}
-    </p>
   );
 }

@@ -87,3 +87,44 @@ export type OrderChange<Status> = {
   result: "ok" | "stale" | "not_allowed";
   status: Status;
 };
+
+export type PublicOrderOption = Pick<
+  AdminOrderOption,
+  "groupName" | "name" | "priceCents" | "quantity"
+>;
+
+export type PublicOrderItem = Omit<AdminOrderItem, "id" | "options"> & {
+  options: PublicOrderOption[];
+};
+
+/** Para quem o Pix vai, como está nas Configurações. */
+export type PixReceiver = { key: string; name: string; city: string };
+
+/**
+ * O pedido como a página do cliente o mostra. Sem nome, telefone, rua nem
+ * número de quem pediu: o link é repassado.
+ */
+export type PublicOrder = OrderTotals &
+  Pick<
+    AdminOrder,
+    | "number"
+    | "status"
+    | "fulfillment"
+    | "createdAt"
+    | "confirmedAt"
+    | "preparingAt"
+    | "readyAt"
+    | "outAt"
+    | "completedAt"
+    | "cancelledAt"
+    | "paymentMethod"
+    | "paymentStatus"
+    | "changeForCents"
+  > & {
+    scheduledFor: string | null;
+    etaMinutes: number | null;
+    neighborhood: string | null;
+    items: PublicOrderItem[];
+    /** Null quando não há chave, já foi pago ou o pedido foi cancelado. */
+    pix: PixReceiver | null;
+  };

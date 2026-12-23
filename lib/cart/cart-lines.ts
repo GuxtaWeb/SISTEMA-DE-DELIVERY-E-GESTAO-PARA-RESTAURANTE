@@ -72,7 +72,9 @@ export function viewOptions(
 }
 
 /** "Grande, 2 × Bacon, Sem cebola roxa". */
-export function describeOptions(options: CartOptionView[]): string {
+export function describeOptions(
+  options: Pick<CartOptionView, "name" | "quantity">[],
+): string {
   return options
     .map(({ name, quantity }) => (quantity > 1 ? `${quantity} × ${name}` : name))
     .join(", ");

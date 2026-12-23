@@ -27,20 +27,24 @@ export const actionText = (to: OrderStatus) => ACTION[to] ?? STATUS[to];
 export const backText = (to: OrderStatus) => `Voltar para ${STATUS[to]}`;
 
 /** As etapas na ordem, conforme o tipo do pedido. */
-function flow({ fulfillment }: AdminOrder): OrderStatus[] {
+export function orderSteps({
+  fulfillment,
+}: Pick<AdminOrder, "fulfillment">): OrderStatus[] {
   const handover = fulfillment === "delivery" ? "out" : "ready";
   return ["pending", "confirmed", "preparing", handover, "completed"];
 }
 
-export function nextStatus(order: AdminOrder): OrderStatus | null {
+export function nextStatus(
+  order: Pick<AdminOrder, "status" | "fulfillment">,
+): OrderStatus | null {
   if (order.status === "cancelled") return null;
-  const steps = flow(order);
+  const steps = orderSteps(order);
   return steps[steps.indexOf(order.status) + 1] ?? null;
 }
 
 export function previousStatus(order: AdminOrder): OrderStatus | null {
   if (order.status === "cancelled") return lastStep(order);
-  const steps = flow(order);
+  const steps = orderSteps(order);
   return steps[steps.indexOf(order.status) - 1] ?? null;
 }
 
