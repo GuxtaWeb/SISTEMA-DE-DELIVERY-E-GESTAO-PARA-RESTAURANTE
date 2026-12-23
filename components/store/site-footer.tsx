@@ -94,7 +94,7 @@ function FooterLinks({
           <li key={href}>
             <Link
               href={href}
-              className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+              className="inline-flex min-h-12 min-w-12 items-center underline-offset-4 hover:underline"
             >
               {label}
             </Link>

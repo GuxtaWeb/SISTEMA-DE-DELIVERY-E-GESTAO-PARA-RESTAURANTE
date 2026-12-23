@@ -1,10 +1,10 @@
-import { Search } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
 import { brand } from "@/config/brand";
-import { searchHref, storeLinks } from "@/config/navigation";
+import { storeLinks } from "@/config/navigation";
 import { CartButton } from "./cart-button";
+import { SearchLink } from "./search-link";
 import { SiteMenu } from "./site-menu";
 
 /**
@@ -37,13 +37,7 @@ export function StoreHeader() {
         </ul>
       </nav>
       <div className="ml-auto flex items-center sm:gap-1">
-        <Link
-          href={searchHref}
-          aria-label="Buscar no cardápio"
-          className={buttonVariants({ variant: "bare", size: "icon-lg" })}
-        >
-          <Search strokeWidth={1.75} />
-        </Link>
+        <SearchLink />
         <CartButton />
       </div>
     </header>

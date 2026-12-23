@@ -13,7 +13,10 @@ export function maskCep(typed: string): string {
 
 /** "11912345678" vira "(11) 91234-5678"; fixo tem um dígito a menos. */
 export function maskPhone(typed: string): string {
-  const digits = withoutCountryCode(onlyDigits(typed)).slice(0, 11);
+  const all = onlyDigits(typed);
+  const digits = (
+    isExtraKey(typed, all) ? all : withoutCountryCode(all)
+  ).slice(0, 11);
   if (digits.length <= 2) return digits;
 
   const dash = digits.length > 10 ? 7 : 6;
@@ -23,6 +26,14 @@ export function maskPhone(typed: string): string {
 
 function onlyDigits(typed: string): string {
   return typed.replace(/\D/g, "");
+}
+
+/**
+ * A máscara escreve "(55" já no terceiro dígito, mesmo para quem digita o
+ * código do país. Só é DDD se o resto já é um celular completo.
+ */
+function isExtraKey(typed: string, digits: string): boolean {
+  return typed.startsWith("(55") && digits[2] === "9" && digits[4] !== "9";
 }
 
 /** Só passa de 11 dígitos com o 55 do Brasil na frente. */

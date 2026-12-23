@@ -58,7 +58,10 @@ export function CartNotice({ status, retry, onLeave }: Props) {
 
 function CartSkeleton() {
   return (
-    <div role="status" aria-label="Carregando o carrinho">
+    <div>
+      <p role="status" className="sr-only">
+        Carregando o carrinho
+      </p>
       {[1, 2, 3].map((row) => (
         <div
           key={row}

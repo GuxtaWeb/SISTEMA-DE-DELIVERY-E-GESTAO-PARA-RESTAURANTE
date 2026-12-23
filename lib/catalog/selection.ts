@@ -60,6 +60,19 @@ export function initialSelection(groups: OptionGroup[]): ChosenOption[] {
     });
 }
 
+/** Uma escolha antiga, sem o que saiu do cardápio nem passar dos limites. */
+export function keepAvailable(
+  groups: OptionGroup[],
+  chosen: ChosenOption[],
+): ChosenOption[] {
+  return chosen.reduce<ChosenOption[]>((kept, picked) => {
+    const group = groups.find((candidate) => belongsTo(candidate, picked));
+    return group
+      ? setOptionQuantity(group, kept, picked.optionId, picked.quantity)
+      : kept;
+  }, []);
+}
+
 /** A escolha pode virar pedido com o cardápio de agora? */
 export function selectionFits(
   groups: OptionGroup[],

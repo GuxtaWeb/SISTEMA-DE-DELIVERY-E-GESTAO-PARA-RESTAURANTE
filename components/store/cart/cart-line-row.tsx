@@ -36,7 +36,9 @@ export function CartLineRow({ line, onLeave }: Props) {
       />
       <div className="min-w-0">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="leading-snug font-bold">{product.name}</h3>
+          <h3 className="leading-snug font-bold wrap-anywhere">
+            {product.name}
+          </h3>
           {problem === null && (
             <p
               key={totals.totalCents}
@@ -47,12 +49,12 @@ export function CartLineRow({ line, onLeave }: Props) {
           )}
         </div>
         {options.length > 0 && (
-          <p className="text-sm text-pretty text-muted-foreground">
+          <p className="text-sm text-pretty wrap-anywhere text-muted-foreground">
             {describeOptions(options)}
           </p>
         )}
         {item.note && (
-          <p className="text-sm text-pretty text-muted-foreground italic">
+          <p className="text-sm text-pretty text-muted-foreground italic wrap-anywhere">
             “{item.note}”
           </p>
         )}

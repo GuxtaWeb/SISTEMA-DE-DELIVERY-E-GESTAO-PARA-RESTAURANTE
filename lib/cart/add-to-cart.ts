@@ -12,12 +12,10 @@ export function addToCart(item: CartItem, name: string, near: Element) {
   announce(`${name} entrou no carrinho`);
 
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const dish = near
-    .closest("[data-product]")
-    ?.querySelector<HTMLImageElement>("[data-dish] img");
-  if (dish) {
+  const card = near.closest("[data-product]");
+  if (card) {
     void import("@/components/animations/fly-to-cart").then(({ flyToCart }) =>
-      flyToCart(dish),
+      flyToCart(card),
     );
   }
 }

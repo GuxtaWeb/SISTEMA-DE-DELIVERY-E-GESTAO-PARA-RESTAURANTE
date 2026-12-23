@@ -2,7 +2,7 @@
 
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useId, useRef } from "react";
+import { useId, useRef, type MouseEvent } from "react";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,35 +12,59 @@ import { scenes } from "@/lib/scenes/scenes";
 
 const links = [{ href: "/", label: "Início" }, ...storeLinks];
 
-/** Menu do celular. Usa o popover do navegador: abre até sem JavaScript. */
+/**
+ * Menu do celular. Com JavaScript é um diálogo modal, que prende o foco; sem
+ * ele, o popover do navegador ainda abre.
+ */
 export function SiteMenu() {
   const id = useId();
-  const menuRef = useRef<HTMLElement>(null);
-  const close = () => menuRef.current?.hidePopover();
+  const menuRef = useRef<HTMLDialogElement>(null);
 
+  function open(event: MouseEvent) {
+    event.preventDefault();
+    menuRef.current?.showModal();
+  }
+
+  function close() {
+    const menu = menuRef.current;
+    if (menu?.matches(":modal")) menu.close();
+    else menu?.hidePopover();
+  }
+
+  // O lg:hidden fica no botão: num ancestral, alargar a tela com o menu aberto
+  // o esconderia e deixaria a página travada.
   return (
-    <div className="lg:hidden">
+    <>
       <button
         type="button"
         popoverTarget={id}
+        onClick={open}
         aria-label="Abrir o menu"
-        className={buttonVariants({ variant: "bare", size: "icon-lg" })}
+        className={buttonVariants({
+          variant: "bare",
+          size: "icon-lg",
+          className: "lg:hidden",
+        })}
       >
         <Menu strokeWidth={1.75} />
       </button>
-      <nav
+      <dialog
         ref={menuRef}
         id={id}
         popover="auto"
         aria-label="Menu"
         style={sceneStyle(scenes.brasa.palette)}
-        className="fixed inset-0 h-dvh w-full max-w-none -translate-x-8 flex-col border-0 bg-scene-stage px-2 pb-8 text-scene-ink opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-240 ease-settle open:flex open:translate-x-0 open:opacity-100 sm:px-6 starting:open:-translate-x-8 starting:open:opacity-0"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none -translate-x-8 flex-col border-0 bg-scene-stage px-2 pb-8 text-scene-ink opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-240 ease-settle open:flex open:translate-x-0 open:opacity-100 sm:px-6 starting:open:-translate-x-8 starting:open:opacity-0 backdrop:bg-transparent"
       >
         <div className="flex h-(--header) shrink-0 items-center">
           <button
             type="button"
             popoverTarget={id}
             popoverTargetAction="hide"
+            onClick={(event) => {
+              event.preventDefault();
+              close();
+            }}
             aria-label="Fechar o menu"
             className={buttonVariants({ variant: "bare", size: "icon-lg" })}
           >
@@ -51,20 +75,22 @@ export function SiteMenu() {
         <div className="grid min-h-0 flex-1 place-items-center bg-radial-[closest-side] from-scene-glow/70 via-scene-backdrop to-transparent">
           <BrandMark className="size-[min(38vw,70%)]" />
         </div>
-        <ul className="px-3">
-          {links.map(({ href, label }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                onClick={close}
-                className="flex min-h-14 items-center py-2 font-display text-[clamp(1.6rem,8vw,2.75rem)] leading-tight active:text-scene-accent"
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
+        <nav>
+          <ul className="px-3">
+            {links.map(({ href, label }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  onClick={close}
+                  className="flex min-h-14 items-center py-2 font-display text-[clamp(1.6rem,8vw,2.75rem)] leading-tight active:text-scene-accent"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </dialog>
+    </>
   );
 }

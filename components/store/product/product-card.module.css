@@ -1,0 +1,71 @@
+/* No celular, uma linha do cardápio; a partir do tablet, um card em pé. */
+.card {
+  position: relative;
+  display: grid;
+  grid-template:
+    "photo name name" auto
+    "photo description description" 1fr
+    "photo price action" auto / 7rem minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  height: 100%;
+}
+
+.photo {
+  grid-area: photo;
+  align-self: start;
+  aspect-ratio: 1;
+  --frame-radius: 1.35rem;
+  --dish-inset: -11% 4% 7%;
+}
+
+.tag {
+  position: absolute;
+  top: -0.4rem;
+  left: -0.4rem;
+}
+
+.name {
+  grid-area: name;
+}
+
+.description {
+  grid-area: description;
+}
+
+.price {
+  grid-area: price;
+  align-self: center;
+}
+
+.action {
+  grid-area: action;
+  align-self: end;
+}
+
+@media (width >= 40rem) {
+  .card {
+    grid-template:
+      "photo" auto
+      "name" auto
+      "description" 1fr
+      "price" auto / minmax(0, 1fr);
+  }
+
+  .photo {
+    aspect-ratio: 1.06;
+    margin-bottom: 1rem;
+    --frame-radius: 1.75rem;
+    --dish-inset: -9% 8% 9%;
+  }
+
+  .tag {
+    top: 1rem;
+    left: 1rem;
+  }
+
+  .action {
+    grid-area: photo;
+    justify-self: end;
+    margin: 0 0.9rem 1.9rem 0;
+  }
+}

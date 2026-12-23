@@ -1,4 +1,6 @@
-import { matchesSearch } from "./search";
+import type { Category, Product } from "@/types/catalog";
+import { viewPrice } from "./price-view";
+import { matchesSearch, searchText } from "./search";
 
 /** O que a busca e os filtros precisam saber de um produto. */
 export type MenuEntry = {
@@ -9,6 +11,30 @@ export type MenuEntry = {
   isAvailable: boolean;
   hasOffer: boolean;
 };
+
+type Searchable = Pick<
+  Product,
+  | "id"
+  | "name"
+  | "description"
+  | "isAvailable"
+  | "priceCents"
+  | "promoPriceCents"
+  | "optionGroups"
+>;
+
+export function toMenuEntry(
+  product: Searchable,
+  category: Pick<Category, "slug" | "name">,
+): MenuEntry {
+  return {
+    id: product.id,
+    categorySlug: category.slug,
+    text: searchText([product.name, product.description, category.name]),
+    isAvailable: product.isAvailable,
+    hasOffer: viewPrice(product).originalCents !== null,
+  };
+}
 
 export type MenuFilters = {
   category: string | null;

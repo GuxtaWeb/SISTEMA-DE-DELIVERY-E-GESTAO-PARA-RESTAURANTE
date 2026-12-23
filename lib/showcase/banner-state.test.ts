@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   bannerReducer,
   initialBanner,
+  isWanted,
   seatOf,
   type BannerAction,
   type BannerState,
@@ -129,5 +130,21 @@ describe("seatOf", () => {
       "center",
       "away",
     ]);
+  });
+});
+
+describe("isWanted", () => {
+  test("quem entra e quem sai têm foto em toda troca", () => {
+    let state = initialBanner;
+
+    for (let swap = 0; swap < 2 * COUNT; swap++) {
+      // A próxima troca chega antes de a anterior repousar: só os vizinhos.
+      state = play([next], state);
+      const { index, leaving } = state;
+
+      expect(isWanted(index, state, "near", COUNT)).toBe(true);
+      expect(isWanted(leaving!, state, "near", COUNT)).toBe(true);
+      state = play([settled], state);
+    }
   });
 });

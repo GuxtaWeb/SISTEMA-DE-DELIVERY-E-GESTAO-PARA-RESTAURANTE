@@ -7,23 +7,28 @@ import { formatBRL } from "@/lib/calculations/money";
 import { priceCart } from "@/lib/cart/cart-lines";
 import { openCart } from "./open-cart";
 
-/** No celular, o carrinho fica ao alcance do polegar assim que tem algo. */
+/**
+ * No celular, o carrinho fica ao alcance do polegar assim que tem algo. Vai por
+ * último na página: flutua embaixo da tela e, no fim, pousa sob o rodapé.
+ */
 export function CartBar() {
   const count = useCartCount();
   const { lines } = useCartLines();
   if (count === 0) return null;
 
   return (
-    <>
-      {/* Devolve ao fim da página a altura que a barra cobre. */}
-      <div className="h-20 bg-[#170b07] lg:hidden" />
-      <div className="fixed inset-x-0 bottom-0 z-40 animate-rise px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+    <div className="contents [--bar:calc(4.25rem+max(0.75rem,env(safe-area-inset-bottom)))] lg:hidden">
+      {/* O alvo do voo é a moldura parada: o de dentro ainda está subindo. */}
+      <div
+        data-cart-target
+        data-bottom-bar
+        className="sticky bottom-0 z-40 h-(--bar) px-3 pt-3"
+      >
         <Link
           href="/carrinho"
           prefetch={false}
           onClick={openCart}
-          data-cart-target
-          className="flex h-14 items-center gap-3 rounded-full bg-primary pr-6 pl-5 font-semibold text-primary-foreground shadow-[0_8px_28px_-6px_rgb(42_26_18/0.55)]"
+          className="flex h-14 animate-rise items-center gap-3 rounded-full bg-primary pr-6 pl-5 font-semibold text-primary-foreground shadow-[0_8px_28px_-6px_rgb(42_26_18/0.55)]"
         >
           <ShoppingBag className="size-5" strokeWidth={1.75} />
           Ver carrinho
@@ -38,6 +43,11 @@ export function CartBar() {
           </span>
         </Link>
       </div>
-    </>
+      {/*
+       * O chão em que ela pousa, na cor do rodapé. Vem depois: margem negativa
+       * na presa deixaria a barra subir sobre o que está antes.
+       */}
+      <div className="-mt-(--bar) h-(--bar) bg-[#170b07]" />
+    </div>
   );
 }

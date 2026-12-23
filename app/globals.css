@@ -91,6 +91,23 @@
   :root {
     --scene-duration: 200ms;
   }
+
+  /* O @theme inline fixa a animação na classe: só outra regra desliga. */
+  .animate-pop {
+    animation: none;
+  }
+
+  /* Valor novo e barra só aparecem, sem andar. */
+  .animate-roll,
+  .animate-rise {
+    animation-name: appear;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Loja: papel claro para ler, digitar e pagar. As cenas cuidam do resto. */
@@ -111,7 +128,7 @@
   --accent-foreground: #2a1a12;
   --destructive: #b3261e;
   --border: color-mix(in oklab, #2a1a12 14%, transparent);
-  --input: color-mix(in oklab, #2a1a12 28%, transparent);
+  --input: color-mix(in oklab, #2a1a12 50%, transparent);
   --ring: #a83f12;
   --radius: 0.875rem;
 }
@@ -134,7 +151,7 @@
   --accent-foreground: #7a2d0a;
   --destructive: #b3261e;
   --border: #d9dfe3;
-  --input: #b9c3c9;
+  --input: #808b93;
   --ring: #b84a17;
   --radius: 0.625rem;
 }
@@ -153,6 +170,56 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /*
+   * Há barras presas em cima e embaixo: quem recebe o foco rola até sair de
+   * trás delas, pela altura da barra mais o anel de foco. Vale em toda tela,
+   * porque um html:has() refaz o estilo da página inteira a cada nó que entra
+   * ou sai.
+   */
+  html {
+    --clear-top: calc(var(--header) + 0.75rem);
+    --clear-bottom: calc(5.25rem + max(0.75rem, env(safe-area-inset-bottom)));
+    scroll-padding-block: var(--clear-top) var(--clear-bottom);
+  }
+}
+
+/*
+ * Quem está na própria barra, ou no que passa por cima delas (data-above-bars),
+ * não tem de que sair de trás: sem anular a folga, focar ali faz a página rolar
+ * sozinha. A caixa que o navegador enquadra é deslocada para dentro da área
+ * livre, e não encolhida: com margem negativa dos dois lados, ela vira do
+ * avesso. Fora das camadas e com o html na frente para vencer o scroll-margin
+ * que uma tela dá ao próprio conteúdo, onde a barra também mora.
+ */
+html [data-top-bar] :is(a, button, input) {
+  scroll-margin-block: calc(-1 * var(--clear-top)) var(--clear-top);
+}
+
+html :is([data-bottom-bar], [data-above-bars]) :is(a, button, input) {
+  scroll-margin-block: var(--clear-bottom) calc(-1 * var(--clear-bottom));
+}
+
+/*
+ * A barra de baixo, solta, anda com a página: deslocar a caixa de quem já subiu
+ * faria a página pular. Navegador sem scroll-state ignora o bloco.
+ */
+[data-bottom-bar] {
+  container-type: scroll-state;
+}
+
+@container not scroll-state(stuck: bottom) {
+  html [data-bottom-bar] :is(a, button, input) {
+    scroll-margin-block: 0;
+  }
+}
+
+/*
+ * Foto que não baixou (components/store/broken-images.tsx) some sem mexer no
+ * espaço dela. O important vence o visibility que a troca do banner põe em linha.
+ */
+img[data-broken] {
+  visibility: hidden !important;
 }
 
 /* Faixa de conteúdo da loja: margem igual em todas as seções. */
@@ -193,5 +260,34 @@
   from {
     opacity: 0;
     translate: 0 2.25rem;
+  }
+}
+
+/*
+ * Troca de página: a tela esmaece e o prato viaja de uma para a outra. As duas
+ * fotos dele ficam apoiadas na base, mesmo em caixas de proporção diferente.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 520ms;
+  animation-timing-function: var(--ease-settle);
+}
+
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

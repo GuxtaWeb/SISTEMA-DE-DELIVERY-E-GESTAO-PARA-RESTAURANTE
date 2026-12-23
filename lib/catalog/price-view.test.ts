@@ -14,6 +14,7 @@ const sizes = (...prices: number[]): OptionGroup => ({
     priceCents,
     maxQuantity: 1,
     isAvailable: true,
+    image: null,
   })),
 });
 

@@ -25,6 +25,8 @@ export function BannerControls({
   onTimeUp,
   isPausedByUser,
 }: Props) {
+  const isTimed = autoplay !== "off" && !isPausedByUser;
+
   return (
     <div className={styles.controls}>
       <button
@@ -49,7 +51,7 @@ export function BannerControls({
             <span className={styles.track}>
               <span
                 className={styles.fill}
-                data-timed={autoplay === "off" ? undefined : autoplay}
+                data-timed={isTimed ? autoplay : undefined}
                 onAnimationEnd={onTimeUp}
               />
             </span>
@@ -68,11 +70,9 @@ export function BannerControls({
       <button
         type="button"
         aria-label={
-          isPausedByUser
-            ? "Retomar a troca automática"
-            : "Pausar a troca automática"
+          isPausedByUser ? "Retomar a animação" : "Pausar a animação"
         }
-        className={`grid size-12 cursor-pointer place-items-center rounded-full ${autoplay === "off" ? "invisible" : ""}`}
+        className={`grid size-12 flex-none cursor-pointer place-items-center rounded-full ${autoplay === "off" ? "invisible" : ""}`}
         onClick={onToggleAutoplay}
       >
         {isPausedByUser ? (

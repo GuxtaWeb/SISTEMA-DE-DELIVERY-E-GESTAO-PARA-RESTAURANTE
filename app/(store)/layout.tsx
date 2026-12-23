@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties, ReactNode } from "react";
+import { BrokenImages } from "@/components/store/broken-images";
 import { CartDrawerSlot } from "@/components/store/cart/cart-drawer-slot";
 import { DemoNotice } from "@/components/store/demo-notice";
 import { brand } from "@/config/brand";
@@ -38,8 +39,14 @@ export default async function StoreLayout({
         style={{ "--notice": isDemo ? "2rem" : "0rem" } as CSSProperties}
       >
         {isDemo && <DemoNotice />}
+        <noscript>
+          <p className="bg-accent px-4 py-3 text-center text-sm font-semibold text-accent-foreground">
+            Para montar o pedido, ative o JavaScript do navegador.
+          </p>
+        </noscript>
         {children}
         <CartDrawerSlot fulfillment={{ delivery, acceptsPickup }} />
+        <BrokenImages />
         <p id={ANNOUNCER_ID} aria-live="polite" className="sr-only" />
       </body>
     </html>

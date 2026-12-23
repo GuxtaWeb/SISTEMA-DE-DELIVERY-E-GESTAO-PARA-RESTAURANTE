@@ -42,6 +42,7 @@ O tamanho combina com o problema: um restaurante, dezenas ou centenas de pedidos
 | --- | --- | --- |
 | Páginas da loja | Server Components, já prontas na rede da Vercel | Abrem rápido e aparecem no Google |
 | Banner, carrinho, busca, formulários | Client Components pequenos | Precisam de toque e estado |
+| Nome e preço no carrinho | `/api/catalogo`, buscado uma vez por visita | O aparelho guarda só a escolha ([decisão 19](decisoes.md)) |
 | Aberto ou fechado, status do pedido | Servidor, a cada visita, em `<Suspense>` | Mudam com o relógio |
 | Criar pedido | Server Action, que chama uma função no Postgres | O preço definitivo fica fora do alcance do navegador |
 | Alterações do painel | Server Action com a sessão do administrador | A ação confere a permissão e o banco confere de novo |
@@ -54,6 +55,7 @@ O número indica a fase em que a pasta ganha conteúdo. Pastas vazias não são 
 ```text
 app/
   ícones, estilos globais e tela de erro geral                   1
+  robots.ts  sitemap.ts                                            2
   (store)/            loja, com layout e tema próprios             1
     page.tsx          início                                       1 → 2
     cardapio/  produto/[slug]/  carrinho/  checkout/               2
@@ -62,23 +64,29 @@ app/
   admin/              painel, com layout e tema próprios           3
     login/                                                         3
     (painel)/         rotas com a guarda de administrador          4 a 6
+  api/catalogo/       o cardápio em JSON, para o carrinho          2
   api/webhooks/       reservado para pagamento automático          futuro
 components/
   brand/              símbolo, logotipo, tacho                     1
-  animations/         fundo de cena; explosão do banner            1 → 2
-  store/                                                           1 → 2
-  ui/                 base do shadcn/ui                            1
-  forms/                                                           2
+  animations/         fundo de cena, explosão do banner, voo       1 → 2
+  store/              uma pasta por parte da loja                  1 → 2
+  ui/                 base do shadcn/ui e campos de formulário     1 → 2
   admin/  charts/                                                  4 a 6
-config/               marca, fontes e endereço do site             1
+config/               marca, fontes, menu e endereço do site       1 → 2
+hooks/                o que a tela precisa saber do navegador      2
 lib/
   calculations/       dinheiro, totais, horário, entrega           1 → 6
   scenes/             paletas das cenas                            1
-  utils/                                                           1
+  showcase/           fila de cliques e vagas do banner            2
+  catalog/            busca, filtro, preço e escolha de opções     2
+  cart/               regras do carrinho e gravação no aparelho    2
+  checkout/           troco, endereço e o que impede de finalizar  2
+  restaurant/         horário e entrega em palavras                2
   validations/        esquemas Zod usados no formulário e no servidor   2
   supabase/           clientes: navegador, servidor, público, secreto   3
+  utils/                                                           1 → 2
 services/             única camada que fala com o banco            2 → 6
-hooks/                                                             2
+  demo/               cardápio de exemplo, para quando não há banco 2 → 7
 types/                tipos do domínio; tipos gerados do banco     1 → 3
 supabase/migrations/                                               3
 docs/
@@ -86,13 +94,13 @@ docs/
 
 Três regras de dependência:
 
-1. `lib/calculations` é só conta: recebe dados e devolve resultado. Não lê banco, relógio nem ambiente, por isso é testável em milissegundos.
-2. Só `services` fala com o Supabase. Trocar o cardápio de demonstração pelo banco, na Fase 3, muda essa camada e mais nada.
+1. Regra de negócio em `lib` é só conta: recebe dados e devolve resultado. Não lê banco, relógio nem ambiente, por isso é testável em milissegundos. O navegador fica em `hooks`, nos componentes e em poucos arquivos de apoio, como `lib/cart/browser-cart.ts`.
+2. Só `services` lê e grava no banco. As telas não sabem se o cardápio veio do exemplo ou do Supabase.
 3. Arquivos com chave secreta importam `server-only`: usá-los no navegador quebra o build.
 
 ## 4. Banco de dados
 
-UUID em tudo, dinheiro em centavos inteiros, datas com fuso (`timestamptz`).
+UUID em tudo, dinheiro em centavos inteiros, datas com fuso (`timestamptz`). As colunas, uma a uma, estão no [plano da Fase 3](fase-3.md#3-tabelas).
 
 ```mermaid
 erDiagram
@@ -126,11 +134,12 @@ Campos que merecem explicação:
 | --- | --- |
 | `products` | `kind` (simples ou combo), `price_cents`, `promo_price_cents` com início e fim opcionais, `is_active` (aparece?), `is_available` (dá para pedir?), `is_featured`, `is_best_seller`, `badge` |
 | `product_option_groups` | `kind` (tamanho, adicional ou retirar ingrediente), `min_select`, `max_select` |
+| `product_options` | Acréscimo ao preço, `max_quantity` e imagem opcional: o ingrediente que cai no prato quando a escolha muda |
 | `orders` | `number` sequencial para as pessoas, `public_token` para o link, cópia de cliente e endereço, `subtotal_cents`, `discount_cents`, `delivery_fee_cents`, `total_cents`, `status`, `payment_status`, `change_for_cents`, `scheduled_for`, `idempotency_key`, horário de cada etapa |
 | `order_items` | Nome, preço unitário, desconto e observação **da época**. O vínculo com o produto vira nulo se ele for excluído |
 | `delivery_zones` | Lista de bairros, faixas de CEP, taxa própria opcional, prazo, mínimo opcional |
 | `restaurant_settings` | Linha única: dados do restaurante, faixas de CEP da cidade, taxa padrão, pedido mínimo, modo (pelo horário, aberto, fechado), retirada, agendamento, Pix |
-| `featured_slides` | Produto ou categoria de destino, textos, cena, imagem e lista de ingredientes com posição, escala, rotação e profundidade |
+| `featured_slides` | Produto ou categoria de destino, textos, cena, imagem, migalhas e lista de ingredientes, do mais importante ao menos. Quem escolhe o lugar de cada um é o banner ([decisão 18](decisoes.md)); o slide só ajusta tamanho e giro, se precisar |
 
 Índices: pedidos por status e data, por data de conclusão e por link; itens por pedido; produtos por categoria e ordem; clientes por telefone; despesas por data.
 
@@ -276,27 +285,36 @@ O sinal enviado ao cliente não carrega dado nenhum. Se alguém interceptar, nã
 
 ## 10. Animação e desempenho
 
-O banner lê dados, não código: cada slide é uma linha em `featured_slides`, com cena, imagem e ingredientes. Um slide novo não exige programação.
+O banner lê dados, não código: cada slide tem cena, imagem e ingredientes, e na Fase 3 passa a ser uma linha em `featured_slides`. Um slide novo não exige programação.
 
 | Ferramenta | Usada em | Nunca em |
 | --- | --- | --- |
-| GSAP | Sequência do banner e voo até o carrinho | Botões, cards, diálogos |
-| Motion (o antigo Framer Motion) | Diálogos, gaveta do carrinho, listas, botões | Elementos que o GSAP move |
-| CSS | Vapor, brilho, foco, estados de toque | Sequências coordenadas |
+| GSAP | Sequência do banner, voo até o carrinho, salto do ingrediente | Botões, cards, diálogos |
+| Motion (o antigo Framer Motion) | Itens do carrinho, que entram, saem e mudam de lugar | Elementos que o GSAP move |
+| CSS | Gaveta, barras, vapor, flutuação, entrada ao rolar, estados de toque | Sequências coordenadas |
 
-Orçamento, medido no fim da Fase 2:
+Orçamento e medida do fim da Fase 2, na versão de produção, com celular simulado (1,6 Mbps, processador quatro vezes mais lento). Em aparelho de verdade, ainda não foi medido.
 
-| Medida | Limite |
-| --- | --- |
-| Maior elemento visível (LCP), celular em 4G | 2,5 s |
-| Resposta ao toque (INP) | 200 ms |
-| Salto de layout (CLS) | 0,1 |
-| JavaScript inicial da página de início | 180 KB comprimido |
-| Ingredientes animados ao mesmo tempo | 12 no computador, 7 no celular |
+| Medida | Limite | Medido |
+| --- | --- | --- |
+| Maior elemento visível (LCP) | 2,5 s | 1,7 a 2,2 s no início; 0,8 a 1,5 s nas outras páginas |
+| Resposta ao toque (INP) | 200 ms | Até 200 ms; só a primeira troca do banner passa, com 220 a 290 ms |
+| Salto de layout (CLS) | 0,1 | 0; no checkout aberto direto com a loja fechada, 0,09, quando o aviso entra |
+| JavaScript inicial da página de início | 180 KB comprimido | 170 KB |
+| Ingredientes animados ao mesmo tempo | 12 no computador, 7 no celular | O mesmo |
 
-Ponto de partida, medido na abertura da Fase 1 com celular simulado (1,6 Mbps, processador quatro vezes mais lento): LCP de 1,6 s, CLS de 0,002, 155 KB de JavaScript e 7 KB de CSS. Do JavaScript, 142 KB são do Next.js e do React. Sobram 25 KB para a loja inteira, então GSAP, gaveta do carrinho e diálogos carregam depois da primeira pintura.
+Na primeira troca do banner, o botão já cede ao dedo antes de a cena andar. As seguintes ficam entre 120 e 160 ms.
 
-Regras que garantem isso: animar só `transform` e `opacity`; o primeiro slide já vem pronto do servidor; os vizinhos carregam depois; a cena para quando sai da tela ou a aba fica oculta; com movimento reduzido, a troca é direta.
+Para medir com o navegador sem janela, abra-o maior que a tela simulada (`--window-size`). O que fica fora da janela não conta como desenhado, e um toque na barra de baixo parece levar segundos.
+
+O limite de JavaScript é o da página inicial, por onde quase todos entram. Carrinho (223 KB) e checkout (216 KB) passam dele de propósito: trazem a animação da lista, o formulário e a validação.
+
+Regras que garantem isso:
+
+- Animar só `transform` e `opacity`.
+- O primeiro slide vem pronto do servidor, e os vizinhos carregam depois. Dos 170 KB, 128 são do Next.js e do React; por isso GSAP e gaveta do carrinho só carregam depois da primeira pintura.
+- A cena para quando sai da tela ou a aba fica oculta. Com movimento reduzido, a troca é direta.
+- Nada de `html:has(...)` no CSS: ele refaz o estilo da página inteira a cada elemento que entra ou sai. Somava 0,8 s de trabalho na abertura do início, no celular simulado.
 
 ## 11. Quando algo falha
 
@@ -305,8 +323,9 @@ Regras que garantem isso: animar só `transform` e `opacity`; o primeiro slide j
 | Banco fora do ar | O cardápio continua no ar. Finalizar mostra o aviso e o WhatsApp do restaurante; o carrinho fica guardado |
 | Tempo real cai | A consulta periódica continua e um selo avisa "atualizando a cada 30 segundos" |
 | Internet cai ao finalizar | Tentar de novo não duplica o pedido |
-| Foto não carrega | Entra o tacho ilustrado |
-| JavaScript não carrega | O primeiro slide e o cardápio aparecem mesmo assim |
+| Produto sem foto | Entra o tacho ilustrado |
+| Foto não baixa | Ela some, sem ícone quebrado; ficam a cor da cena, o nome e o preço |
+| JavaScript desligado | O primeiro slide e o cardápio aparecem. Uma faixa avisa que montar o pedido precisa dele |
 | Dois administradores mexem no mesmo pedido | O segundo recebe o status atual em vez de pular uma etapa |
 
 ## 12. Testes

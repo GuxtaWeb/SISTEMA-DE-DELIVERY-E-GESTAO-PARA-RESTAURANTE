@@ -82,3 +82,22 @@ function shortestWay(distance: number, count: number): number {
 function wrap(index: number, count: number): number {
   return ((index % count) + count) % count;
 }
+
+/** Quais fotos já podem ser buscadas: a do primeiro, as vizinhas dele ou todas. */
+export type ImageReach = "first" | "near" | "all";
+
+/** Quem está em cena ou saindo sempre tem foto: a troca escreve nela. */
+export function isWanted(
+  slide: number,
+  { index, leaving }: Pick<BannerState, "index" | "leaving">,
+  reach: ImageReach,
+  count: number,
+): boolean {
+  return (
+    slide === 0 ||
+    slide === index ||
+    slide === leaving ||
+    reach === "all" ||
+    (reach === "near" && seatOf(slide, 0, count) !== "away")
+  );
+}

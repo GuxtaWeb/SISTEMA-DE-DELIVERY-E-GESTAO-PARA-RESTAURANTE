@@ -1,4 +1,5 @@
 import type { Cart, CartItem } from "@/types/cart";
+import type { Product } from "@/types/catalog";
 
 /** Mais que isso costuma ser dedo preso no botão. Encomenda grande é por telefone. */
 export const MAX_QUANTITY = 20;
@@ -46,6 +47,29 @@ export function setQuantity(cart: Cart, key: string, quantity: number): Cart {
 
 export function removeItem(cart: Cart, key: string): Cart {
   return cart.filter((item) => itemKey(item) !== key);
+}
+
+/** Sem nada a tirar, devolve o mesmo carrinho: quem chama compara e não grava. */
+export function removeMissing(
+  cart: Cart,
+  products: Pick<Product, "id">[],
+): Cart {
+  const listed = new Set(products.map(({ id }) => id));
+  const kept = cart.filter(({ productId }) => listed.has(productId));
+  return kept.length === cart.length ? cart : kept;
+}
+
+/**
+ * O item que o endereço manda editar: `/produto/x-tacho?item=2`. Confere o
+ * produto porque o carrinho pode ter mudado em outra aba.
+ */
+export function findToEdit(
+  cart: Cart,
+  position: string | null,
+  productId: string,
+): CartItem | null {
+  const item = position ? cart[Number(position)] : undefined;
+  return item?.productId === productId ? item : null;
 }
 
 export function countItems(cart: Cart): number {

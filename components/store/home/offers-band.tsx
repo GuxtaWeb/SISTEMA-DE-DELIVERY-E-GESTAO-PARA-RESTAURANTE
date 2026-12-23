@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CopperPot } from "@/components/brand/copper-pot";
 import { PaperEdge } from "@/components/store/paper-edge";
 import { QuickAdd } from "@/components/store/product/quick-add";
 import { formatBRL } from "@/lib/calculations/money";
@@ -49,8 +50,10 @@ function Coupon({ product }: { product: Product }) {
         className={styles.stub}
         style={sceneStyle(scenes[sceneId].palette)}
       >
-        {image && (
+        {image ? (
           <Image {...image} alt="" sizes="140px" className={styles.dish} />
+        ) : (
+          <CopperPot className={styles.dish} />
         )}
       </div>
       <div className="flex min-w-0 flex-col p-4 sm:p-5">
@@ -68,7 +71,8 @@ function Coupon({ product }: { product: Product }) {
           <span className="sr-only">por</span>
           {isFrom && " a partir de"}
         </p>
-        <div className="mt-auto flex items-end justify-between gap-2">
+        {/* Em 320 px o botão não cabe ao lado do preço e desce. */}
+        <div className="mt-auto flex items-end justify-between gap-2 max-[22.5rem]:flex-wrap">
           <div>
             <p className="font-display text-[clamp(1.3rem,5.6vw,1.7rem)]/tight whitespace-nowrap text-primary tabular-nums xl:text-2xl/tight">
               {formatBRL(cents)}
@@ -78,7 +82,11 @@ function Coupon({ product }: { product: Product }) {
             </p>
           </div>
           {canQuickAdd(product) && (
-            <QuickAdd productId={id} name={name} className="relative" />
+            <QuickAdd
+              productId={id}
+              name={name}
+              className="relative ml-auto"
+            />
           )}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { CopperPot } from "@/components/brand/copper-pot";
 import { Price } from "@/components/store/product/price";
 import { buttonVariants } from "@/components/ui/button";
 import { formatBRL } from "@/lib/calculations/money";
@@ -43,12 +44,14 @@ function Combo({ combo, products }: { combo: Product; products: Product[] }) {
     >
       <div className={styles.wall} />
       <div className={styles.dish}>
-        {image && (
+        {image ? (
           <Image
             {...image}
             alt=""
             sizes="(width >= 48rem) 520px, 86vw"
           />
+        ) : (
+          <CopperPot />
         )}
       </div>
       <div className="relative flex flex-col p-6 sm:p-8">

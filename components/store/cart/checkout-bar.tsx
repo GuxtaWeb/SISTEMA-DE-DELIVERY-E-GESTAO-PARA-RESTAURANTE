@@ -13,6 +13,9 @@ type Props = {
   onLeave?: () => void;
 };
 
+/** Se não couber ao lado do total, desce e ocupa a linha no celular. */
+const buttonLayout = "grow sm:ml-auto sm:grow-0";
+
 /** Total e o próximo passo, sempre à vista no fim do carrinho. */
 export function CheckoutBar({ lines, delivery, onLeave }: Props) {
   const { totals, served } = useCartTotals(lines, delivery);
@@ -22,10 +25,10 @@ export function CheckoutBar({ lines, delivery, onLeave }: Props) {
     <>
       {isBlocked && (
         <p className="mb-3 text-sm font-semibold text-destructive">
-          Falta resolver os itens marcados acima.
+          Falta resolver os itens marcados.
         </p>
       )}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
           <p className="text-sm text-muted-foreground">
             {served ? "Total" : "Total sem a entrega"}
@@ -38,14 +41,14 @@ export function CheckoutBar({ lines, delivery, onLeave }: Props) {
           </p>
         </div>
         {isBlocked ? (
-          <Button size="lg" disabled>
+          <Button size="lg" disabled className={buttonLayout}>
             Fechar pedido
           </Button>
         ) : (
           <Link
             href="/checkout"
             onClick={onLeave}
-            className={buttonVariants({ size: "lg" })}
+            className={buttonVariants({ size: "lg", className: buttonLayout })}
           >
             Fechar pedido
           </Link>

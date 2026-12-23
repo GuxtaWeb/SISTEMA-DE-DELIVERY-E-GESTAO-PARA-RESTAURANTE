@@ -19,54 +19,54 @@ export function VisitInfo({ restaurant }: { restaurant: Restaurant }) {
     <section
       id="entrega"
       aria-labelledby="entrega-titulo"
-      className="scroll-mt-(--header) bg-muted"
+      className="-scroll-mt-3 bg-muted"
     >
       <div className="section py-16 sm:py-24">
         <SectionTitle id="entrega-titulo" title="Até a sua porta" />
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
-        <Ticket title="Onde entregamos">
-          <ul>
-            {zones.map((zone) => (
-              <li
-                key={zone.id}
-                className="border-t border-dashed border-foreground/25 py-4 first:border-0 first:pt-0"
-              >
-                <LeaderLine
-                  label={<span className="text-lg font-bold">{zone.name}</span>}
-                  value={
-                    <span className="text-lg font-bold">
-                      {zone.feeCents === 0 ? "Grátis" : formatBRL(zone.feeCents)}
-                    </span>
-                  }
-                />
-                <p className="mt-0.5 text-muted-foreground">
-                  {zone.neighborhoods.join(", ")}
-                </p>
-                <p className="text-muted-foreground">
-                  {zone.etaMinutes && `Cerca de ${zone.etaMinutes} min. `}
-                  Pedido mínimo de {formatBRL(zone.minOrderCents)}.
-                </p>
-              </li>
-            ))}
-          </ul>
-          {acceptsPickup && (
-            <p className="border-t border-dashed border-foreground/25 pt-4">
-              <strong>Retirada no balcão</strong>
-              {pickupMinutes && ` em cerca de ${pickupMinutes} min`}, sem taxa e
-              sem pedido mínimo.
-            </p>
-          )}
-          {isDemo && (
-            <p className="mt-4 text-sm text-muted-foreground">
-              Bairros, taxas e prazos de exemplo.
-            </p>
-          )}
-        </Ticket>
-        <Ticket title="Quando abrimos">
-          <Suspense fallback={<Week operation={operation} today={null} />}>
-            <CurrentWeek operation={operation} />
-          </Suspense>
-        </Ticket>
+          <Ticket title="Onde entregamos">
+            <ul>
+              {zones.map((zone) => (
+                <li
+                  key={zone.id}
+                  className="border-t border-dashed border-foreground/25 py-4 first:border-0 first:pt-0"
+                >
+                  <LeaderLine
+                    label={<span className="text-lg font-bold">{zone.name}</span>}
+                    value={
+                      <span className="text-lg font-bold">
+                        {zone.feeCents === 0 ? "Grátis" : formatBRL(zone.feeCents)}
+                      </span>
+                    }
+                  />
+                  <p className="mt-0.5 text-muted-foreground">
+                    {zone.neighborhoods.join(", ")}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {zone.etaMinutes && `Cerca de ${zone.etaMinutes} min. `}
+                    Pedido mínimo de {formatBRL(zone.minOrderCents)}.
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {acceptsPickup && (
+              <p className="border-t border-dashed border-foreground/25 pt-4">
+                <strong>Retirada no balcão</strong>
+                {pickupMinutes && ` em cerca de ${pickupMinutes} min`}, sem taxa e
+                sem pedido mínimo.
+              </p>
+            )}
+            {isDemo && (
+              <p className="mt-4 text-sm text-muted-foreground">
+                Bairros, taxas e prazos de exemplo.
+              </p>
+            )}
+          </Ticket>
+          <Ticket title="Quando abrimos">
+            <Suspense fallback={<Week operation={operation} today={null} />}>
+              <CurrentWeek operation={operation} />
+            </Suspense>
+          </Ticket>
         </div>
       </div>
     </section>

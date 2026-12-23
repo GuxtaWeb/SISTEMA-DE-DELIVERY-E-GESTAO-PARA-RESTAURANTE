@@ -70,12 +70,11 @@ Cada um existe uma vez só. A pasta diz quem pode usar.
 | Pasta | Componentes |
 | --- | --- |
 | `components/brand` | Símbolo, logotipo, tacho de cobre (também substitui a foto que faltar) |
-| `components/animations` | Fundo de cena, vapor, explosão de ingredientes, texto do slide, controles do slide, voo até o carrinho, revelação ao rolar |
-| `components/store` | Palco e título, cabeçalho, busca, botão do carrinho, aberto/fechado, trilho de categorias, card de produto, preço, etiqueta, seletor de opções, quantidade, linha do carrinho, resumo de valores, etapas do checkout, linha do tempo do pedido, informações de entrega, rodapé |
-| `components/forms` | Campo com erro, telefone, CEP, dinheiro, envio de imagem |
+| `components/animations` | Fundo de cena, vapor, explosão de ingredientes, voo até o carrinho, salto do ingrediente |
+| `components/store` | Palco e título, cabeçalho e menu, banner e seus comandos, aberto/fechado, busca e filtros, tachos das categorias, card de produto, preço, etiqueta, seletor de opções, barra de pedir, gaveta e linha do carrinho, resumo de valores, etapas do checkout, linha do tempo do pedido, informações de entrega, rodapé |
 | `components/admin` | Menu lateral, cabeçalho, indicador, filtro de período, tabela que vira lista no celular, selo de status, cartão e detalhe do pedido, alerta de pedido novo, editores de produto, opções, slide, região e horário |
 | `components/charts` | Vendas no tempo, comparação entre períodos, mais vendidos, formas de pagamento |
-| `components/ui` | Base do shadcn/ui: botão, diálogo, gaveta, menu, abas, seletor, aviso |
+| `components/ui` | Base do shadcn/ui: botão, gaveta, campo com erro, cartão de escolha, quantidade. Entram com o painel: diálogo, menu, abas, seletor, aviso, envio de imagem |
 
 O resumo de valores, por exemplo, é o mesmo no carrinho, no checkout, no acompanhamento e no detalhe do pedido no painel.
 
@@ -97,9 +96,11 @@ Cabeçalho, banner com explosão de ingredientes, categorias, cardápio, produto
 
 **Pronto quando:** o banner troca sem travar em celular intermediário; cliques repetidos nas setas não quebram a cena; o carrinho sobrevive a recarregar; o checkout valida todos os campos. Como ainda não há onde gravar, o último passo avisa que os pedidos não estão ligados, em vez de fingir que enviou.
 
+**Situação:** concluída em 23 de dezembro de 2026. Conferida em navegador de computador com tela e velocidade de celular simuladas ([medidas](arquitetura.md#10-animação-e-desempenho)). Faltam um aparelho de verdade, o Safari e um leitor de tela.
+
 ### Fase 3: banco e segurança
 
-Supabase, migrations, políticas de acesso, Storage, login do administrador e o cardápio vindo do banco.
+Supabase, migrations, políticas de acesso, Storage, login do administrador e o cardápio vindo do banco. Os 15 cards, as tabelas e o que depende de você estão em [Fase 3](fase-3.md).
 
 **Pronto quando:** a loja lê do banco; testes provam que um visitante não lê pedidos nem escreve preços; nenhuma chave secreta aparece no código enviado ao navegador.
 
@@ -123,7 +124,7 @@ Indicadores, despesas, gráficos, relatórios e exportação.
 
 ### Fase 7: testes e publicação
 
-Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o guia completo de publicação.
+Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o guia completo de publicação. Entram também a marca, as fotos e a cozinha de verdade no lugar dos exemplos, e a liberação do site para os buscadores (`isProvisional` em `config/brand.ts`).
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
@@ -134,13 +135,13 @@ Nada disto foi inventado no sistema. Enquanto não chega, a coluna da direita va
 | O quê | Para | Enquanto isso |
 | --- | --- | --- |
 | Nome, logotipo e tipo de cozinha | Fase 2 | Marca provisória "Tacho" |
-| Fotos de 3 a 6 pratos recortados e dos ingredientes soltos ([como fotografar](identidade-visual.md#6-fotos)) | Fase 2 | Tacho ilustrado |
+| Fotos de 3 a 6 pratos recortados e dos ingredientes soltos ([como fotografar](identidade-visual.md#6-fotos)) | Fase 2 | Pratos e ingredientes de exemplo, em 3D, feitos para este projeto |
 | Cardápio: categorias, produtos, preços, tamanhos, adicionais | Fase 3 | Demonstração marcada como exemplo |
 | Projeto no Supabase: endereço e chaves | Fase 3 | Banco local para desenvolvimento |
 | E-mail de quem vai administrar | Fase 3 | Nenhum acesso ao painel |
-| Telefone, WhatsApp, endereço, horários | Fase 3 | Campos vazios; loja fechada |
-| Faixa de CEP da cidade, bairros, taxas, prazos | Fase 4 | Só retirada |
-| Chave Pix, nome do recebedor e cidade | Fase 4 | Pix desligado |
+| Telefone, WhatsApp, endereço, horários | Fase 3 | Telefone e endereço vazios; horário de exemplo |
+| Faixa de CEP da cidade, bairros, taxas, prazos | Fase 4 | Regiões de exemplo, com o aviso na tela |
+| Chave Pix, nome do recebedor e cidade | Fase 4 | Pix só na demonstração |
 | Texto da política de privacidade | Fase 7 | Sem publicação |
 | Contas no GitHub e na Vercel, domínio | Fase 7 | Só no seu computador |
 
@@ -161,7 +162,7 @@ Valores consultados em dezembro de 2026.
 
 | Risco | O que faço a respeito |
 | --- | --- |
-| **Fotos.** A loja depende delas mais do que de qualquer código | O tacho ilustrado segura a composição, e a especificação das fotos já está escrita |
+| **Fotos.** A loja depende delas mais do que de qualquer código | Os pratos de exemplo seguram a composição, e a especificação das fotos já está escrita |
 | Animação pesada em celular simples | Limite de ingredientes por tela, só propriedades que a placa de vídeo resolve, medição no fim da Fase 2 |
 | Pedido perdido por queda de internet | O carrinho fica no aparelho, e reenviar não duplica o pedido |
 | Dono não vê o pedido novo | Tempo real com consulta periódica de reserva e aviso quando a conexão cai |

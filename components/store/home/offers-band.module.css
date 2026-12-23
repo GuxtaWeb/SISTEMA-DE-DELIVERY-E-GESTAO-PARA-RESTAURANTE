@@ -1,26 +1,34 @@
 /* Cupom: papel com dois furos e a linha de destacar. */
 .coupon {
   --hole: 0.8rem;
+  --stub: 8.75rem;
   position: relative;
   display: grid;
-  grid-template-columns: 8.75rem minmax(0, 1fr);
+  grid-template-columns: var(--stub) minmax(0, 1fr);
   height: 100%;
   background: var(--background);
   color: var(--foreground);
   border-radius: 1.5rem;
   mask:
     radial-gradient(
-        circle var(--hole) at 8.75rem 0,
+        circle var(--hole) at var(--stub) 0,
         #0000 97%,
         #000
       )
       0 0 / 100% 51% no-repeat,
     radial-gradient(
-        circle var(--hole) at 8.75rem 100%,
+        circle var(--hole) at var(--stub) 100%,
         #0000 97%,
         #000
       )
       0 100% / 100% 51% no-repeat;
+}
+
+/* Em tela estreita, o canhoto cede lugar ao preço. */
+@media (width < 22.5rem) {
+  .coupon {
+    --stub: 7.25rem;
+  }
 }
 
 .stub {
@@ -38,6 +46,17 @@
   padding: 0.9rem;
   object-fit: contain;
   transition: transform 420ms var(--ease-settle);
+}
+
+/* Sem foto, o tacho fica no meio do canhoto, como o prato ficaria. */
+.stub:has(svg) {
+  display: grid;
+  align-content: center;
+}
+
+svg.dish {
+  height: auto;
+  padding: 0.5rem;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

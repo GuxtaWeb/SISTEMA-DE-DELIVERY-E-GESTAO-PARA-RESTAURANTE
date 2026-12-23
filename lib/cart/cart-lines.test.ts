@@ -35,6 +35,7 @@ function option(
     priceCents: 0,
     maxQuantity: 1,
     isAvailable: true,
+    image: null,
     ...changes,
   };
 }

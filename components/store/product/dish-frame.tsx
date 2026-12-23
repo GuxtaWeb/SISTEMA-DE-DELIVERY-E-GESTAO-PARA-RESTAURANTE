@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { CopperPot } from "@/components/brand/copper-pot";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
@@ -12,6 +12,11 @@ type Props = {
   sizes: string;
   className?: string;
   isUrgent?: boolean;
+  /**
+   * Mesmo nome aqui e na página do produto: o prato viaja de uma para a outra.
+   * Não pode repetir na mesma página.
+   */
+  transitionName?: string;
   children?: ReactNode;
 };
 
@@ -21,27 +26,38 @@ export function DishFrame({
   sizes,
   className = "",
   isUrgent = false,
+  transitionName,
   children,
 }: Props) {
+  const dish = (
+    <div data-dish className={styles.dish}>
+      {image ? (
+        <Image
+          {...image}
+          alt=""
+          sizes={sizes}
+          loading={isUrgent ? "eager" : "lazy"}
+          className={styles.image}
+        />
+      ) : (
+        <CopperPot className={styles.image} />
+      )}
+    </div>
+  );
+
   return (
     <div
       data-off={!isAvailable || undefined}
       className={`${styles.frame} ${className}`}
       style={sceneStyle(scenes[sceneId].palette)}
     >
-      <div data-dish className={styles.dish}>
-        {image ? (
-          <Image
-            {...image}
-            alt=""
-            sizes={sizes}
-            loading={isUrgent ? "eager" : "lazy"}
-            className={styles.image}
-          />
-        ) : (
-          <CopperPot className={styles.image} />
-        )}
-      </div>
+      {transitionName ? (
+        <ViewTransition name={transitionName} share="morph" default="none">
+          {dish}
+        </ViewTransition>
+      ) : (
+        dish
+      )}
       {children}
     </div>
   );

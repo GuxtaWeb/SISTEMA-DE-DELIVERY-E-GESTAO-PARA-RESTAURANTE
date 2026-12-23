@@ -52,7 +52,7 @@ A Dela Gothic One tem o peso de letreiro pintado, com curvas de cozinha e não d
 
 As duas últimas colunas são o contraste. O mínimo para leitura confortável é 4,5; o texto principal precisa de 7. Um teste automático barra qualquer cena nova que não passe.
 
-As cenas ficam em `lib/scenes`. O dono escolhe uma por categoria ou por slide, em uma lista, e nunca precisa lidar com códigos de cor.
+As cenas ficam em `lib/scenes`. O dono escolhe uma por categoria e por slide, em uma lista, e nunca precisa lidar com códigos de cor. Um produto pode ter a sua, quando a da categoria não combina com ele.
 
 ## 5. Superfícies
 
@@ -66,12 +66,14 @@ A loja alterna palco e comanda: impacto quando se escolhe, clareza quando se dec
 
 - **Botões**: pílula, altura mínima de 48 px na loja e 40 px no painel.
 - **Cantos**: 14 px em campos, 28 px em cards da loja, 10 px no painel.
-- **Bordas**: 1 px com a cor do texto a 14%. Sem caixa branca solta sobre fundo branco.
+- **Bordas**: 1 px com a cor do texto, a 14% para separar assuntos e a 50% em campos e botões, que precisam de contraste 3 para serem vistos. Sem caixa branca solta sobre fundo branco.
 - **Ícones**: Lucide, traço de 1,75. Emoji não substitui ícone.
 
 ## 6. Fotos
 
 São a parte mais importante da loja. Com fotos no mesmo ângulo e na mesma luz, qualquer prato entra no palco sem retoque.
+
+Enquanto elas não chegam, a loja usa pratos e ingredientes em 3D feitos para este projeto, nesse mesmo ângulo e nessa mesma luz. São exemplos: não retratam a comida do restaurante e precisam sair antes de publicar.
 
 **Prato principal, um por slide**
 
@@ -85,6 +87,7 @@ São a parte mais importante da loja. Com fotos no mesmo ângulo e na mesma luz,
 
 - Cada um em um arquivo próprio, com fundo transparente e pelo menos 800 px.
 - Ângulos variados: de lado, de cima, girado. Arquivos repetidos denunciam o truque.
+- Em ordem de importância: o celular mostra os cinco primeiros, o computador mostra seis.
 - Misture tamanhos: dois grandes, três médios, dois pequenos. Para uma costela: ramo de alecrim, dente de alho, pimenta, cristal de sal, lasca de lenha.
 
 **Card do cardápio**
@@ -97,35 +100,48 @@ A foto precisa mostrar o prato como ele chega ao cliente. Isso vale também para
 
 ## 7. Movimento
 
-Nada se move sem motivo. São quatro gestos:
+Nada se move sem motivo:
 
 | Gesto | Duração | Onde |
 | --- | --- | --- |
 | **Toque** | 120 ms | Botão cede ao dedo |
 | **Troca** | 240 ms | Filtro, aba, quantidade |
 | **Gaveta** | 360 ms | Carrinho, busca, detalhe |
+| **Viagem** | 520 ms | O prato vai do card para a página dele e volta |
+| **Salto** | 820 ms | O prato pula do card para a sacola do carrinho |
 | **Cena** | 1,7 s | Banner, uma vez por gesto |
 
-### Roteiro da troca de cena, para a Fase 2
+### Roteiro da troca de cena
 
 ```text
-0,00 s   as setas travam; o prato atual acelera para fora e perde escala
-0,10     os ingredientes dele são puxados junto
+0,00 s   o prato atual acelera para fora, inclina e perde escala
+0,07     os ingredientes dele são puxados junto
 0,18     o fundo começa a mudar para a próxima cena
-0,35     explosão: os novos ingredientes saem do centro, cada um com direção,
-         giro e velocidade próprios; os maiores passam na frente do prato
-0,53     o novo prato entra do outro lado, passa um pouco do ponto e assenta
+0,36     explosão: clarão, migalhas e os novos ingredientes saindo do centro,
+         cada um com direção, giro e velocidade próprios
+0,42     o novo prato, que esperava desfocado ao lado, avança, passa um pouco
+         do ponto e assenta
+0,45     a tinta do cabeçalho vira de uma vez, para não sumir no meio-tom
+0,80     os pratos vizinhos chegam às laterais
 0,82     o fundo termina de mudar
-0,90     título, uma linha por vez
-1,05     descrição
-1,15     botões
-1,70     tudo assentado; as setas liberam
+0,88     título, uma linha por vez
+1,04     descrição
+1,14     botões
+1,70     tudo assentado; o próximo gesto já pode começar
 ```
 
 - Depois de assentar, os ingredientes flutuam de leve, cada um no seu ritmo.
-- Um segundo toque durante a troca entra em fila. Do terceiro em diante, é ignorado.
-- Setas, arrastar com o dedo, teclado e troca automática usam a mesma sequência.
+- Um segundo toque durante a troca entra em fila e apressa a cena em curso. Do terceiro em diante, é ignorado.
+- Setas, traços, arrastar com o dedo, teclado e troca automática usam a mesma sequência.
+- A troca automática é a cada 7 segundos. Ela para com o botão de pausa, com o mouse ou o foco no texto e quando o banner sai da tela.
+- O botão de pausa para também a flutuação: nada se mexe até a pessoa retomar ou trocar de prato.
 - Com "reduzir movimento" ligado no aparelho, a cena troca em 200 ms, sem explosão, sem flutuação e sem troca automática.
+
+Os tempos ficam em dois arquivos: `components/animations/swap-scene.ts` e, para clarão, migalhas e fundo, `components/store/banner/banner.module.css`.
+
+### Na página do produto
+
+O prato cresce com o tamanho escolhido. Um adicional cai dentro dele; marcar "sem tomate" faz o tomate saltar para fora. A escolha se vê antes de ler o preço.
 
 ## 8. Voz
 

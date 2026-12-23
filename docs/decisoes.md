@@ -2,7 +2,7 @@
 
 Cada registro diz o problema, a escolha, o que foi descartado e o preço que se paga. Quando uma decisão mudar, o registro antigo recebe "Substituída por" e o novo entra no fim.
 
-Todas: **aceitas em 22/12/2026**, na Fase 1.
+Todas **aceitas em 22/12/2026**: da 1 à 16 na Fase 1, da 17 em diante na Fase 2.
 
 ## 1. Um aplicativo só para loja e painel
 
@@ -74,17 +74,17 @@ Todas: **aceitas em 22/12/2026**, na Fase 1.
 - **Descartado.** Copiar opções em cada produto: trezentos cadastros, e subir o preço do bacon viraria trinta edições.
 - **Preço.** Editar um grupo afeta todos os produtos ligados. O painel mostra quais são antes de salvar.
 
-## 11. GSAP no banner, Motion no resto
+## 11. GSAP no banner, Motion nas listas
 
 - **Problema.** A explosão precisa de dezenas de movimentos sincronizados; o resto da interface precisa de reações curtas.
-- **Decisão.** GSAP só no palco do banner e no voo até o carrinho. Motion em diálogos, listas e botões. Nunca os dois no mesmo elemento.
+- **Decisão.** GSAP só no palco do banner e nos pratos e ingredientes que viajam pela tela. Motion em listas cujos itens entram, saem e mudam de lugar. Gaveta, barras e botões ficam com CSS. Nunca dois no mesmo elemento.
 - **Descartado.** Só Motion: coordenar a sequência inteira seria frágil. Só GSAP: entrada e saída de componentes React exigiriam código manual.
-- **Preço.** Duas bibliotecas. O GSAP carrega só na página com banner.
+- **Preço.** Duas bibliotecas. Nenhuma entra na primeira carga da página inicial: o GSAP chega logo depois, e a Motion, com o carrinho.
 
 ## 12. Ingredientes são imagens soltas
 
 - **Problema.** O efeito de referência usa um vídeo por transição.
-- **Decisão.** Cada ingrediente é uma imagem recortada com posição, escala, rotação e profundidade guardadas no slide.
+- **Decisão.** Cada ingrediente é uma imagem recortada, movida por código. O lugar de cada um é assunto do [item 18](#18-o-banner-escolhe-o-lugar-dos-ingredientes).
 - **Descartado.** Vídeo: pesado no celular, preso a uma ordem fixa de slides, e cada produto novo exigiria produzir outro.
 - **Preço.** Depende de recortes bem-feitos. A [especificação das fotos](identidade-visual.md#6-fotos) trata disso.
 
@@ -115,3 +115,73 @@ Todas: **aceitas em 22/12/2026**, na Fase 1.
 - **Decisão.** Guardar o recorte latino, de 14 KB, em `config/fonts`, junto com a licença. O CSS da abertura caiu de 41 para 7 KB.
 - **Descartado.** Trocar de fonte; aceitar o peso.
 - **Preço.** Uma versão nova da fonte precisa ser trazida à mão.
+
+## 17. O CSS posiciona, a animação só viaja
+
+- **Problema.** Se a biblioteca de animação decidisse onde cada peça fica, girar o celular, faltar JavaScript ou pedir menos movimento deixaria o palco desmontado.
+- **Decisão.** O React põe o slide novo no estado final e o CSS o posiciona. O GSAP devolve cada peça ao ponto de partida, faz a viagem e, no fim, apaga os próprios estilos. A fila de cliques é uma regra pura, com testes, fora da animação.
+- **Descartado.** Posições no GSAP: precisariam ser recalculadas a cada mudança de tela.
+- **Preço.** Cada troca mede o palco antes de começar.
+
+## 18. O banner escolhe o lugar dos ingredientes
+
+- **Problema.** Guardar posição e profundidade em cada slide obrigaria o dono a compor a cena à mão, e duas vezes: computador e celular.
+- **Decisão.** O banner tem vagas prontas para cada formato de tela e as preenche pela ordem, começando pelos quatro cantos. O slide guarda só a imagem de cada ingrediente e, se precisar, um ajuste de tamanho e de inclinação.
+- **Descartado.** Um editor de posições no painel.
+- **Preço.** Menos liberdade para compor um slide diferente dos outros.
+
+## 19. O carrinho guarda a escolha, nunca o preço
+
+- **Problema.** O carrinho fica dias no aparelho, e nesse tempo preço, nome e disponibilidade mudam.
+- **Decisão.** São gravados produto, opções, quantidade e observação. Nome e preço vêm do cardápio a cada visita, e um item que acabou ou mudou pede atenção antes de finalizar.
+- **Descartado.** Copiar nome e preço para o carrinho: mostraria valor velho e convidaria a adulterar.
+- **Preço.** O carrinho espera o cardápio chegar. Enquanto isso, mostra o contorno da tela.
+
+## 20. O endereço da página guarda o filtro
+
+- **Problema.** Voltar de um produto não pode desfazer a busca, e o dono vai querer mandar um link só dos doces.
+- **Decisão.** `?categoria=`, `?busca=` e `?promocoes=1` são a única fonte do que o cardápio mostra.
+- **Descartado.** Guardar o filtro na memória da página.
+- **Preço.** O filtro só se aplica depois que o JavaScript carrega. Sem ele, aparece o cardápio inteiro.
+
+## 21. Checkout em uma página, regras por parâmetro
+
+- **Problema.** Finalizar pede muitos campos, e as regras (região, mínimo, formas de pagamento) são do dono, não do código.
+- **Decisão.** Quatro etapas na mesma página, com o total sempre à vista. Um esquema Zod recebe as regras do restaurante e confere tudo de uma vez; na Fase 4 o servidor usa o mesmo esquema.
+- **Descartado.** Uma tela por etapa: esconde o que falta. Preencher a rua pelo CEP com um serviço de fora: mais um ponto de falha, e não foi pedido.
+- **Preço.** O cliente digita o endereço inteiro.
+
+## 22. Estado compartilhado sem provedor
+
+- **Problema.** Carrinho, gaveta e cardápio são usados em pontos distantes de uma página feita quase toda no servidor.
+- **Decisão.** Um armazenamento de poucas linhas, em `lib/utils/store.ts`, lido com `useSyncExternalStore`.
+- **Descartado.** Um contexto do React em volta da loja: cada mudança redesenharia tudo o que o usa. Zustand ou Redux: mais uma biblioteca para o que cabe em um arquivo.
+- **Preço.** Só serve ao navegador. No servidor, o carrinho é sempre vazio.
+
+## 23. Páginas visitadas continuam guardadas
+
+- **Problema.** O Next.js mantém as páginas visitadas escondidas, com tudo o que a pessoa fez nelas. Isso é bom no cardápio, mas reabriria a pizza com os sabores do pedido anterior.
+- **Decisão.** Cardápio e checkout lembram. O produto lembra de quem saiu no meio e recomeça depois que o item vai para o carrinho.
+- **Descartado.** Desligar o recurso: voltar ao cardápio perderia a posição da lista.
+- **Preço.** Cada tela nova precisa decidir se lembra ou recomeça.
+
+## 24. Imagens próprias em 3D até as fotos chegarem
+
+- **Problema.** A loja depende de pratos recortados, e as fotos do restaurante ainda não existem.
+- **Decisão.** Pratos e ingredientes modelados em 3D para este projeto, no ângulo e na luz da [especificação das fotos](identidade-visual.md#6-fotos).
+- **Descartado.** Banco de imagens: comida de outro restaurante, com licença para administrar. Esperar as fotos: não haveria como testar o banner.
+- **Preço.** São exemplos e não retratam a comida servida. Precisam sair antes de publicar.
+
+## 25. Imagem de compartilhamento para cada prato
+
+- **Problema.** O link de um prato no WhatsApp mostra a imagem que a página oferece, e o recorte sozinho ficaria sobre fundo preto.
+- **Decisão.** No build, o `sharp` põe cada prato na cena dele, em um JPEG de 1200 × 630 com menos de 60 KB.
+- **Descartado.** Pedir ao dono uma segunda imagem por produto.
+- **Preço.** O build cria uma imagem por prato.
+
+## 26. Marca provisória: os buscadores leem, mas não listam
+
+- **Problema.** Uma loja com pratos de exemplo não pode aparecer no Google. Bloquear a leitura pelo `robots.txt` não resolve: sem ler a página, o buscador não vê o aviso e pode listar o endereço.
+- **Decisão.** A leitura fica liberada, cada página pede para não ser listada e o mapa do site não é anunciado. Mudar `isProvisional` em `config/brand.ts` libera tudo de uma vez.
+- **Descartado.** Bloquear só pelo `robots.txt`.
+- **Preço.** Esquecer essa mudança deixaria a loja fora do Google. Ela está na lista da Fase 7.

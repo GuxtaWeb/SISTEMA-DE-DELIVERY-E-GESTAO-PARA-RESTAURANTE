@@ -44,6 +44,15 @@ describe.each(screens)("vagas dos ingredientes em tela %s", (screen) => {
     );
   });
 
+  test("os de trás não se escondem atrás do prato", () => {
+    const back = all(screen).filter(({ depth }) => depth === "back");
+
+    expect(back.length).toBeGreaterThan(0);
+    back.forEach(({ x }) => {
+      expect(Math.abs(x - 50)).toBeGreaterThan(20);
+    });
+  });
+
   test("os da frente não tapam o meio do prato", () => {
     const front = all(screen).filter(({ depth }) => depth === "front");
 

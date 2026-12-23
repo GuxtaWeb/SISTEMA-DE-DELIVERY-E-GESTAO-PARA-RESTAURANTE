@@ -11,9 +11,10 @@ import {
 import {
   bannerReducer,
   initialBanner,
-  seatOf,
+  isWanted,
   type BannerAction,
   type BannerState,
+  type ImageReach,
 } from "@/lib/showcase/banner-state";
 import { whenIdle } from "@/lib/utils/when-idle";
 import { useReducedMotion } from "./use-media-query";
@@ -38,8 +39,7 @@ export function useBanner(count: number) {
       bannerReducer(current, action, count),
     initialBanner,
   );
-  /** Quais imagens buscar: as do primeiro, as dos vizinhos dele ou todas. */
-  const [images, setImages] = useState<"first" | "near" | "all">("first");
+  const [images, setImages] = useState<ImageReach>("first");
   const [hasMotion, setHasMotion] = useState(false);
   const stageRef = useRef<HTMLElement>(null);
   const animationRef = useRef<Animation>(null);
@@ -116,11 +116,7 @@ export function useBanner(count: number) {
     hasMoved: state !== initialBanner,
     hasMotion,
     reducedMotion,
-    isWanted: (slide: number) =>
-      slide === 0 ||
-      slide === index ||
-      images === "all" ||
-      (images === "near" && seatOf(slide, 0, count) !== "away"),
+    isWanted: (slide: number) => isWanted(slide, state, images, count),
     step,
     goTo,
   };

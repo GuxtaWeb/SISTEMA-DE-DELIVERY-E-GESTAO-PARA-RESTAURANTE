@@ -18,10 +18,13 @@ export type OptionGroupKind = "size" | "extra" | "removal";
 export type ProductOption = {
   id: string;
   name: string;
+  /** O que soma ao preço do produto. */
   priceCents: Cents;
   /** Quantas vezes a mesma opção pode entrar. */
   maxQuantity: number;
   isAvailable: boolean;
+  /** Ingrediente que cai no prato, ou salta dele, quando a escolha muda. */
+  image: Picture | null;
 };
 
 export type OptionGroup = {

@@ -3,9 +3,11 @@ import type { CartItem } from "@/types/cart";
 import {
   addItem,
   countItems,
+  findToEdit,
   itemKey,
   MAX_QUANTITY,
   removeItem,
+  removeMissing,
   replaceItem,
   setQuantity,
 } from "./cart";
@@ -109,6 +111,40 @@ test("removeItem tira só a linha pedida", () => {
   expect(removeItem([burger(), juice], itemKey(burger()))).toEqual([juice]);
 });
 
+describe("removeMissing", () => {
+  const products = [{ id: "x-tacho" }];
+
+  test("tira o que saiu do cardápio", () => {
+    const gone = burger({ productId: "sumiu", quantity: 3 });
+
+    expect(removeMissing([gone, burger()], products)).toEqual([burger()]);
+  });
+
+  test("devolve o mesmo carrinho quando não há o que tirar", () => {
+    const cart = [burger()];
+
+    expect(removeMissing(cart, products)).toBe(cart);
+  });
+});
+
 test("countItems soma as quantidades", () => {
   expect(countItems([burger({ quantity: 2 }), burger({ note: "x" })])).toBe(3);
+});
+
+describe("findToEdit", () => {
+  const cart = [burger(), burger({ productId: "coxinha", note: "sem sal" })];
+
+  test("acha o item pela posição que veio no endereço", () => {
+    expect(findToEdit(cart, "1", "coxinha")).toBe(cart[1]);
+  });
+
+  test("não abre o item de outro produto", () => {
+    expect(findToEdit(cart, "0", "coxinha")).toBeNull();
+  });
+
+  test("endereço sem posição, ou com uma que não existe, é item novo", () => {
+    for (const position of [null, "", "9", "-1", "1.5", "x"]) {
+      expect(findToEdit(cart, position, "coxinha")).toBeNull();
+    }
+  });
 });

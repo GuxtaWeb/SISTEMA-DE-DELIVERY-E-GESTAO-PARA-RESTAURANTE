@@ -28,7 +28,7 @@
   margin: -1.5rem 5% 0;
 }
 
-.dish img {
+.dish :is(img, svg) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -40,7 +40,7 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .combo:hover .dish img {
+  .combo:hover .dish :is(img, svg) {
     transform: scale(1.04);
   }
 }

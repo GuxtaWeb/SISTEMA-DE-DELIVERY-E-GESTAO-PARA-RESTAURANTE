@@ -3,6 +3,7 @@ import {
   filterMenu,
   noFilters,
   readFilters,
+  toMenuEntry,
   writeFilters,
   type MenuEntry,
 } from "./menu-filter";
@@ -68,4 +69,29 @@ describe("filtros no endereço", () => {
     const address = new URLSearchParams("categoria=sushi");
     expect(readFilters(address, known)).toEqual(noFilters);
   });
+});
+
+test("toMenuEntry encontra pelo nome, pela descrição e pela categoria", () => {
+  const entry = toMenuEntry(
+    {
+      id: "p1",
+      name: "Pudim de leite",
+      description: "Com bastante calda.",
+      isAvailable: true,
+      priceCents: 5490,
+      promoPriceCents: 4990,
+      optionGroups: [],
+    },
+    { slug: "doces", name: "Doces" },
+  );
+  expect(entry).toMatchObject({
+    id: "p1",
+    categorySlug: "doces",
+    isAvailable: true,
+    hasOffer: true,
+  });
+  for (const query of ["pudim", "calda", "DOCES", "leite pudim"]) {
+    expect(filterMenu([entry], { ...noFilters, query })).toHaveLength(1);
+  }
+  expect(filterMenu([entry], { ...noFilters, query: "bolo" })).toEqual([]);
 });

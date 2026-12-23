@@ -44,7 +44,7 @@
   opacity: 0.6;
 }
 
-.dish img {
+.dish :is(img, svg) {
   position: absolute;
   inset: 0;
   width: 100%;

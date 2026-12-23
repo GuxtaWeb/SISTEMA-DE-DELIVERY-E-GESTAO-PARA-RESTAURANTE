@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { StageMessage } from "@/components/store/stage-message";
 import { buttonVariants } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "Página não encontrada" };
 
 export default function NotFound() {
   return (

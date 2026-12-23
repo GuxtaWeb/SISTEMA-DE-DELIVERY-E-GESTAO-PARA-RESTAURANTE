@@ -5,7 +5,7 @@ import type {
   Product,
   ProductOption,
 } from "@/types/catalog";
-import { dishes } from "./pictures";
+import { dishes, ingredients } from "./pictures";
 
 /*
  * Cardápio de EXEMPLO. Serve para a loja ter o que mostrar até o do
@@ -75,6 +75,7 @@ const option = (
   priceCents,
   maxQuantity: 1,
   isAvailable: true,
+  image: null,
   ...changes,
 });
 
@@ -95,30 +96,41 @@ const extras = (
   minSelect = 0,
 ): OptionGroup => ({ id, kind: "extra", name, minSelect, maxSelect, options });
 
-const removals = (id: string, names: string[]): OptionGroup => ({
+const removals = (
+  id: string,
+  choices: Record<string, ProductOption["image"]>,
+): OptionGroup => ({
   id,
   kind: "removal",
   name: "Quer tirar algo?",
   minSelect: 0,
-  maxSelect: names.length,
-  options: names.map((name, index) => option(`${id}-${index + 1}`, name)),
+  maxSelect: Object.keys(choices).length,
+  options: Object.entries(choices).map(([name, image], index) =>
+    option(`${id}-${index + 1}`, name, 0, { image }),
+  ),
 });
 
 /** O mesmo grupo serve a todos os lanches, como vai ser no painel. */
 const burgerExtras = extras("extras-lanche", "Adicionais", 5, [
-  option("bacon", "Bacon", 600, { maxQuantity: 2 }),
-  option("queijo", "Queijo", 450, { maxQuantity: 2 }),
+  option("bacon", "Bacon", 600, { maxQuantity: 2, image: ingredients.bacon }),
+  option("queijo", "Queijo", 450, {
+    maxQuantity: 2,
+    image: ingredients.queijo,
+  }),
   option("ovo", "Ovo", 300, { maxQuantity: 2 }),
   option("carne", "Mais um hambúrguer", 900),
 ]);
 
-const burgerRemovals = removals("sem-lanche", [
-  "Sem cebola roxa",
-  "Sem tomate",
-  "Sem alface",
-]);
+const burgerRemovals = removals("sem-lanche", {
+  "Sem cebola roxa": ingredients.cebola,
+  "Sem tomate": ingredients.tomate,
+  "Sem alface": ingredients.alface,
+});
 
-const drinkRemovals = removals("sem-bebida", ["Sem gelo", "Menos doce"]);
+const drinkRemovals = removals("sem-bebida", {
+  "Sem gelo": null,
+  "Menos doce": null,
+});
 
 const drinkChoice = extras(
   "bebida-combo",
@@ -201,7 +213,10 @@ const products: Product[] = [
           option("borda-requeijao", "Requeijão", 900),
           option("borda-cheddar", "Cheddar", 900),
         ]),
-        removals("sem-pizza", ["Sem cebola roxa", "Sem azeitona"]),
+        removals("sem-pizza", {
+          "Sem cebola roxa": ingredients.cebola,
+          "Sem azeitona": ingredients.azeitona,
+        }),
       ],
     },
   ),
@@ -236,7 +251,9 @@ const products: Product[] = [
           option("batata-dividir", "Para dividir", 1000),
         ]),
         extras("cobertura", "Por cima", 2, [
-          option("cheddar-bacon", "Cheddar e bacon", 900),
+          option("cheddar-bacon", "Cheddar e bacon", 900, {
+            image: ingredients.bacon,
+          }),
           option("queijo-ralado", "Queijo ralado", 500),
         ]),
       ],
@@ -338,8 +355,12 @@ const products: Product[] = [
             maxQuantity: 2,
           }),
           option("pacoca", "Paçoca", 300, { maxQuantity: 2 }),
-          option("mais-granola", "Mais granola", 200),
-          option("mais-morango", "Mais morango", 400),
+          option("mais-granola", "Mais granola", 200, {
+            image: ingredients.granola,
+          }),
+          option("mais-morango", "Mais morango", 400, {
+            image: ingredients.morango,
+          }),
         ]),
       ],
     },

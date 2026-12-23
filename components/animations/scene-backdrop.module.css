@@ -40,7 +40,7 @@
   grid-area: 1 / 1;
   margin-bottom: -4cqh;
   background: radial-gradient(
-    58% 97% at 50% 59%,
+    58% 97% at var(--light-x, 50%) 59%,
     var(--scene-glow) 0,
     color-mix(in oklab, var(--scene-glow) 55%, var(--scene-backdrop)) 34%,
     var(--scene-backdrop) 68%,
@@ -54,9 +54,9 @@
   grid-area: 1 / 1;
   align-self: end;
   height: 18cqh;
-  margin: 0 2% -6cqh;
+  margin: 0 var(--floor-inset, 2%) -6cqh;
   background: radial-gradient(
-    50% 50% at 50% 50%,
+    50% 50% at var(--light-x, 50%) 50%,
     color-mix(in oklab, var(--scene-glow) 62%, transparent) 0,
     color-mix(in oklab, var(--scene-glow) 24%, transparent) 46%,
     transparent 100%

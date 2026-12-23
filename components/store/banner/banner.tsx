@@ -77,7 +77,7 @@ export function Banner({ slides, header }: Props) {
       className={`${styles.banner} h-[calc(100svh-var(--notice))] min-h-152`}
       data-intro={!banner.hasMoved || undefined}
       data-motion={banner.hasMotion ? "full" : "simple"}
-      data-still={!isOnScreen || undefined}
+      data-still={!isOnScreen || isPausedByUser || undefined}
       header={header}
       scenery={
         <BannerScenery

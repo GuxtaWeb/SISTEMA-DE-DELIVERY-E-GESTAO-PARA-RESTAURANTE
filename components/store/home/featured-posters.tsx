@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { CopperPot } from "@/components/brand/copper-pot";
 import { Price } from "@/components/store/product/price";
 import { QuickAdd } from "@/components/store/product/quick-add";
 import { canQuickAdd } from "@/lib/catalog/selection";
@@ -16,9 +17,10 @@ export function FeaturedPosters({ products }: { products: Product[] }) {
   return (
     <section aria-labelledby="destaques" className="section">
       <SectionTitle id="destaques" title="Para sair do de sempre" />
+      {/* scroll-px: no Tab, o cartaz que só aparece na beirada é trazido. */}
       <ul
         data-scroll
-        className="-mx-5 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pt-10 pb-2 scrollbar-none sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0"
+        className="-mx-5 mt-4 flex snap-x snap-mandatory scroll-px-12 gap-4 overflow-x-auto px-5 pt-10 pb-2 scrollbar-none sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0"
       >
         {products.map((product) => (
           <li
@@ -44,12 +46,14 @@ function Poster({ product }: { product: Product }) {
     >
       <div className={styles.wall} />
       <div data-dish className={styles.dish}>
-        {image && (
+        {image ? (
           <Image
             {...image}
             alt=""
             sizes="(width >= 64rem) 360px, (width >= 40rem) 42vw, 70vw"
           />
+        ) : (
+          <CopperPot />
         )}
       </div>
       <div className="relative flex flex-col p-6 pt-7">

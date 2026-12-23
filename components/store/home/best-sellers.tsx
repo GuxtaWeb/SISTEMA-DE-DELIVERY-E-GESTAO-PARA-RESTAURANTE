@@ -11,7 +11,8 @@ export function BestSellers({ products }: { products: Product[] }) {
   if (products.length === 0) return null;
 
   return (
-    <section aria-labelledby="mais-pedidos" className="section">
+    // O prato escondido à direita não pode criar rolagem lateral.
+    <section aria-labelledby="mais-pedidos" className="section overflow-x-clip">
       <SectionTitle id="mais-pedidos" title="Mais pedidos" />
       <ol className={`${styles.board} mt-5 sm:mt-8`}>
         {products.map((product, index) => (
@@ -41,7 +42,11 @@ function Row({ product, position }: { product: Product; position: number }) {
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-3">
           <h3 className="text-lg/snug font-bold lg:text-xl">
-            <Link href={`/produto/${slug}`} className="hover:text-primary">
+            {/* Área de toque de 48 px sem mexer no desenho nem no anel de foco. */}
+            <Link
+              href={`/produto/${slug}`}
+              className="relative block after:absolute after:inset-x-0 after:-inset-y-3 hover:text-primary focus-visible:after:hidden"
+            >
               {name}
             </Link>
           </h3>

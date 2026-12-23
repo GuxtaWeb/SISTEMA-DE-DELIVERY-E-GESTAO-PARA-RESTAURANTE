@@ -1,0 +1,79 @@
+/*
+ * Palco preso ao fundo e a comanda deslizando por cima dele. No celular ela vem
+ * embaixo e cobre a cena ao rolar; no computador fica ao lado, solta na cena.
+ */
+.screen {
+  --floor-inset: 0;
+  position: relative;
+  background: var(--scene-stage);
+}
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  color: var(--scene-ink);
+}
+
+/* Sobra embaixo o preço e a barra de pedir, mesmo no celular pequeno. */
+.stand {
+  position: sticky;
+  top: 0;
+  height: clamp(22rem, 100svh - 12.5rem, 35.5rem);
+}
+
+.ticket {
+  position: relative;
+  z-index: 2;
+}
+
+/* O campo é um ponto no alto do cartão da opção: a folga mostra ele inteiro. */
+.ticket label input {
+  scroll-margin-block: 1rem 4.75rem;
+}
+
+@media (width >= 40rem) {
+  .stand {
+    height: clamp(22rem, 100svh - 16rem, 44rem);
+  }
+}
+
+@media (width >= 64rem) {
+  .screen {
+    --gutter: max(2.5rem, calc(50% - 37.5rem));
+    --ticket: min(33rem, 40%);
+    --stage-aside: calc(var(--ticket) + var(--gutter));
+    --light-x: calc(50% - var(--stage-aside) / 2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ticket) var(--gutter);
+  }
+
+  .stand {
+    grid-area: 1 / 1 / 2 / -1;
+    height: 100svh;
+    min-height: 36rem;
+  }
+
+  /* Comanda curta fica no meio da altura; comprida, começa sob o cabeçalho. */
+  .ticket {
+    grid-area: 1 / 2;
+    align-self: center;
+    padding-block: calc(var(--header) + 1.5rem) 3.5rem;
+  }
+
+  .paper {
+    box-shadow: 0 2rem 4rem -1rem rgb(0 0 0 / 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket {
+    animation: hand-over 620ms var(--ease-settle);
+  }
+}
+
+@keyframes hand-over {
+  from {
+    translate: 0 3.5rem;
+  }
+}

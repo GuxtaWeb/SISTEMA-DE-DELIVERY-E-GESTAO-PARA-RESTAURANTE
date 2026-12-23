@@ -1,0 +1,166 @@
+/*
+ * Palco baixo no topo do cardápio: texto à esquerda, prato à direita. A altura
+ * é fixa porque o fundo da cena se mede por ela.
+ */
+.stage {
+  --light-x: 80%;
+  --floor-inset: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template: minmax(0, 1fr) 0 / minmax(0, 1fr);
+  container: stage / size;
+  height: 20.5rem;
+  background: var(--scene-stage);
+  color: var(--scene-ink);
+}
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  transition: color var(--scene-duration);
+}
+
+.copy {
+  grid-area: 1 / 1;
+  z-index: 2;
+  transition: color var(--scene-duration);
+}
+
+.dishes {
+  position: absolute;
+  top: calc(var(--header) + 0.25rem);
+  right: -3%;
+  z-index: 1;
+  width: 48%;
+  height: 10rem;
+}
+
+@media (width >= 40rem) {
+  .stage {
+    height: 26rem;
+  }
+
+  .dishes {
+    top: calc(var(--header) + 0.5rem);
+    right: 5%;
+    bottom: 1.9rem;
+    width: 44%;
+    height: auto;
+  }
+}
+
+@media (width >= 80rem) {
+  .dishes {
+    right: calc(50% - 38rem);
+    width: 34rem;
+  }
+}
+
+/* Quem sai escorrega para a esquerda; quem chega vem da direita. */
+.dish {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(-20%) rotate(-8deg) scale(0.86);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 180ms,
+    transform 480ms var(--ease-settle);
+}
+
+.dish[data-active] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 240ms 60ms,
+    transform 760ms var(--ease-settle);
+}
+
+@starting-style {
+  .dish[data-active] {
+    transform: translateX(26%) rotate(8deg) scale(0.86);
+  }
+
+  /* O primeiro já nasce visível: é a maior imagem da página ao abrir. */
+  .dish[data-active]:not([data-first]) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* O segundo seletor empata com o de cima, que senão ganharia. */
+  .dish,
+  .dish[data-active] {
+    transform: none;
+    transition: opacity 200ms;
+  }
+}
+
+/* Sombra no chão. */
+.dish::before {
+  content: "";
+  position: absolute;
+  inset: auto 6% -5%;
+  height: 14%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--scene-stage) 35%, #000) 0,
+    transparent 100%
+  );
+  opacity: 0.6;
+}
+
+.dish img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* Três juntos: dois atrás e um na frente. */
+.dish img:first-child:not(:only-child) {
+  inset: auto auto 12% -2%;
+  width: 56%;
+  height: 74%;
+}
+
+.dish img:nth-child(2) {
+  inset: auto -2% 12% auto;
+  width: 56%;
+  height: 74%;
+}
+
+.dish img:nth-child(3) {
+  inset: auto auto 0 24%;
+  width: 52%;
+  height: 80%;
+}
+
+/* Corta só em cima e embaixo: palavra comprida passa da coluna sem sumir. */
+.title {
+  overflow-x: visible;
+  overflow-y: clip;
+  overflow-clip-margin: 0.12em;
+}
+
+.title > span {
+  display: block;
+  animation: rise-line 620ms var(--ease-settle);
+}
+
+@keyframes rise-line {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title > span {
+    animation: none;
+  }
+}

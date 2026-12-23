@@ -1,0 +1,24 @@
+/*
+ * A sacola da barra só aparece quando a barra gruda no topo, porque antes disso
+ * a do cabeçalho ainda está à vista. Navegador que não sabe mostra sempre.
+ */
+@supports (container-type: scroll-state) {
+  .bar {
+    container-type: scroll-state;
+  }
+
+  .cart {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 180ms,
+      visibility 180ms;
+  }
+
+  @container scroll-state(stuck: top) {
+    .cart {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+}

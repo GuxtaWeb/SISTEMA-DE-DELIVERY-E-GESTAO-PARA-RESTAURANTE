@@ -9,6 +9,8 @@ import { CartLineList } from "./cart-line-list";
 import { CartNotice } from "./cart-notice";
 import { CartTotals } from "./cart-totals";
 import { CheckoutBar } from "./checkout-bar";
+import { MissingItemsNotice } from "./missing-items-notice";
+import { useFocusAfterRemoval } from "./use-focus-after-removal";
 
 type Props = {
   open: boolean;
@@ -17,7 +19,9 @@ type Props = {
 };
 
 export default function CartDrawer({ open, onOpenChange, fulfillment }: Props) {
-  const { status, lines, retry } = useCartLines();
+  const cart = useCartLines();
+  const { status, lines, retry } = cart;
+  const frame = useFocusAfterRemoval(cart);
   const close = () => onOpenChange(false);
 
   return (
@@ -31,7 +35,12 @@ export default function CartDrawer({ open, onOpenChange, fulfillment }: Props) {
           <X strokeWidth={1.75} />
         </DrawerClose>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 sm:px-6">
+      <div
+        ref={frame}
+        tabIndex={-1}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 outline-none sm:px-6"
+      >
+        <MissingItemsNotice />
         {status === "ready" ? (
           <>
             <CartLineList lines={lines} onLeave={close} />

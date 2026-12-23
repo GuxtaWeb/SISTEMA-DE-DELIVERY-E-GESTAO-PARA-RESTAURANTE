@@ -3,11 +3,13 @@
 import { useId, useState, type FormEvent } from "react";
 import { LeaderLine } from "@/components/store/leader-line";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useCartTotals } from "@/hooks/use-cart-totals";
 import { formatBRL } from "@/lib/calculations/money";
 import { quoteDelivery } from "@/lib/calculations/delivery";
 import { saveCep } from "@/lib/cart/browser-cart";
 import { describeRefusal } from "@/lib/restaurant/quote-text";
+import { applyMask } from "@/lib/utils/apply-mask";
 import { maskCep } from "@/lib/utils/masks";
 import type { Fulfillment } from "@/types/restaurant";
 
@@ -27,8 +29,9 @@ export function DeliveryEstimate({ served, fulfillment }: Props) {
   function calculate(event: FormEvent) {
     event.preventDefault();
     const quote = quoteDelivery(delivery, { cep: typed, neighborhood: "" });
+    // Mesmo recusado, é o CEP da pessoa: o checkout parte dele.
+    if (quote.status !== "invalid_cep") saveCep(typed);
     if (quote.status === "served") {
-      saveCep(typed);
       setIsAsking(false);
       setRefusal("");
       return;
@@ -60,17 +63,20 @@ export function DeliveryEstimate({ served, fulfillment }: Props) {
             CEP da entrega
           </label>
           <div className="mt-1 flex gap-2">
-            <input
+            <Input
               id={id}
               autoFocus
               value={typed}
-              onChange={(event) => setTyped(maskCep(event.target.value))}
+              onChange={({ target }) => {
+                applyMask(target, maskCep);
+                setTyped(target.value);
+              }}
               inputMode="numeric"
               autoComplete="postal-code"
               placeholder="00000-000"
               aria-invalid={refusal !== ""}
               aria-describedby={`${id}-aviso`}
-              className="h-12 w-full min-w-0 rounded-lg border border-input bg-card px-4 tabular-nums placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"
+              className="tabular-nums"
             />
             <Button type="submit" variant="secondary" size="lg">
               Calcular

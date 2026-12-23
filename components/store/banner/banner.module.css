@@ -284,17 +284,21 @@
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
+  max-width: 100%;
   /* Encosta no rodapé do palco: a altura que sobra é do prato. */
   margin: 0.75rem 0 calc(1cqh - 5cqh);
 }
 
 .dots {
   display: flex;
+  min-width: 0;
 }
 
 .dot {
   display: grid;
   width: 2.75rem;
+  /* Com muitos slides, são os traços que cedem espaço. */
+  min-width: 1.5rem;
   height: 3rem;
   padding: 0 0.25rem;
   place-items: center stretch;
@@ -339,6 +343,7 @@
 
 .arrow {
   display: grid;
+  flex: none;
   width: 3rem;
   height: 3rem;
   place-items: center;
@@ -356,6 +361,20 @@
 
 .arrow:active {
   scale: 0.92;
+}
+
+/* Em tela estreita, parte da margem sobra para os traços; na menor, o vão. */
+@media (width < 24rem) {
+  .controls {
+    width: calc(100% + 2rem);
+    max-width: none;
+  }
+}
+
+@media (width < 22.5rem) {
+  .controls {
+    gap: 0;
+  }
 }
 
 @container stage (orientation: landscape) {
@@ -457,7 +476,7 @@
   }
 }
 
-/* Fora da tela ou com a aba escondida, tudo para. */
+/* Fora da tela, com a aba escondida ou em pausa pedida, tudo para. */
 .banner[data-still] :is(.body, .piece) {
   animation-play-state: paused;
 }

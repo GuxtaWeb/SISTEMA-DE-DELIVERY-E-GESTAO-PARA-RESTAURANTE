@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Banner } from "@/components/store/banner/banner";
 import { CartBar } from "@/components/store/cart/cart-bar";
 import { StoreHeader } from "@/components/store/header/store-header";
@@ -16,6 +17,8 @@ import { getCatalog } from "@/services/catalog";
 import { getRestaurant } from "@/services/restaurant";
 import { getShowcase } from "@/services/showcase";
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default async function HomePage() {
   const [slides, catalog, restaurant] = await Promise.all([
     getShowcase(),
@@ -28,10 +31,16 @@ export default async function HomePage() {
     <>
       <main>
         <h1 className="sr-only">{brand.name}: cardápio, pedidos e entrega</h1>
-        <Banner slides={slides} header={<StoreHeader />} />
-        <PaperEdge side="top" className="text-background" />
+        {/* Por cima da barra do carrinho, que taparia as setas e a pausa. */}
+        <div data-above-bars className="relative z-45">
+          <Banner slides={slides} header={<StoreHeader />} />
+          <PaperEdge side="top" className="text-background" />
+        </div>
         {/* Assim que o banner sai, a navegação e o carrinho ficam à mão. */}
-        <div className="sticky top-0 z-30 border-b border-foreground/8 bg-background">
+        <div
+          data-top-bar
+          className="sticky top-0 z-30 border-b border-foreground/8 bg-background"
+        >
           <StoreHeader />
         </div>
         <QuickFacts restaurant={restaurant} />

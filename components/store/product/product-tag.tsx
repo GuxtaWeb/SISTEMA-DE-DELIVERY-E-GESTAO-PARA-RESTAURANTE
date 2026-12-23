@@ -11,7 +11,7 @@ type Props = {
 /** Uma etiqueta só, a que mais importa: acabou, promoção ou o selo do dono. */
 export function ProductTag({ product }: Props) {
   const label = !product.isAvailable
-    ? "Indisponível agora"
+    ? "Indisponível"
     : viewPrice(product).originalCents !== null
       ? "Promoção"
       : product.badge;
@@ -20,7 +20,7 @@ export function ProductTag({ product }: Props) {
   return (
     <p
       data-off={!product.isAvailable || undefined}
-      className="w-fit rounded-full bg-foreground px-2.5 py-1 text-xs font-semibold text-background data-off:bg-muted data-off:text-muted-foreground"
+      className="w-fit rounded-full bg-foreground px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-background data-off:bg-muted data-off:text-muted-foreground"
     >
       {label}
     </p>

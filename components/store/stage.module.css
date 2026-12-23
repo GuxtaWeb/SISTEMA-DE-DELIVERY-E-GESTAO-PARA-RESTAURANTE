@@ -23,6 +23,8 @@
   z-index: 1;
   display: grid;
   place-items: end center;
+  /* Lugar para algo ao lado, como a comanda do produto. O fundo segue inteiro. */
+  margin-right: var(--stage-aside, 0);
 }
 
 /* 142cqh deixa um respiro entre a borda do tacho e o topo da tela. */
@@ -43,6 +45,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  margin-right: var(--stage-aside, 0);
   padding: 0 6cqw 5cqh;
   text-align: center;
 }
@@ -51,5 +54,12 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: 3;
-  transition: color var(--scene-duration) var(--scene-delay);
+  /* A tinta vira de uma vez no meio da troca: em meio-tom ela some no fundo. */
+  transition: color 100ms
+    calc(var(--scene-delay) + var(--scene-duration) / 2 - 50ms);
+}
+
+/* Os botões seguem essa virada: a transição de cor deles atrasaria os ícones. */
+.header :is(a, button) {
+  transition-property: background-color;
 }

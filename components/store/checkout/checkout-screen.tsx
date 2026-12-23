@@ -1,0 +1,105 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { CartNotice } from "@/components/store/cart/cart-notice";
+import { MissingItemsNotice } from "@/components/store/cart/missing-items-notice";
+import { useCart, useCartLines } from "@/hooks/use-cart";
+import { normalizeCep } from "@/lib/calculations/delivery";
+import { savedCep } from "@/lib/cart/browser-cart";
+import { priceCart } from "@/lib/cart/cart-lines";
+import { announce } from "@/lib/utils/announce";
+import { maskCep } from "@/lib/utils/masks";
+import { checkoutSchema, emptyCheckout } from "@/lib/validations/checkout";
+import type { Cart } from "@/types/cart";
+import type { CheckoutDetails, CheckoutForm } from "@/types/checkout";
+import type { Restaurant } from "@/types/restaurant";
+import { CheckoutDone } from "./checkout-done";
+import { CheckoutFormView } from "./checkout-form-view";
+import { CheckoutSkeleton } from "./checkout-skeleton";
+
+type Props = { restaurant: Restaurant; header: ReactNode };
+
+/** Do carrinho ao pedido conferido. O que foi digitado vive aqui em cima. */
+export function CheckoutScreen({ restaurant, header }: Props) {
+  const cart = useCartLines();
+  const items = useCart();
+  // Vale só para o carrinho conferido: outra aba pode mudá-lo.
+  const [done, setDone] = useState<{
+    details: CheckoutDetails;
+    items: Cart | null;
+  } | null>(null);
+  const form = useForm<CheckoutForm, unknown, CheckoutDetails>({
+    // Erro só depois de sair do campo; corrigindo, ele some na hora.
+    mode: "onTouched",
+    defaultValues: emptyCheckout,
+    resolver: zodResolver(
+      checkoutSchema({
+        ...restaurant,
+        productsCents: priceCart(cart.lines ?? [], 0).totalCents,
+      }),
+    ),
+  });
+
+  // O CEP já informado no carrinho, sem passar por cima de um pela metade.
+  const { getValues, setValue } = form;
+  useEffect(() => {
+    const saved = savedCep.get();
+    const typed = getValues("cep");
+    if (saved && (typed === "" || normalizeCep(typed))) {
+      setValue("cep", maskCep(saved));
+    }
+  }, [getValues, setValue]);
+
+  // O Next guarda a página como estava: quem volta encontra o formulário.
+  useLayoutEffect(() => () => setDone(null), []);
+
+  function finish(ready: CheckoutDetails) {
+    setDone({ details: ready, items });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    announce("Pedido conferido. A loja ainda não recebe pedidos.");
+  }
+
+  if (cart.status === "ready" && done && done.items === items) {
+    return (
+      <main>
+        <CheckoutDone
+          restaurant={restaurant}
+          lines={cart.lines}
+          details={done.details}
+          header={header}
+          onChange={() => setDone(null)}
+        />
+      </main>
+    );
+  }
+
+  return (
+    <>
+      {header}
+      {/* Com esta altura, o rodapé não aparece para depois ser empurrado. */}
+      <main className="section min-h-svh lg:pb-24">
+        <h1 className="pt-6 pb-6 font-display text-[clamp(2rem,8vw,3.25rem)]/[1.05] tracking-[-0.012em] lg:pt-10 lg:pb-8">
+          Fechar pedido
+        </h1>
+        <MissingItemsNotice />
+        {cart.status === "ready" ? (
+          <FormProvider {...form}>
+            <CheckoutFormView
+              restaurant={restaurant}
+              lines={cart.lines}
+              onReady={finish}
+            />
+          </FormProvider>
+        ) : cart.status === "loading" ? (
+          <CheckoutSkeleton restaurant={restaurant} />
+        ) : (
+          <div className="grid min-h-[60svh] pb-16">
+            <CartNotice status={cart.status} retry={cart.retry} />
+          </div>
+        )}
+      </main>
+    </>
+  );
+}

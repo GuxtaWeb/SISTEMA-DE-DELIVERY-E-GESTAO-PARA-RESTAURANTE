@@ -46,8 +46,12 @@
   }
 }
 
-/* Acabou: a cena apaga junto com o prato. */
+/* Acabou: a cena apaga junto com o prato. A etiqueta continua legível. */
 .frame[data-off] {
+  background: radial-gradient(72% 86% at 50% 66%, #ddd5cb 0, #bfb4a8 82%);
+}
+
+.frame[data-off] .dish {
   filter: grayscale(1);
   opacity: 0.55;
 }

@@ -3,6 +3,7 @@ import type { OptionGroup, ProductOption } from "@/types/catalog";
 import {
   canQuickAdd,
   initialSelection,
+  keepAvailable,
   missingInGroup,
   selectionFits,
   setOptionQuantity,
@@ -14,6 +15,7 @@ const option = (id: string, changes: Partial<ProductOption> = {}) => ({
   priceCents: 0,
   maxQuantity: 1,
   isAvailable: true,
+  image: null,
   ...changes,
 });
 
@@ -140,4 +142,20 @@ describe("canQuickAdd", () => {
   test("nunca com produto indisponível", () => {
     expect(canQuickAdd({ isAvailable: false, optionGroups: [] })).toBe(false);
   });
+});
+
+test("keepAvailable guarda da escolha antiga só o que o cardápio ainda aceita", () => {
+  const groups = [size, flavors, removals];
+  const old = [
+    pick("g"),
+    pick("morango", 3),
+    pick("coco"),
+    pick("sumiu"),
+    pick("tomate"),
+  ];
+  expect(keepAvailable(groups, old)).toEqual([
+    pick("g"),
+    pick("morango", 2),
+    pick("tomate"),
+  ]);
 });
