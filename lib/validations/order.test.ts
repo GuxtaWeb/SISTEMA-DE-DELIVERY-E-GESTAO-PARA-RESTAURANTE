@@ -17,6 +17,7 @@ const details = {
   address,
   payment: "pix",
   changeForCents: null,
+  scheduledFor: null,
 };
 const item = { productId: id, quantity: 1, note: "", options: [] };
 const order = { key: id, seenTotalCents: 3500, details, items: [item] };
@@ -98,4 +99,23 @@ test("troco em dinheiro e retirada passam", () => {
   const pickup = { address: null, payment: "cash", changeForCents: 5000 };
 
   expect(passes(withDetails(pickup))).toBe(true);
+});
+
+test.each(["2026-12-24T21:30:00.000Z", "2026-12-24T18:30:00-03:00"])(
+  "horário marcado com fuso passa: %s",
+  (scheduledFor) => {
+    expect(passes(withDetails({ scheduledFor }))).toBe(true);
+  },
+);
+
+test.each([
+  undefined,
+  "",
+  "amanhã",
+  "2026-12-24",
+  "2026-12-24T18:30:00",
+  "2026-02-30T18:30:00Z",
+  1798147800000,
+])("horário marcado mal escrito é recusado: %j", (scheduledFor) => {
+  expect(passes(withDetails({ scheduledFor }))).toBe(false);
 });

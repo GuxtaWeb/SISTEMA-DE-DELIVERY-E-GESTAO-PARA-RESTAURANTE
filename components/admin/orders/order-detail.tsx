@@ -1,4 +1,4 @@
-import { ChevronLeft, Phone } from "lucide-react";
+import { CalendarClock, ChevronLeft, Phone } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import tape from "@/components/admin/admin-screen.module.css";
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,7 @@ export function OrderDetail({
 }: Props) {
   const change = changeToTakeCents(order);
   const waiting =
-    viewOf(order.status) === "open" && now !== null
+    viewOf(order.status) === "open" && !order.scheduledFor && now !== null
       ? waitingMinutes(order.createdAt, now)
       : null;
   const isPaid = order.paymentStatus === "paid";
@@ -77,7 +77,18 @@ export function OrderDetail({
           >
             {statusText(order.status)}
           </strong>
-          <span className="text-muted-foreground tabular-nums">
+          {order.scheduledFor && (
+            <span className="my-1 flex w-fit items-center gap-2 rounded-md bg-accent px-2 py-1 text-lg font-bold text-accent-foreground tabular-nums">
+              <CalendarClock
+                className="size-5 shrink-0"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              Marcado para {formatOrderTime(order.scheduledFor, timeZone, now)}
+            </span>
+          )}
+          <span className="block text-muted-foreground tabular-nums">
+            {order.scheduledFor && "Feito: "}
             {formatOrderTime(order.createdAt, timeZone, now)}
             {waiting !== null &&
               `, ${waiting < 1 ? "" : "espera "}${formatWaiting(waiting)}`}

@@ -4,9 +4,12 @@ import { PaperEdge } from "@/components/store/paper-edge";
 import { SceneTitle } from "@/components/store/scene-title";
 import { Stage } from "@/components/store/stage";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useMinute } from "@/hooks/use-store-status";
 import { quoteDelivery } from "@/lib/calculations/delivery";
 import { formatBRL } from "@/lib/calculations/money";
+import { toSlot } from "@/lib/calculations/store-hours";
 import { priceCart } from "@/lib/cart/cart-lines";
+import { describeSlot } from "@/lib/restaurant/hours-text";
 import { scenes } from "@/lib/scenes/scenes";
 import type { CartLine } from "@/types/cart";
 import type { CheckoutDetails } from "@/types/checkout";
@@ -29,7 +32,16 @@ export function CheckoutDone({
   header,
   onChange,
 }: Props) {
-  const { name, address, payment, changeForCents } = details;
+  const { name, address, payment, changeForCents, scheduledFor } = details;
+  const { timeZone } = restaurant.operation;
+  const now = useMinute();
+  const scheduleText =
+    now && scheduledFor
+      ? describeSlot(
+          toSlot(new Date(scheduledFor), timeZone),
+          toSlot(now, timeZone).day,
+        )
+      : undefined;
   const quote = address && quoteDelivery(restaurant.delivery, address);
   const served = quote?.status === "served" ? quote : null;
   const totals = priceCart(lines, served?.feeCents ?? 0);
@@ -72,6 +84,7 @@ export function CheckoutDone({
           etaMinutes={
             address ? (served?.etaMinutes ?? null) : restaurant.pickupMinutes
           }
+          scheduleText={scheduleText}
           payment={payment}
           changeForCents={changeForCents}
         />

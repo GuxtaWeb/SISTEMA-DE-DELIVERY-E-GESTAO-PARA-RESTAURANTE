@@ -24,6 +24,7 @@ const order: OrderRequest = {
     address: null,
     payment: "cash",
     changeForCents: null,
+    scheduledFor: null,
   },
   items: [
     {
@@ -97,6 +98,22 @@ test("entrega com troco", async () => {
     address,
     change_for_cents: 5000,
   });
+});
+
+test("o horário marcado vai só quando há um", async () => {
+  fake.answer.mockResolvedValue({ data: {}, error: null });
+  const scheduledFor = "2026-12-24T21:30:00.000Z";
+
+  await createOrder({
+    ...order,
+    details: { ...order.details, scheduledFor },
+  });
+  expect(fake.rpc.mock.lastCall?.[1].request.scheduled_for).toBe(scheduledFor);
+
+  await createOrder(order);
+  expect(fake.rpc.mock.lastCall?.[1].request).not.toHaveProperty(
+    "scheduled_for",
+  );
 });
 
 test.each([

@@ -1,6 +1,6 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { CheckoutForm } from "@/types/checkout";
-import type { DeliveryArea } from "@/types/restaurant";
+import type { DeliveryArea, Operation } from "@/types/restaurant";
 import { checkoutSchema, emptyCheckout, type CheckoutRules } from "./checkout";
 
 const delivery: DeliveryArea = {
@@ -21,7 +21,15 @@ const delivery: DeliveryArea = {
   ],
 };
 
+const operation: Operation = {
+  mode: "open",
+  timeZone: "America/Sao_Paulo",
+  shifts: [],
+  scheduleDays: null,
+};
+
 const rules: CheckoutRules = {
+  operation,
   delivery,
   acceptsPickup: true,
   payments: ["pix", "cash", "card"],
@@ -67,6 +75,7 @@ describe("um pedido completo", () => {
       },
       payment: "pix",
       changeForCents: null,
+      scheduledFor: null,
     });
   });
 
@@ -202,4 +211,82 @@ describe("troco", () => {
 
 test("texto maior que o campo não passa", () => {
   expect(errorsOf({ reference: "a".repeat(121) })).toHaveProperty("reference");
+});
+
+describe("horário marcado", () => {
+  // Terça, 22/12/2026, 17h em São Paulo.
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-12-22T17:00:00-03:00") });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const tuesday: Operation = {
+    mode: "schedule",
+    timeZone: "America/Sao_Paulo",
+    shifts: [{ weekday: 2, opensAt: "18:00", closesAt: "23:00" }],
+    scheduleDays: 2,
+  };
+  const open: Operation = { ...tuesday, mode: "open" };
+  const slot = "2026-12-22T21:00:00.000Z";
+  const scheduled = (
+    changes: Partial<CheckoutForm>,
+    change: Partial<Operation> = {},
+  ) => parse(changes, { operation: { ...tuesday, ...change } });
+  const errorFor = (...args: Parameters<typeof scheduled>) =>
+    scheduled(...args).error?.issues.map(({ path, message }) => [
+      path[0],
+      message,
+    ]);
+
+  test("aberta e para agora: sem horário, mesmo com um guardado", () => {
+    const { data } = parse({ scheduledFor: slot }, { operation: open });
+    expect(data?.scheduledFor).toBeNull();
+  });
+
+  test("marcando, leva o horário", () => {
+    const { data } = parse(
+      { when: "later", scheduledFor: slot },
+      { operation: open },
+    );
+    expect(data?.scheduledFor).toBe(slot);
+  });
+
+  test("fechada pelo horário, o horário é obrigatório", () => {
+    expect(errorFor({})).toEqual([["scheduledFor", "Escolha um horário."]]);
+    expect(scheduled({ scheduledFor: slot }).data?.scheduledFor).toBe(slot);
+  });
+
+  test.each([
+    ["que passou", "2026-12-22T19:00:00.000Z"],
+    ["fora do turno", "2026-12-22T20:00:00.000Z"],
+    ["longe demais", "2026-12-29T21:00:00.000Z"],
+  ])("recusa um horário %s", (_, scheduledFor) => {
+    expect(errorFor({ when: "later", scheduledFor })).toEqual([
+      [
+        "scheduledFor",
+        "Esse horário não está mais disponível. Escolha outro.",
+      ],
+    ]);
+  });
+
+  test("quem pediu para marcar não vira pedido para agora sem avisar", () => {
+    const lastPassed = { shifts: [], mode: "open" as const };
+    expect(errorFor({ when: "later" }, lastPassed)).toEqual([
+      ["scheduledFor", "Escolha um horário."],
+    ]);
+  });
+
+  test.each([
+    ["desligado", { scheduleDays: null }],
+    ["fechado no botão", { mode: "closed" as const }],
+  ])("agendamento %s: nada muda", (_, change) => {
+    const { data } = scheduled({ when: "later", scheduledFor: slot }, change);
+    expect(data?.scheduledFor).toBeNull();
+  });
+
+  test("fechada e sem horário nenhum, o campo não é cobrado", () => {
+    expect(scheduled({}, { shifts: [] }).data?.scheduledFor).toBeNull();
+  });
 });

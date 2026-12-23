@@ -1,5 +1,6 @@
 import { formatBRL } from "@/lib/calculations/money";
 import { describeRefusal } from "@/lib/restaurant/quote-text";
+import { SLOT_GONE } from "@/lib/validations/checkout";
 import type { CartLine } from "@/types/cart";
 import type { CheckoutForm, PlaceOrderResult } from "@/types/checkout";
 import type { Cents } from "@/types/order";
@@ -25,13 +26,15 @@ type Context = {
   acceptsPickup: boolean;
   /** O total que a pessoa tinha visto. */
   seenCents: Cents;
+  /** O pedido era para agora, e a tela ainda tem horário para marcar. */
+  canSchedule?: boolean;
 };
 
 const cart = { href: "/carrinho", label: "Ver o carrinho" };
 
 export function describeAnswer(
   answer: Refusal,
-  { lines, acceptsPickup, seenCents }: Context,
+  { lines, acceptsPickup, seenCents, canSchedule }: Context,
 ): AnswerText {
   switch (answer.result) {
     case "total_changed":
@@ -57,6 +60,13 @@ export function describeAnswer(
 
   switch (answer.reason) {
     case "closed":
+      if (canSchedule) {
+        return {
+          message:
+            "O restaurante não está recebendo pedidos para agora. Dá para escolher um horário.",
+          field: "when",
+        };
+      }
       return {
         message:
           "O restaurante não está recebendo pedidos agora. O carrinho fica guardado.",
@@ -104,6 +114,6 @@ export function describeAnswer(
         link: { href: "/cardapio", label: "Ver o cardápio" },
       };
     case "schedule":
-      return { message: "Não deu para marcar esse horário." };
+      return { message: SLOT_GONE, field: "scheduledFor" };
   }
 }

@@ -41,6 +41,14 @@ describe("describeBlocker", () => {
     expect(describeBlocker({ ...ready, status })).toBe("Fechado no momento.");
   });
 
+  test("fechada, mas dando para agendar, libera", () => {
+    const situation = { ...ready, status: closed, canSchedule: true };
+    expect(describeBlocker(situation)).toBeNull();
+    expect(describeBlocker({ ...situation, totals: totals(2400) })).toContain(
+      "pedido mínimo",
+    );
+  });
+
   test("item com problema impede", () => {
     const lines = [line(null), line("unavailable")];
     expect(describeBlocker({ ...ready, lines })).toBe(

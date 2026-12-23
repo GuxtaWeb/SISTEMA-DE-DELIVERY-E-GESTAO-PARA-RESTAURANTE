@@ -1,6 +1,6 @@
 import { io } from "next/cache";
 import { Suspense } from "react";
-import { getStoreStatus } from "@/lib/calculations/store-hours";
+import { getStoreStatus, hasSlots } from "@/lib/calculations/store-hours";
 import { describeStatus } from "@/lib/restaurant/hours-text";
 import type { Operation } from "@/types/restaurant";
 
@@ -19,15 +19,18 @@ export function StoreStatus({ operation }: { operation: Operation }) {
 
 async function CurrentStatus({ operation }: { operation: Operation }) {
   await io();
-  const status = getStoreStatus(operation, new Date());
+  const now = new Date();
+  const status = getStoreStatus(operation, now);
+  const canSchedule = !status.isOpen && hasSlots(operation, now);
+  const text = describeStatus(status);
 
   return (
     <>
       <span
         aria-hidden="true"
-        className={`size-2.5 rounded-full ${status.isOpen ? "bg-[#2e7d3a]" : "bg-destructive"}`}
+        className={`size-2.5 shrink-0 rounded-full ${status.isOpen ? "bg-[#2e7d3a]" : "bg-destructive"}`}
       />
-      {describeStatus(status)}
+      {canSchedule ? `${text}. Já dá para agendar.` : text}
     </>
   );
 }

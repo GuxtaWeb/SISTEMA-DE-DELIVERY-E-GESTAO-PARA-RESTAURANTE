@@ -7,7 +7,13 @@ import type { Operation } from "@/types/restaurant";
  * Avisa da loja fechada no esqueleto e no formulário: não depende do carrinho,
  * e assim nada desce quando os preços chegam.
  */
-export function ClosedNotice({ operation }: { operation: Operation }) {
+export function ClosedNotice({
+  operation,
+  canSchedule,
+}: {
+  operation: Operation;
+  canSchedule: boolean;
+}) {
   const status = useStoreStatus(operation);
   if (!status || status.isOpen) return null;
 
@@ -21,7 +27,9 @@ export function ClosedNotice({ operation }: { operation: Operation }) {
           served: null,
         })}
       </strong>{" "}
-      Dá para deixar tudo pronto e finalizar quando abrir.
+      {canSchedule
+        ? "Já dá para fazer o pedido: é só escolher um horário."
+        : "Dá para deixar tudo pronto e finalizar quando abrir."}
     </p>
   );
 }

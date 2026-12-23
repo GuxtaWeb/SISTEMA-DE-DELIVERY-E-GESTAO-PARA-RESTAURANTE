@@ -35,6 +35,9 @@ export function toRestaurant({
     operation: {
       mode: settings.operation_mode,
       timeZone: settings.time_zone,
+      scheduleDays: settings.scheduling_enabled
+        ? settings.scheduling_max_days
+        : null,
       shifts: hours
         .map(toShift)
         // "09:30" e "18:00" já se ordenam como texto.

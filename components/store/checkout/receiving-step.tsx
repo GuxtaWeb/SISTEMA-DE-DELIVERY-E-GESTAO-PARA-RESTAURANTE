@@ -16,14 +16,22 @@ import { maxLengths } from "@/lib/validations/checkout";
 import type { CheckoutForm } from "@/types/checkout";
 import type { DeliveryQuote, Restaurant } from "@/types/restaurant";
 import { CheckoutStep, steps } from "./checkout-step";
+import { ScheduleChoice } from "./schedule-choice";
+import type { Schedule } from "./use-schedule";
 
 type Props = {
   restaurant: Restaurant;
   receiving: CheckoutForm["receiving"];
   quote: DeliveryQuote | null;
+  schedule: Schedule;
 };
 
-export function ReceivingStep({ restaurant, receiving, quote }: Props) {
+export function ReceivingStep({
+  restaurant,
+  receiving,
+  quote,
+  schedule,
+}: Props) {
   const { register, formState } = useFormContext<CheckoutForm>();
   const { delivery, acceptsPickup, pickupMinutes, address } = restaurant;
   const time = summarizeDelivery(delivery)?.time;
@@ -71,6 +79,12 @@ export function ReceivingStep({ restaurant, receiving, quote }: Props) {
             "O endereço do balcão aparece aqui quando o restaurante informar o dele."}
         </p>
       )}
+      {schedule.isOffered && (
+        <ScheduleChoice
+          schedule={schedule}
+          estimate={describeEstimate(restaurant, receiving, quote)}
+        />
+      )}
     </CheckoutStep>
   );
 }
@@ -78,7 +92,7 @@ export function ReceivingStep({ restaurant, receiving, quote }: Props) {
 function AddressFields({
   restaurant: { isDemo, delivery, acceptsPickup },
   quote,
-}: Omit<Props, "receiving">) {
+}: Pick<Props, "restaurant" | "quote">) {
   const { register, setValue, trigger, formState } =
     useFormContext<CheckoutForm>();
   const { errors } = formState;
@@ -181,6 +195,22 @@ function AddressFields({
       />
     </div>
   );
+}
+
+function describeEstimate(
+  { delivery, pickupMinutes }: Restaurant,
+  receiving: CheckoutForm["receiving"],
+  quote: DeliveryQuote | null,
+): string {
+  const soon = "Assim que ficar pronto";
+  if (receiving === "pickup") {
+    return pickupMinutes ? `Pronto em cerca de ${pickupMinutes} min` : soon;
+  }
+  if (quote?.status === "served") {
+    return quote.etaMinutes ? `Chega em cerca de ${quote.etaMinutes} min` : soon;
+  }
+  const time = summarizeDelivery(delivery)?.time;
+  return time ? `Chega em ${time}` : soon;
 }
 
 function describeServed({

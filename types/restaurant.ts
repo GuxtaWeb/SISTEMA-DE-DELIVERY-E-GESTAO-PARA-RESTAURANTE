@@ -19,6 +19,8 @@ export type Operation = {
   shifts: Shift[];
   /** Nome IANA, como "America/Sao_Paulo". */
   timeZone: string;
+  /** Até quantos dias à frente dá para marcar. Null: não agenda. */
+  scheduleDays: number | null;
 };
 
 export type NextOpening = {

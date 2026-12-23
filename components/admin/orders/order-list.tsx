@@ -1,4 +1,4 @@
-import { Bike, ShoppingBag } from "lucide-react";
+import { Bike, CalendarClock, ShoppingBag } from "lucide-react";
 import { formatBRL } from "@/lib/calculations/money";
 import { groupOrders, viewOf, type OrderView } from "@/lib/orders/list";
 import { paymentText } from "@/lib/orders/payment";
@@ -69,6 +69,7 @@ function OrderRow({
 }) {
   const Icon = order.fulfillment === "delivery" ? Bike : ShoppingBag;
   const isPending = order.status === "pending";
+  const isOpen = viewOf(order.status) === "open";
 
   return (
     <button
@@ -84,14 +85,24 @@ function OrderRow({
           {order.number}
         </span>
         <span className="flex flex-col items-end leading-tight tabular-nums">
-          {viewOf(order.status) === "open" && now !== null && (
+          {isOpen && order.scheduledFor ? (
+            <span className="mb-1 flex items-center gap-1.5 rounded-md bg-accent px-2 py-1 text-lg font-bold text-accent-foreground">
+              <CalendarClock
+                className="size-5 shrink-0"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <span className="sr-only">, marcado </span>
+              Para {formatOrderTime(order.scheduledFor, timeZone, now)}
+            </span>
+          ) : isOpen && now !== null ? (
             <span
               className={`text-xl font-bold ${isPending ? "text-accent-foreground" : ""}`}
             >
               <span className="sr-only">, espera </span>
               {formatWaiting(waitingMinutes(order.createdAt, now))}
             </span>
-          )}
+          ) : null}
           <span className="text-sm text-muted-foreground">
             <span className="sr-only">, feito às </span>
             {formatOrderTime(order.createdAt, timeZone, now)}

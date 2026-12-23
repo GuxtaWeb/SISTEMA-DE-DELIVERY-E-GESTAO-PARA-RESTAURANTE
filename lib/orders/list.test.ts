@@ -39,3 +39,13 @@ test("encerrados: do mais novo ao mais antigo, sem grupo vazio", () => {
 test("conta os que aguardam", () => {
   expect(countPending(orders)).toBe(2);
 });
+
+test("em andamento, o marcado espera a partir da hora dele", () => {
+  const scheduledFor = "2026-12-23T22:15:00Z";
+  const later = { ...order("f", "pending", 5), scheduledFor };
+
+  expect(ids(groupOrders([later, ...orders], "open"))[0]).toEqual([
+    "pending",
+    ["a", "f", "b"],
+  ]);
+});

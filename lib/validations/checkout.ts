@@ -1,12 +1,22 @@
 import { z } from "zod";
 import { quoteDelivery } from "@/lib/calculations/delivery";
 import { formatBRL, parseBRL } from "@/lib/calculations/money";
+import {
+  canScheduleAt,
+  getStoreStatus,
+  hasSlots,
+} from "@/lib/calculations/store-hours";
 import { describeRefusal } from "@/lib/restaurant/quote-text";
 import type { CheckoutDetails, CheckoutForm } from "@/types/checkout";
 import type { Cents } from "@/types/order";
-import type { Fulfillment, PaymentMethod } from "@/types/restaurant";
+import type {
+  Fulfillment,
+  Operation,
+  PaymentMethod,
+} from "@/types/restaurant";
 
 export type CheckoutRules = Fulfillment & {
+  operation: Operation;
   payments: PaymentMethod[];
   /** Total dos produtos, já com desconto: o troco depende dele. */
   productsCents: Cents;
@@ -24,7 +34,12 @@ export const emptyCheckout: CheckoutForm = {
   reference: "",
   payment: "",
   changeFor: "",
+  when: "now",
+  scheduledFor: "",
 };
+
+export const SLOT_GONE =
+  "Esse horário não está mais disponível. Escolha outro.";
 
 /** O campo da tela usa o mesmo limite que o servidor. */
 export const maxLengths = {
@@ -60,7 +75,19 @@ export function checkoutSchema({
   acceptsPickup,
   payments,
   productsCents,
+  operation,
 }: CheckoutRules): z.ZodType<CheckoutDetails, CheckoutForm> {
+  /**
+   * Quem pediu para marcar precisa do horário. Fechada, só dá para marcar.
+   * O relógio é lido na hora: a tela pode estar aberta há muito tempo.
+   */
+  function asksTime({ when }: Pick<CheckoutForm, "when">, now: Date): boolean {
+    const { mode, scheduleDays } = operation;
+    if (scheduleDays === null || mode === "closed") return false;
+    if (when === "later") return true;
+    return !getStoreStatus(operation, now).isOpen && hasSlots(operation, now);
+  }
+
   function totalCents(form: Omit<CheckoutForm, "payment">): Cents {
     if (form.receiving === "pickup") return productsCents;
     const quote = quoteDelivery(delivery, form);
@@ -92,6 +119,8 @@ export function checkoutSchema({
           "Escolha como vai pagar.",
         ),
       changeFor: z.string(),
+      when: z.enum(["now", "later"]),
+      scheduledFor: z.string(),
     })
     .superRefine((form, context) => {
       const fail = (field: keyof CheckoutForm, message: string) =>
@@ -114,6 +143,15 @@ export function checkoutSchema({
         }
       }
 
+      const now = new Date();
+      if (asksTime(form, now)) {
+        if (form.scheduledFor === "") {
+          fail("scheduledFor", "Escolha um horário.");
+        } else if (!canScheduleAt(operation, new Date(form.scheduledFor), now)) {
+          fail("scheduledFor", SLOT_GONE);
+        }
+      }
+
       if (form.payment === "cash" && form.changeFor.trim() !== "") {
         const paidCents = parseBRL(form.changeFor);
         const total = totalCents(form);
@@ -133,7 +171,16 @@ export function checkoutSchema({
       }
     })
     .transform((form) => {
-      const { name, phone, receiving, payment, changeFor, ...address } = form;
+      const {
+        name,
+        phone,
+        receiving,
+        payment,
+        changeFor,
+        when,
+        scheduledFor,
+        ...address
+      } = form;
       const paidCents = payment === "cash" ? parseBRL(changeFor) : null;
 
       return {
@@ -145,6 +192,8 @@ export function checkoutSchema({
         // O valor certinho não precisa de troco.
         changeForCents:
           paidCents !== null && paidCents > totalCents(form) ? paidCents : null,
+        scheduledFor:
+          (asksTime({ when }, new Date()) && scheduledFor) || null,
       };
     });
 }

@@ -23,6 +23,7 @@ const order = {
     address: null,
     payment: "pix",
     changeForCents: null,
+    scheduledFor: null,
   },
   items: [{ productId: id, quantity: 1, note: "", options: [] }],
 };

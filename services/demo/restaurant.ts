@@ -11,6 +11,7 @@ export const demoRestaurant: Restaurant = {
   operation: {
     mode: "schedule",
     timeZone: "America/Sao_Paulo",
+    scheduleDays: null,
     shifts: everyDay.map((weekday) => ({
       weekday,
       opensAt: "10:00",
