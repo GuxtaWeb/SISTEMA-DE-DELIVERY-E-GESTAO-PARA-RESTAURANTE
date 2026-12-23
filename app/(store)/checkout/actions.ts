@@ -1,13 +1,12 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { readOrder } from "@/app/(store)/pedido/[id]/read-order";
 import { cacheTags } from "@/config/cache-tags";
 import { orderSchema } from "@/lib/validations/order";
 import { createOrder } from "@/services/orders";
 import { canProceed } from "@/services/rate-limit";
 import type { PlaceOrderResult } from "@/types/checkout";
-import type { PublicOrderItem } from "@/types/order";
+import { readItems } from "./read-items";
 
 const LIMIT = { maxHits: 20, windowSeconds: 900 };
 const LIMIT_TIMEOUT_MS = 10_000;
@@ -22,15 +21,6 @@ async function countAttempt(): Promise<boolean | null> {
     return await Promise.race([canProceed("pedido", LIMIT), timeout]);
   } finally {
     clearTimeout(timer);
-  }
-}
-
-/** O carrinho pode ter mudado desde o envio que virou pedido: a loja tira dele só estes. */
-async function readItems(token: string): Promise<PublicOrderItem[] | undefined> {
-  try {
-    return (await readOrder(token))?.items;
-  } catch {
-    return undefined;
   }
 }
 

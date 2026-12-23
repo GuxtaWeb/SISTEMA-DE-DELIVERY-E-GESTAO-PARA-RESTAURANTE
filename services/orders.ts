@@ -63,6 +63,23 @@ function toResult(answer: Answer): PlaceOrderResult {
   }
 }
 
+/**
+ * O código do pedido em que um envio sem resposta se transformou; null se ele não chegou.
+ * `create_order` procura a chave antes de conferir o resto, mesmo com a loja fechada, e
+ * espera um envio ainda em andamento. Sem os outros campos, nunca grava.
+ */
+export async function findOrder(key: string): Promise<string | null> {
+  const env = getSupabaseEnv();
+  if (!env) return null;
+  const { data, error } = await createSecretClient(env.url)
+    .rpc("create_order", { request: { key } })
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+  if (error?.code === "22023") return null;
+  if (error) throw new Error(`Não deu para procurar o pedido (${error.code}).`);
+  const answer = data as Answer;
+  return "public_token" in answer ? answer.public_token : null;
+}
+
 /** O registro leva só o código do erro: a mensagem do banco pode citar o cliente. */
 export async function createOrder(
   order: OrderRequest,

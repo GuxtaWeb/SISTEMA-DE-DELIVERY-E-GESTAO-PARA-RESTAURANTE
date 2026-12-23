@@ -69,6 +69,11 @@ export function createAttempt(storage: AttemptStorage) {
       save(fresh);
       return fresh;
     },
+    /** A que foi enviada e ficou sem resposta: pode ter virado pedido. */
+    sentKey(): string | null {
+      const found = loadValid();
+      return found?.expiresAt ? found.key : null;
+    },
     /** Em cada envio: a partir daqui, a chave pode ter virado pedido. */
     keyToSend(scheduledFor: string | null): string {
       const key = this.getKey();

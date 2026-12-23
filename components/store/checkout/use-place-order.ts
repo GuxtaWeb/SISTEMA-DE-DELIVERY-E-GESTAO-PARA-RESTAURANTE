@@ -20,9 +20,10 @@ import type {
   CheckoutForm,
   PlaceOrderResult,
 } from "@/types/checkout";
-import type { Cents } from "@/types/order";
+import type { Cents, PublicOrderItem } from "@/types/order";
 
 const KEY = "pedido";
+const FIND_TIMEOUT_MS = 10_000;
 
 const attempt = createAttempt({
   read: () => localStorage.getItem(KEY),
@@ -74,6 +75,53 @@ export function usePlaceOrder({
     };
   }, []);
 
+  /** Gravado, agora ou num envio anterior: tira do carrinho e leva à página dele. */
+  function finish(key: string, token: string, ordered: Cart) {
+    if (isShown.current) {
+      setSent(true);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    if (attempt.close(key)) {
+      cartStore.sync();
+      cartStore.update((cart) => removeOrdered(cart, ordered));
+    }
+    // Quem já saiu do checkout não perde a página em que está.
+    router[isShown.current ? "replace" : "push"](`/pedido/${token}`);
+  }
+
+  /** Já existia: o que virou pedido foi um envio anterior, talvez com outro carrinho. */
+  function finishRepeated(
+    key: string,
+    { token, items = [] }: { token: string; items?: PublicOrderItem[] },
+    lines: CartLine[],
+  ) {
+    markRepeated(token);
+    finish(key, token, findOrdered(lines, items));
+  }
+
+  /**
+   * Um envio ficou sem resposta: procura o pedido dele sem esperar outro envio, que a loja
+   * fechada não deixaria fazer.
+   */
+  async function findSent(lines: CartLine[]) {
+    const key = acceptsOrders ? attempt.sentKey() : null;
+    if (!key || isBusy.current) return;
+    try {
+      const response = await fetch("/checkout/enviado", {
+        method: "POST",
+        body: JSON.stringify({ key }),
+        signal: AbortSignal.timeout(FIND_TIMEOUT_MS),
+      });
+      if (!response.ok) return;
+      const found = await response.json();
+      // Um envio em andamento, ou outra aba, já cuida deste pedido.
+      if (isBusy.current || !isShown.current || attempt.sentKey() !== key) return;
+      finishRepeated(key, found, lines);
+    } catch {
+      // Sem resposta, fica como estava: a próxima abertura procura de novo.
+    }
+  }
+
   async function send(
     details: CheckoutDetails,
     lines: CartLine[],
@@ -106,22 +154,8 @@ export function usePlaceOrder({
     setSending(false);
 
     if ("token" in result) {
-      if (result.result === "existing") markRepeated(result.token);
-      if (isShown.current) {
-        setSent(true);
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
-      // Já existia: o que virou pedido foi um envio anterior, talvez com outro carrinho.
-      const ordered =
-        result.result === "existing"
-          ? findOrdered(lines, result.items ?? [])
-          : sent;
-      if (attempt.close(key)) {
-        cartStore.sync();
-        cartStore.update((cart) => removeOrdered(cart, ordered));
-      }
-      // Quem já saiu do checkout não perde a página em que está.
-      router[isShown.current ? "replace" : "push"](`/pedido/${result.token}`);
+      if (result.result === "existing") finishRepeated(key, result, lines);
+      else finish(key, result.token, sent);
       return;
     }
 
@@ -156,7 +190,7 @@ export function usePlaceOrder({
 
   const clearAnswer = useCallback(() => setAnswer(null), []);
 
-  return { send, isSending, isSent, answer, clearAnswer, confirmation };
+  return { send, findSent, isSending, isSent, answer, clearAnswer, confirmation };
 }
 
 export type PlaceOrder = ReturnType<typeof usePlaceOrder>;

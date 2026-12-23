@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useReducer, useRef } from "react";
+import { useEffect, useEffectEvent, useReducer, useRef } from "react";
 import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { PhoneLink } from "@/components/store/order/phone-link";
 import { PaperEdge } from "@/components/store/paper-edge";
@@ -117,6 +117,11 @@ export function CheckoutFormView({
     const { unsubscribe } = watch(clearAnswer);
     return unsubscribe;
   }, [answer, isSending, setError, setValue, watch, clearAnswer]);
+
+  // Ao abrir e a cada bloqueio: sem o botão, tentar de novo não contaria do pedido que entrou.
+  const findSent = useEffectEvent(() => void placing.findSent(lines));
+  const isBlocked = blocker !== null;
+  useEffect(() => findSent(), [isBlocked]);
 
   function finish(details: CheckoutDetails) {
     // A loja pode ter fechado desde o último desenho da tela.

@@ -101,6 +101,21 @@ describe("a chave de um envio sem resposta vence", () => {
     expect(attempt.getKey()).not.toBe(key);
   });
 
+  test("só a enviada, e dentro do prazo, pode ter virado pedido", () => {
+    const attempt = createAttempt(device());
+    expect(attempt.sentKey()).toBeNull();
+    const key = attempt.getKey();
+    expect(attempt.sentKey()).toBeNull();
+
+    attempt.keyToSend(null);
+    expect(attempt.sentKey()).toBe(key);
+    wait(5);
+    expect(attempt.sentKey()).toBeNull();
+
+    attempt.close(attempt.keyToSend(null));
+    expect(attempt.sentKey()).toBeNull();
+  });
+
   test("tentar de novo recomeça o prazo", () => {
     const attempt = createAttempt(device());
     const key = attempt.getKey();

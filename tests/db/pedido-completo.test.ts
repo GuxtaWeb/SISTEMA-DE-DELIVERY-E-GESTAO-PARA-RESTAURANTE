@@ -8,6 +8,7 @@ import { placeOrder } from "@/app/(store)/checkout/actions";
 import { readOrder } from "@/app/(store)/pedido/[id]/read-order";
 import { changeOrderPayment, changeOrderStatus } from "@/app/admin/(painel)/pedidos/actions";
 import { sessionCookieOptions } from "@/lib/supabase/session";
+import { findOrder } from "@/services/orders";
 import { readPanelOrders } from "@/services/panel-orders";
 import { getRealtimeToken } from "@/services/realtime-token";
 import type { OrderRequest, PlaceOrderResult } from "@/types/checkout";
@@ -303,6 +304,29 @@ describe("envios ao mesmo tempo", () => {
         update public.products set price_cents = 1500 where id = '${own.product}';`);
     }
   });
+});
+
+test("envio sem resposta: a chave acha o pedido com a loja fechada, e procurar não grava nada", async () => {
+  const [request, lost] = [order(), order()];
+  const [sent, during] = await Promise.all([
+    placeOrder(request),
+    vi.waitFor(async () => {
+      const found = await findOrder(request.key);
+      expect(found).not.toBeNull();
+      return found;
+    }, { timeout: 10_000, interval: 20 }),
+  ]);
+  const token = tokenOf(sent);
+  expect(during).toBe(token);
+
+  sql("update public.restaurant_settings set operation_mode = 'closed';");
+  try {
+    expect(await findOrder(request.key)).toBe(token);
+    expect(await findOrder(lost.key)).toBeNull();
+    expect(stored(lost.key)).toBe(0);
+  } finally {
+    sql("update public.restaurant_settings set operation_mode = 'open';");
+  }
 });
 
 test("opção adulterada: preço de fora não vale, e a que não é do prato é recusada", async () => {

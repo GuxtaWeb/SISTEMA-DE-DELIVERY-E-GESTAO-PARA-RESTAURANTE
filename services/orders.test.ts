@@ -1,7 +1,7 @@
 // O que o teste do banco não vê: o jsonb montado, a repetição e o que vai no registro.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { OrderRequest } from "@/types/checkout";
-import { createOrder } from "./orders";
+import { createOrder, findOrder } from "./orders";
 
 const fake = vi.hoisted(() => ({ rpc: vi.fn(), answer: vi.fn() }));
 
@@ -180,6 +180,32 @@ describe("erro", () => {
     expect(await createOrder(order)).toEqual({ result: "unavailable" });
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
       "119",
+    );
+  });
+});
+
+describe("o pedido de um envio sem resposta", () => {
+  test("pergunta só com a chave", async () => {
+    fake.answer.mockResolvedValue(ok({ result: "existing", public_token: "t" }));
+
+    expect(await findOrder("chave")).toBe("t");
+    expect(fake.rpc).toHaveBeenCalledWith("create_order", {
+      request: { key: "chave" },
+    });
+  });
+
+  test("chave que não virou pedido é nulo, e não erro", async () => {
+    fake.answer.mockResolvedValue(failed("22023"));
+
+    expect(await findOrder("chave")).toBeNull();
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  test("banco fora do ar é erro, só com o código", async () => {
+    fake.answer.mockResolvedValue(failed("57014"));
+
+    await expect(findOrder("chave")).rejects.toThrow(
+      /^Não deu para procurar o pedido \(57014\)\.$/,
     );
   });
 });
