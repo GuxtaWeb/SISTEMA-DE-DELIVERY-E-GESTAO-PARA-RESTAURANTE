@@ -339,7 +339,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "hit_rate_limit":
+            "create_order":
+{ Args: { "request": Json }; Returns: Json
+                           },
+"hit_rate_limit":
 { Args: { "max_hits": number,"rate_key": string,"window_seconds": number }; Returns: boolean
                            }
           }
