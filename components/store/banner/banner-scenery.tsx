@@ -176,19 +176,22 @@ function Burst({ particles }: { particles: Picture[] }) {
       <div className={styles.burst}>
         <Image {...FLASH} alt="" unoptimized className={styles.flash} />
       </div>
-      <div className={styles.burst}>
-        {Array.from({ length: PARTICLE_COUNT }, (_, order) => (
-          <Image
-            key={order}
-            {...particles[order % particles.length]}
-            alt=""
-            unoptimized
-            loading="eager"
-            className={styles.particle}
-            style={particleStyle(order)}
-          />
-        ))}
-      </div>
+      {/* Slide sem migalha cadastrada fica só com o clarão. */}
+      {particles.length > 0 && (
+        <div className={styles.burst}>
+          {Array.from({ length: PARTICLE_COUNT }, (_, order) => (
+            <Image
+              key={order}
+              {...particles[order % particles.length]}
+              alt=""
+              unoptimized
+              loading="eager"
+              className={styles.particle}
+              style={particleStyle(order)}
+            />
+          ))}
+        </div>
+      )}
     </>
   );
 }
