@@ -1,0 +1,110 @@
+/*
+ * No celular, a bancada é uma faixa no alto e o formulário vem embaixo. A
+ * partir de 48rem, o trabalho fica à esquerda e a bancada ocupa o resto.
+ */
+.screen {
+  --band: calc(clamp(6rem, 24svh, 11rem) + env(safe-area-inset-top));
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.counter {
+  height: var(--band);
+  flex: none;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: 1rem max(1.25rem, env(safe-area-inset-right))
+    max(0.25rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+}
+
+/* Posicionado pela tela: cai sobre a faixa, na parede acima do tampo. */
+.brand {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: max(1.25rem, env(safe-area-inset-left));
+  display: flex;
+  height: calc((var(--band) - env(safe-area-inset-top)) * 0.62);
+  align-items: center;
+}
+
+/*
+ * Fita crepe dos potes da cozinha: pontas no picote do cortador e o enrugado
+ * do papel. Sobra para os lados para o texto seguir o alinhamento da coluna.
+ */
+.tape {
+  --tape: color-mix(in oklab, var(--accent), var(--input) 11%);
+  margin: 0.875rem -0.75rem 1rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--accent-foreground);
+  background:
+    repeating-linear-gradient(
+      94deg,
+      transparent 0 2px,
+      color-mix(in oklab, var(--accent-foreground) 4%, transparent) 2px 3px,
+      transparent 3px 5px
+    ),
+    var(--tape);
+  mask:
+    conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg)
+      left / 51% 7px repeat-y,
+    conic-gradient(from 225deg at right, #0000, #000 1deg 89deg, #0000 90deg)
+      right / 51% 7px repeat-y;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+@media (width >= 48rem) {
+  .screen {
+    display: grid;
+    /* Com a letra ampliada, os 24rem não podem engolir a bancada. */
+    grid-template-columns: clamp(min(24rem, 60vw), 36vw, 30rem) minmax(0, 1fr);
+  }
+
+  .counter {
+    position: sticky;
+    top: 0;
+    order: 2;
+    height: 100svh;
+  }
+
+  .column {
+    order: 1;
+    max-width: none;
+    gap: 1.5rem;
+    padding: max(2rem, env(safe-area-inset-top)) 2.5rem
+      max(1rem, env(safe-area-inset-bottom))
+      max(2.5rem, env(safe-area-inset-left));
+    border-right: 1px solid var(--input);
+  }
+
+  .brand {
+    position: static;
+    height: auto;
+  }
+
+  .footer {
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* Celular deitado, já em duas partes: menos respiro, mais formulário à vista. */
+@media (width >= 48rem) and (height < 34rem) {
+  .column {
+    gap: 0.75rem;
+    padding-top: max(1rem, env(safe-area-inset-top));
+  }
+}
