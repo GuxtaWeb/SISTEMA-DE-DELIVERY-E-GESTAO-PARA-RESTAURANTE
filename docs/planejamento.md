@@ -123,6 +123,8 @@ Dashboard, produtos, opções, categorias, combos, promoções, banner, clientes
 - **Entrega e pagamento:** CEPs da cidade, regiões com taxa, prazo e mínimo, retirada, formas de pagamento e chave Pix.
 - **Primeiro acesso:** uma lista do que falta para abrir. A loja só aceita pedidos quando o essencial está preenchido.
 
+Os cards e os contratos entre eles estão em [Fase 5](fase-5.md).
+
 **Pronto quando:** partindo de um banco vazio, uma pessoa sem conhecimento técnico cadastra um produto com foto pelo celular, configura o restaurante e recebe o primeiro pedido, sem ajuda e sem mexer no código.
 
 ### Fase 6: financeiro
