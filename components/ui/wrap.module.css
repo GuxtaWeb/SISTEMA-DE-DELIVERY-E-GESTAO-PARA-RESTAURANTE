@@ -1,0 +1,24 @@
+/*
+ * Com a letra do navegador grande, o texto do botão quebra linha em vez de
+ * empurrar a tela para o lado. Em tamanho normal, nada muda. Fora das camadas,
+ * vence as classes do Button.
+ */
+.button {
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3rem;
+  flex-shrink: 1;
+  padding: 0.375rem min(1.5rem, 8vw);
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
+}
+
+/* O botão só de ícone para de crescer com a letra: o texto ao lado precisa. */
+.icon {
+  width: min(3rem, 14vw);
+  min-width: 44px;
+  height: auto;
+  aspect-ratio: 1;
+}

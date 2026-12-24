@@ -2,12 +2,22 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { CircleUserRound } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { Account, type AccountProps } from "./account";
 
 export function AccountMenu(props: AccountProps) {
+  const pathname = usePathname();
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  // Fecha ao trocar de tela, também pelo voltar.
+  if (openedAt !== null && openedAt !== pathname) setOpenedAt(null);
+
   return (
-    <Popover.Root>
+    <Popover.Root
+      open={openedAt !== null}
+      onOpenChange={(open) => setOpenedAt(open ? pathname : null)}
+    >
       <Popover.Trigger
         aria-label="Sua conta"
         className={buttonVariants({ variant: "bare", size: "icon-lg" })}

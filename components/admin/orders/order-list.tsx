@@ -1,4 +1,5 @@
 import { Bike, CalendarClock, ShoppingBag } from "lucide-react";
+import { useId } from "react";
 import { formatBRL } from "@/lib/calculations/money";
 import { groupOrders, viewOf, type OrderView } from "@/lib/orders/list";
 import { paymentText } from "@/lib/orders/payment";
@@ -29,6 +30,7 @@ const EMPTY: Record<OrderView, string> = {
 };
 
 export function OrderList({ orders, view, closedEmptyText, ...row }: Props) {
+  const id = useId();
   const groups = groupOrders(orders, view);
   if (groups.length === 0) {
     return (
@@ -39,9 +41,9 @@ export function OrderList({ orders, view, closedEmptyText, ...row }: Props) {
   }
 
   return groups.map(({ status, orders }) => (
-    <section key={status} aria-labelledby={`grupo-${status}`}>
+    <section key={status} aria-labelledby={`${id}-${status}`}>
       <h3
-        id={`grupo-${status}`}
+        id={`${id}-${status}`}
         className={styles.rail}
         data-pending={status === "pending" || undefined}
       >

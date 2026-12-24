@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
-import { useMinute } from "@/hooks/use-store-status";
+import { useMinute } from "@/hooks/use-minute";
 import {
   canScheduleAt,
   getStoreStatus,

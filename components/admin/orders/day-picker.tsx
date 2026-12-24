@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -18,6 +18,8 @@ const MIN_DAY = "2000-01-01";
 export function DayPicker({ day }: { day: ClosedDay }) {
   const input = useRef<HTMLInputElement>(null);
   const { selected, today } = day;
+  // Telas escondidas continuam na página: id fixo se repetiria.
+  const id = useId();
 
   // O campo é solto: preso ao estado, digitar o ano o apagaria a cada tecla.
   // Só o que muda por fora (voltar para hoje, virar o dia) volta a ele.
@@ -27,12 +29,12 @@ export function DayPicker({ day }: { day: ClosedDay }) {
 
   return (
     <div className="flex items-center gap-2 px-2 pb-2">
-      <label htmlFor="dia" className="font-semibold">
+      <label htmlFor={id} className="font-semibold">
         Dia
       </label>
       <Input
         ref={input}
-        id="dia"
+        id={id}
         type="date"
         defaultValue={selected}
         min={MIN_DAY}

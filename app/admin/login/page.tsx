@@ -4,6 +4,7 @@ import styles from "@/components/admin/admin-screen.module.css";
 import { LoginForm } from "@/components/admin/login-form";
 import { isLoginOpen } from "@/services/auth";
 import { login } from "./actions";
+import { LeavePanel } from "./leave-panel";
 
 export const metadata: Metadata = { title: "Entrada" };
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Entrada" };
 export default function LoginPage() {
   return (
     <AdminScreen title="Entrada do painel">
+      <LeavePanel />
       <p className="mt-1 text-pretty text-muted-foreground">
         Só para quem trabalha no restaurante.
       </p>

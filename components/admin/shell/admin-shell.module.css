@@ -63,10 +63,87 @@
     max(1rem, env(safe-area-inset-left));
 }
 
-.main {
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-left: auto;
+}
+
+/* Com a letra grande, o botão do cabeçalho quebra o texto em vez de vazar. */
+.tools > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tools button,
+.tools a {
+  height: auto;
+  min-height: 2.75rem;
+  max-width: 100%;
+  flex-shrink: 1;
+  padding-block: 0.25rem;
+  white-space: normal;
+}
+
+/*
+ * Menu que não cabe desce para uma segunda linha, inteiro. Em rem, a consulta
+ * acompanha a letra do navegador: 360 px com letra em 200% são 11,25rem. Com um
+ * ou dois links ele cabe até bem mais estreito.
+ */
+@media (width < 22.5rem) {
+  .topBar:has([data-stacked]) {
+    flex-wrap: wrap;
+  }
+
+  .topBar nav[data-stacked] {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+@media (width < 16rem) {
+  .topBar {
+    flex-wrap: wrap;
+  }
+
+  .topBar nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* Guarda as telas: a à vista e as que o Next esconde. */
+.content {
+  display: flex;
   min-height: 0;
   flex: 1;
+  flex-direction: column;
   outline: none;
+}
+
+/* Relativa: sem isso, o texto só de leitor de tela escapa da rolagem. */
+.main {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+
+.expired {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  border-bottom: 1px solid var(--primary);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  padding: 0.25rem max(0.75rem, env(safe-area-inset-right)) 0.25rem
+    max(1rem, env(safe-area-inset-left));
+  font-weight: 700;
 }
 
 @media (height >= 34rem) {

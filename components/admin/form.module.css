@@ -1,0 +1,70 @@
+/*
+ * A barra de salvar, presa no pé como a do próximo passo do pedido
+ * (orders.module.css). O formulário ocupa a tela para ela ficar embaixo mesmo
+ * com pouca coisa em cima.
+ */
+.form {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  max-width: 42rem;
+  margin-inline: auto;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem max(min(0.75rem, 4vw), env(safe-area-inset-right)) 1.5rem
+    max(min(0.75rem, 4vw), env(safe-area-inset-left));
+}
+
+/*
+ * Quem rola é a moldura, e não a página: a folga de globals.css não vale aqui.
+ * O :global é para vencer o anel de foco, e não para sair deste formulário.
+ */
+.content :global(:is(input, textarea, button, a, [role="switch"])) {
+  scroll-margin-block: 1rem 7rem;
+}
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  border-top: 1px solid var(--input);
+  background: var(--card);
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
+    max(0.5rem, env(safe-area-inset-bottom))
+    max(0.75rem, env(safe-area-inset-left));
+}
+
+.row {
+  display: flex;
+  max-width: 40.5rem;
+  margin-inline: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.status {
+  margin-inline-end: auto;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* As classes do Button ficam numa camada: estas, fora dela, vencem. */
+.save {
+  min-width: min(8rem, 100%);
+  flex: 1 0 auto;
+}
+
+@media (width >= 40rem) {
+  .save {
+    flex: none;
+  }
+}

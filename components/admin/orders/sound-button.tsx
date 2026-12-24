@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { soundStore, turnSoundOff, turnSoundOn, wake } from "./sound";
 
-/** Vai no `tools` da moldura. A tela de pedidos toca sozinha quando ligado. */
+/** No cabeçalho de toda tela. Os pedidos novos tocam sozinhos quando ligado. */
 export function SoundButton() {
   const isOn = useSyncExternalStore(
     soundStore.subscribe,

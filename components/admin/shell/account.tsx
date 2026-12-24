@@ -3,7 +3,8 @@
 import { ArrowLeft, LogOut } from "lucide-react";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { useState } from "react";
+import { startTransition, useState } from "react";
+import { leaveGuard } from "@/components/admin/leave-guard";
 import { Button } from "@/components/ui/button";
 
 export type AccountProps = { email: string; logout: () => Promise<void> };
@@ -36,7 +37,8 @@ export function Account({ email, logout }: AccountProps) {
         <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
         Ir para a loja
       </Link>
-      <form action={leave}>
+      {/* Com mudança não salva, sair pergunta antes. */}
+      <form action={() => leaveGuard.ask(() => startTransition(leave))}>
         <Button type="submit" variant="outline" size="lg" className="w-full">
           <LogOut strokeWidth={1.75} aria-hidden="true" />
           Sair
