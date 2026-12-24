@@ -60,10 +60,14 @@ export function BarNav({ groups, current, pendingCount }: Props) {
   const isStacked = bar.length + (more.length > 0 ? 1 : 0) > 2;
 
   return (
-    <nav aria-label="Painel" className={isStacked ? "min-w-0 flex-1" : ""}>
-      <ul className="flex gap-1">
+    <nav
+      aria-label="Painel"
+      data-stacked={isStacked || undefined}
+      className={isStacked ? "min-w-0 flex-1" : "min-w-0"}
+    >
+      <ul className="flex flex-wrap gap-1">
         {bar.map((link) => (
-          <li key={link.href} className={isStacked ? "min-w-0 flex-1" : ""}>
+          <li key={link.href} className={isStacked ? "min-w-min flex-1" : ""}>
             <Item
               link={link}
               isCurrent={link.href === current}
@@ -73,7 +77,7 @@ export function BarNav({ groups, current, pendingCount }: Props) {
           </li>
         ))}
         {more.length > 0 && (
-          <li className="min-w-0 flex-1">
+          <li className="min-w-min flex-1">
             <More groups={more} current={current} pendingCount={pendingCount} />
           </li>
         )}
@@ -149,10 +153,10 @@ function Item({
       className={isStacked ? STACKED : ROW}
     >
       <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-      <span className={isStacked ? "max-w-full truncate" : ""}>{label}</span>
+      <span>{label}</span>
       {href === "/admin/pedidos" && pendingCount > 0 && (
         <span
-          className={`min-w-6 rounded-full bg-primary px-1.5 text-center text-sm font-bold text-primary-foreground tabular-nums ${isStacked ? "absolute top-0 left-1/2 ml-1 leading-5" : "ml-auto leading-6"}`}
+          className={`min-w-6 rounded-full bg-primary px-1.5 text-center text-sm font-bold text-primary-foreground tabular-nums ${isStacked ? "absolute top-0 left-[min(50%+0.25rem,100%-1.5rem)] leading-5" : "ml-auto leading-6"}`}
         >
           <span aria-hidden="true">{pendingCount}</span>
           <span className="sr-only">

@@ -20,6 +20,7 @@ import {
   rowShifts,
   type Row,
 } from "@/lib/utils/reorder";
+import wrap from "@/components/ui/wrap.module.css";
 import styles from "./sortable-list.module.css";
 
 type Props<Item> = {
@@ -132,10 +133,15 @@ export function SortableList<Item>({
     commit(current.from, current.to);
   }
 
+  const handleOf = (id: string) =>
+    nodes.current.get(id)?.querySelector("button") ?? null;
+
   function cancel() {
     const current = heldRef.current;
     if (!current) return;
-    lastFocus.current = document.activeElement as HTMLElement;
+    // A alça, e não quem tem o foco: "Subir" e "Descer" somem com o gesto.
+    lastFocus.current = handleOf(current.id);
+    lastFocus.current?.focus({ preventScroll: true });
     setHeld(null);
     announce(
       `Movimento cancelado. ${nameAt(current.id)} voltou, ${place(current.from)}.`,
@@ -320,16 +326,17 @@ export function SortableList<Item>({
   // Mudar a linha de lugar no DOM tira o foco de quem estava nela.
   const heldAt = held?.to;
   useLayoutEffect(() => {
-    const current = heldRef.current;
-    const node = current && nodes.current.get(current.id);
-    if (!node) return;
     const last = lastFocus.current;
-    // Vale para este passo só: no próximo pegar, puxaria o foco para trás.
+    // Vale para este passo só, mesmo sem ninguém pego (cancelamento): guardado,
+    // puxaria o foco para trás no próximo pegar.
     lastFocus.current = null;
     if (last?.isConnected && document.activeElement !== last) {
       last.focus({ preventScroll: true });
     }
-    node.scrollIntoView({ block: "nearest" });
+    const current = heldRef.current;
+    if (current) {
+      nodes.current.get(current.id)?.scrollIntoView({ block: "nearest" });
+    }
   }, [heldAt]);
 
   return (
@@ -408,7 +415,7 @@ export function SortableList<Item>({
                   <Button
                     variant="outline"
                     size="lg"
-                    className="aria-disabled:opacity-40"
+                    className={`${wrap.button} aria-disabled:opacity-40`}
                     aria-disabled={index === 0 || undefined}
                     onClick={() => move(index - 1)}
                   >
@@ -418,7 +425,7 @@ export function SortableList<Item>({
                   <Button
                     variant="outline"
                     size="lg"
-                    className="aria-disabled:opacity-40"
+                    className={`${wrap.button} aria-disabled:opacity-40`}
                     aria-disabled={index === items.length - 1 || undefined}
                     onClick={() => move(index + 1)}
                   >
@@ -427,11 +434,9 @@ export function SortableList<Item>({
                   </Button>
                   <Button
                     size="lg"
+                    className={wrap.button}
                     onClick={() => {
-                      nodes.current
-                        .get(id)
-                        ?.querySelector("button")
-                        ?.focus({ preventScroll: true });
+                      handleOf(id)?.focus({ preventScroll: true });
                       drop();
                     }}
                   >

@@ -31,7 +31,7 @@ export function OrderAlerts({ onSelect, onDismiss = focusContent }: Props) {
   const isOff = isStuck || (!isLive && Boolean(onSelect));
 
   return (
-    <>
+    <div className="flex-none" data-above-notices>
       <div role="status">
         {isOff && (
           <p className={styles.offline} data-stuck={isStuck || undefined}>
@@ -114,7 +114,7 @@ export function OrderAlerts({ onSelect, onDismiss = focusContent }: Props) {
           );
         })}
       </div>
-    </>
+    </div>
   );
 }
 

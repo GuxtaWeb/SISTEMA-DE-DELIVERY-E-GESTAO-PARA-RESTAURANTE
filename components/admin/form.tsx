@@ -3,14 +3,18 @@
 import {
   useId,
   useRef,
+  useState,
   type FormEvent,
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-frame";
 import { useCloseOnHide } from "@/components/ui/use-close-on-hide";
+import wrap from "@/components/ui/wrap.module.css";
+import { createUploadGroup } from "@/lib/photos/upload-group";
 import styles from "./form.module.css";
 import { leaveGuard, useLeaveGuard } from "./leave-guard";
+import { UploadsContext } from "./uploads-context";
 
 /** Uma parte do cadastro, com título. */
 export function FormCard({
@@ -27,7 +31,7 @@ export function FormCard({
   return (
     <section
       aria-labelledby={id}
-      className="rounded-lg border bg-card p-4 text-card-foreground"
+      className="rounded-lg border bg-card p-[min(1rem,5vw)] text-card-foreground"
     >
       <h2 id={id} className="text-lg font-semibold">
         {title}
@@ -65,11 +69,21 @@ export function PanelForm({
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
   const save = useRef<HTMLButtonElement>(null);
-  useLeaveGuard(isDirty);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploads] = useState(() => createUploadGroup(setIsUploading));
+  // Foto a caminho também é mudança, mesmo antes de o formulário saber dela.
+  const isChanged = isDirty || isUploading;
+  useLeaveGuard(isChanged);
+
+  function discard() {
+    uploads.cancelAll();
+    onDiscard?.();
+  }
+
   // O Next guarda a tela de que se sai: na volta, o descartado reapareceria. Só
   // ao esconder, para nada se perder se a saída falhar.
   useCloseOnHide(() => {
-    if (leaveGuard.isLeaving()) onDiscard?.();
+    if (leaveGuard.isLeaving()) discard();
   });
 
   /**
@@ -103,7 +117,7 @@ export function PanelForm({
         // O texto que cresce desce para trás da barra enquanto se escreve.
         onInput={(event) => reveal(event.target as Element)}
       >
-        {children}
+        <UploadsContext value={uploads}>{children}</UploadsContext>
       </div>
       <div ref={bar} data-save-bar className={styles.bar}>
         <div role="alert">
@@ -114,18 +128,18 @@ export function PanelForm({
           )}
         </div>
         <div className={styles.row}>
-          {isDirty && <p className={styles.status}>Não salvo</p>}
-          {isDirty && onDiscard && (
+          {isChanged && <p className={styles.status}>Não salvo</p>}
+          {isChanged && onDiscard && (
             <Button
               variant="ghost"
               size="lg"
-              className="aria-disabled:opacity-50"
+              className={`${wrap.button} aria-disabled:opacity-50`}
               aria-disabled={isSaving || undefined}
               onClick={() => {
                 if (isSaving) return;
                 // Este botão some: o foco passa ao de salvar.
                 save.current?.focus();
-                onDiscard();
+                discard();
               }}
             >
               Descartar
@@ -135,7 +149,7 @@ export function PanelForm({
             ref={save}
             type="submit"
             size="lg"
-            className={`${styles.save} aria-disabled:opacity-60`}
+            className={`${wrap.button} ${styles.save} aria-disabled:opacity-60`}
             aria-disabled={isSaving || undefined}
           >
             {isSaving ? "Salvando…" : saveLabel}

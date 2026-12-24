@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { leaveGuard, linkToGuard } from "./leave-guard";
+import { leaveGuard, linkToGuard, nextQuestion } from "./leave-guard";
 
 const HERE = "https://loja.exemplo/admin/produtos?x=1";
 const tap = {
@@ -48,4 +48,15 @@ test("sem mudança, pedir para sair segue direto", () => {
   expect(leaveGuard.isDirty()).toBe(false);
   leaveGuard.ask(proceed);
   expect(proceed).toHaveBeenCalledOnce();
+});
+
+test("perguntar de novo com a pergunta aberta não troca a origem do foco", () => {
+  const field = {} as Element;
+  const button = {} as Element;
+  const first = nextQuestion(null, () => {}, field);
+  const proceed = () => {};
+  expect(nextQuestion(first, proceed, button)).toEqual({
+    proceed,
+    focus: field,
+  });
 });

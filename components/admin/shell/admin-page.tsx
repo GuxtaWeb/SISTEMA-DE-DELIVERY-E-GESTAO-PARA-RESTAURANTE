@@ -23,7 +23,7 @@ export function AdminPage({
 }: Props) {
   return (
     <>
-      <header className={styles.header}>
+      <header className={styles.header} data-above-notices>
         <h1 className="min-w-0 text-xl font-semibold tracking-[-0.02em] wrap-anywhere lg:text-2xl">
           {title}
         </h1>

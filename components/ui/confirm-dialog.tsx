@@ -5,6 +5,7 @@ import { useRef, type ComponentProps, type ReactNode } from "react";
 import { Button } from "./button";
 import { FieldError } from "./field-frame";
 import { useCloseOnHide } from "./use-close-on-hide";
+import wrap from "./wrap.module.css";
 
 type Props = {
   open: boolean;
@@ -81,7 +82,7 @@ export function ConfirmDialog({
                 <Button
                   variant="outline"
                   size="lg"
-                  className="aria-disabled:opacity-50"
+                  className={`${wrap.button} aria-disabled:opacity-50`}
                 />
               }
             >
@@ -90,7 +91,7 @@ export function ConfirmDialog({
             <Button
               variant={isDestructive ? "destructive" : "default"}
               size="lg"
-              className="aria-disabled:opacity-60"
+              className={`${wrap.button} aria-disabled:opacity-60`}
               aria-disabled={isBusy || undefined}
               onClick={() => {
                 if (!isBusy) onConfirm();

@@ -179,6 +179,8 @@ button.row[aria-current] {
 }
 
 .banner {
+  /* Só com a letra grande: o texto encolhe antes de os botões descerem. */
+  flex-wrap: wrap;
   background: var(--primary);
   color: var(--primary-foreground);
 }

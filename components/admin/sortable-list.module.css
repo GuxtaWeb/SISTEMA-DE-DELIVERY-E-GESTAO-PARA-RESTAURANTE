@@ -22,7 +22,9 @@
 /* Só a alça segura o dedo: pelo resto da linha, a página rola. */
 .handle {
   display: grid;
-  width: 2.75rem;
+  /* Com a letra grande, a alça não come a linha. */
+  width: min(2.75rem, 14vw);
+  min-width: 44px;
   min-height: 2.75rem;
   flex: none;
   place-items: center;

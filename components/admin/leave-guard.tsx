@@ -13,7 +13,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const dirty = new Set<symbol>();
 const listeners = new Set<() => void>();
-let question: { proceed: () => void; focus: Element | null } | null = null;
+type Question = { proceed: () => void; focus: Element | null };
+
+let question: Question | null = null;
 /** Depois de "Sair sem salvar", nada segura a saída até o próximo toque. */
 let isReleased = false;
 /** A entrada repetida está no topo do histórico. */
@@ -24,7 +26,19 @@ let isListening = false;
 
 const MARK = "leaveGuard";
 
-function setQuestion(next: typeof question) {
+/**
+ * Voltar outra vez com a pergunta aberta: o foco em quem está agora é o do
+ * próprio diálogo, e a origem continua sendo a primeira.
+ */
+export function nextQuestion(
+  open: Question | null,
+  proceed: () => void,
+  active: Element | null,
+): Question {
+  return { proceed, focus: open ? open.focus : active };
+}
+
+function setQuestion(next: Question | null) {
   question = next;
   listeners.forEach((listener) => listener());
 }
@@ -187,7 +201,7 @@ export const leaveGuard = {
   ask(proceed: () => void) {
     if (typeof window === "undefined") return proceed();
     if (dirty.size === 0) return dropSentinel(proceed);
-    setQuestion({ proceed, focus: document.activeElement });
+    setQuestion(nextQuestion(question, proceed, document.activeElement));
   },
   /**
    * Acabou de salvar e vai para outra tela: segue sem perguntar, mesmo antes de

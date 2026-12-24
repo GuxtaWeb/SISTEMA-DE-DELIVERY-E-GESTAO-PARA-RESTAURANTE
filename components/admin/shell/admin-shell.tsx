@@ -74,7 +74,7 @@ export function AdminShell({
       </div>
 
       <div className={styles.body}>
-        <div role="alert">
+        <div role="alert" data-above-notices>
           {isExpired && (
             <p className={styles.expired}>
               <span>

@@ -3,6 +3,7 @@
 import { ImagePlus, RotateCcw, Trash2, X } from "lucide-react";
 import {
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -11,6 +12,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldNote, FieldError, useFieldIds } from "@/components/ui/field-frame";
+import wrap from "@/components/ui/wrap.module.css";
 import {
   createPhotoUpload,
   IDLE,
@@ -20,6 +22,7 @@ import {
 import { reducePhoto } from "@/lib/photos/reduce-photo";
 import { announce } from "@/lib/utils/announce";
 import styles from "./photo-field.module.css";
+import { UploadsContext } from "./uploads-context";
 
 export type { PhotoValue };
 
@@ -55,23 +58,30 @@ export function PhotoField({
   const [state, setState] = useState(IDLE);
   const senderRef = useRef<ReturnType<typeof createPhotoUpload>>(null);
 
+  // Fora de um PanelForm não há grupo, e o campo se basta.
+  const uploads = useContext(UploadsContext);
+
   /** Criado no primeiro uso: os retornos leem sempre as funções de agora. */
-  const sender = useCallback(
-    () =>
-      (senderRef.current ??= createPhotoUpload({
-        reduce: (file) => reducePhoto(file),
-        upload: (photo, options) => latest.current.upload(photo, options),
-        createUrl: (file) => URL.createObjectURL(file),
-        revokeUrl: (url) => URL.revokeObjectURL(url),
-        onState: setState,
-        onBusy: (isBusy) => latest.current.onBusyChange?.(isBusy),
-        onDone: (sent) => {
-          latest.current.onChange(sent);
-          announce("Foto enviada.");
-        },
-      })),
-    [],
-  );
+  const sender = useCallback(() => {
+    if (senderRef.current) return senderRef.current;
+    const created = createPhotoUpload({
+      reduce: (file) => reducePhoto(file),
+      upload: (photo, options) => latest.current.upload(photo, options),
+      createUrl: (file) => URL.createObjectURL(file),
+      revokeUrl: (url) => URL.revokeObjectURL(url),
+      onState: setState,
+      onBusy: (isBusy) => {
+        member?.setBusy(isBusy);
+        latest.current.onBusyChange?.(isBusy);
+      },
+      onDone: (sent) => {
+        latest.current.onChange(sent);
+        announce("Foto enviada.");
+      },
+    });
+    const member = uploads?.join(created.cancel);
+    return (senderRef.current = created);
+  }, [uploads]);
 
   useLayoutEffect(() => {
     latest.current = { upload, onChange, onBusyChange };
@@ -161,6 +171,7 @@ export function PhotoField({
           <Button
             ref={keepFocus}
             size="lg"
+            className={wrap.button}
             onClick={() => {
               choose.current?.focus();
               sender().retry();
@@ -179,6 +190,7 @@ export function PhotoField({
           }}
           variant="outline"
           size="lg"
+          className={wrap.button}
           aria-describedby={[labelId, describedBy].filter(Boolean).join(" ")}
           onClick={() => input.current?.click()}
         >
@@ -190,6 +202,7 @@ export function PhotoField({
             ref={keepFocus}
             variant="ghost"
             size="lg"
+            className={wrap.button}
             onClick={() => {
               choose.current?.focus();
               sender().cancel();
@@ -205,7 +218,7 @@ export function PhotoField({
             ref={keepFocus}
             variant="ghost"
             size="lg"
-            className="text-destructive"
+            className={`${wrap.button} text-destructive`}
             onClick={() => {
               choose.current?.focus();
               sender().cancel();

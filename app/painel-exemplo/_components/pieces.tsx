@@ -18,6 +18,7 @@ import { notify } from "@/components/ui/notices";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import { TextAreaField } from "@/components/ui/textarea-field";
+import wrap from "@/components/ui/wrap.module.css";
 import type { SendPhoto } from "@/lib/photos/photo-upload";
 
 const CATEGORIES = [
@@ -51,6 +52,8 @@ const schema = z.object({
     .refine((category): boolean => category !== null, "Escolha a categoria"),
   isVisible: z.boolean(),
   photo: z.custom<PhotoValue | null>(),
+  banner: z.custom<PhotoValue | null>(),
+  logo: z.custom<PhotoValue | null>(),
 });
 
 type Dish = z.infer<typeof schema>;
@@ -63,6 +66,8 @@ const START: Dish = {
   category: "pratos",
   isVisible: true,
   photo: null,
+  banner: null,
+  logo: null,
 };
 
 const wait = (ms: number, signal?: AbortSignal) =>
@@ -161,9 +166,8 @@ export function Pieces() {
   const [willFail, setWillFail] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uploadMode, setUploadMode] = useState<Upload>("quick");
-  const [isPhotoBusy, setIsPhotoBusy] = useState(false);
-  const [wide, setWide] = useState<PhotoValue | null>(null);
-  const [logo, setLogo] = useState<PhotoValue | null>(null);
+  const [sending, setSending] = useState(0);
+  const [isWaiting, setIsWaiting] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -175,10 +179,14 @@ export function Pieces() {
   });
   const { errors, isDirty, isSubmitting } = formState;
   const upload = fakeUpload(uploadMode);
+  const countSending = (isBusy: boolean) =>
+    setSending((count) => count + (isBusy ? 1 : -1));
+  // O pedido de esperar sai sozinho quando o último envio acaba.
+  if (isWaiting && sending === 0) setIsWaiting(false);
 
   const save = handleSubmit(async (dish) => {
-    if (isPhotoBusy) return setError("Espere a foto terminar de enviar.");
     setError(null);
+    if (sending > 0) return setIsWaiting(true);
     await wait(1200);
     if (willFail) {
       setError("Não deu para salvar. Confira a internet e tente de novo.");
@@ -205,9 +213,9 @@ export function Pieces() {
     <AdminPage title="Peças">
       <PanelForm
         onSubmit={save}
-        isDirty={isDirty || isPhotoBusy}
+        isDirty={isDirty}
         isSaving={isSubmitting}
-        error={error}
+        error={isWaiting ? "Espere a foto terminar de enviar." : error}
         onDiscard={() => {
           setError(null);
           reset();
@@ -245,7 +253,7 @@ export function Pieces() {
                 value={field.value}
                 onChange={field.onChange}
                 upload={upload}
-                onBusyChange={setIsPhotoBusy}
+                onBusyChange={countSending}
               />
             )}
           />
@@ -313,19 +321,35 @@ export function Pieces() {
         </FormCard>
 
         <FormCard title="Banner e logotipo">
-          <PhotoField
-            label="Foto do banner"
-            shape="wide"
-            value={wide}
-            onChange={setWide}
-            upload={upload}
+          <Controller
+            control={control}
+            name="banner"
+            render={({ field }) => (
+              <PhotoField
+                ref={field.ref}
+                label="Foto do banner"
+                shape="wide"
+                value={field.value}
+                onChange={field.onChange}
+                upload={upload}
+                onBusyChange={countSending}
+              />
+            )}
           />
-          <PhotoField
-            label="Logotipo"
-            shape="logo"
-            value={logo}
-            onChange={setLogo}
-            upload={upload}
+          <Controller
+            control={control}
+            name="logo"
+            render={({ field }) => (
+              <PhotoField
+                ref={field.ref}
+                label="Logotipo"
+                shape="logo"
+                value={field.value}
+                onChange={field.onChange}
+                upload={upload}
+                onBusyChange={countSending}
+              />
+            )}
           />
         </FormCard>
 
@@ -337,6 +361,7 @@ export function Pieces() {
             <Button
               variant="outline"
               size="lg"
+              className={wrap.button}
               onClick={() => notify.saved("Alteração salva")}
             >
               Avisar que salvou
@@ -344,6 +369,7 @@ export function Pieces() {
             <Button
               variant="outline"
               size="lg"
+              className={wrap.button}
               onClick={() =>
                 notify.failed("Não salvou: Suco de laranja", {
                   onRetry: () => notify.saved("Alteração salva"),
@@ -355,7 +381,7 @@ export function Pieces() {
             <Button
               variant="ghost"
               size="lg"
-              className="text-destructive"
+              className={`${wrap.button} text-destructive`}
               onClick={() => {
                 setDeleteError(null);
                 setIsAsking(true);
