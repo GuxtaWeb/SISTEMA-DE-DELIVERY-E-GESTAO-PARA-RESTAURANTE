@@ -1,7 +1,6 @@
 import { Plus } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { ScenePot } from "@/components/admin/scene-field";
+import { MenuLinkRow } from "@/components/admin/promotions/menu-link-row";
 import { buttonVariants } from "@/components/ui/button";
 import wrap from "@/components/ui/wrap.module.css";
 import { formatBRL } from "@/lib/calculations/money";
@@ -84,56 +83,28 @@ function ComboRow({
         : "Não fica mais barato que pedir separado";
 
   return (
-    <Link
-      href={`/admin/promocoes/combos/${combo.id}`}
-      className="flex items-start gap-3 rounded-lg border bg-card p-3 text-card-foreground focus-visible:outline-2"
+    <MenuLinkRow
+      product={combo}
+      sceneId={store.sceneId}
+      price={{ cents, originalCents, isFrom: false }}
     >
-      {combo.photo ? (
-        <Image
-          src={combo.photo.src}
-          alt=""
-          width={combo.photo.width}
-          height={combo.photo.height}
-          sizes="4rem"
-          className="size-16 shrink-0 rounded-md bg-muted object-contain"
-        />
-      ) : (
-        <ScenePot sceneId={store.sceneId} className="w-16 shrink-0 rounded-md" />
+      {savings && <span className="block text-sm">{savings}</span>}{" "}
+      {note && (
+        <span className="block text-sm text-muted-foreground">{note}</span>
       )}
-      <span className="min-w-0 wrap-anywhere">
-        <span className="block font-semibold underline underline-offset-4">
-          {combo.name}
-        </span>{" "}
-        <span className="block">
-          {originalCents !== null && (
-            <>
-              <s className="text-muted-foreground">
-                <span className="sr-only">De </span>
-                {formatBRL(originalCents)}
-              </s>{" "}
-              <span className="sr-only">por </span>
-            </>
-          )}
-          <span className="font-semibold">{formatBRL(cents)}</span>
-        </span>{" "}
-        {savings && <span className="block text-sm">{savings}</span>}{" "}
-        {note && (
-          <span className="block text-sm text-muted-foreground">{note}</span>
-        )}
-        {!combo.isActive && (
-          <span className="block text-sm font-semibold">
-            Escondido: os clientes não veem
-          </span>
-        )}
-        {!combo.isAvailable && (
-          <span className="block text-sm font-semibold">Esgotado hoje</span>
-        )}
-        {warnings.map((warning, index) => (
-          <span key={index} className="block text-sm font-semibold">
-            {warning}
-          </span>
-        ))}
-      </span>
-    </Link>
+      {!combo.isActive && (
+        <span className="block text-sm font-semibold">
+          Escondido: os clientes não veem
+        </span>
+      )}
+      {!combo.isAvailable && (
+        <span className="block text-sm font-semibold">Esgotado hoje</span>
+      )}
+      {warnings.map((warning, index) => (
+        <span key={index} className="block text-sm font-semibold">
+          {warning}
+        </span>
+      ))}
+    </MenuLinkRow>
   );
 }
