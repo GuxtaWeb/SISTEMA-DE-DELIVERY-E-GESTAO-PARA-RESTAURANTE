@@ -61,7 +61,7 @@ O visual, com dados por parâmetro, em `/painel-exemplo`. Nada é ligado ao banc
 A primeira tela de cadastro inteira, que serve de modelo para as outras.
 
 - **Aceite:**
-  - a foto sai do celular direto para o Storage, com endereço assinado no servidor depois de conferir o papel. Antes de enviar, o aparelho a reduz e a grava em WebP: foto de 10 MB não gasta os dados de quem cadastra nem de quem compra;
+  - a foto sai do celular direto para o Storage, com endereço assinado no servidor depois de conferir o papel. Antes de enviar, o aparelho a reduz e a grava em WebP, ou em JPEG no iPhone, que não grava WebP (PNG, se tiver transparência): foto de 10 MB não gasta os dados de quem cadastra nem de quem compra;
   - foto deitada ou de pé aparece certa. Arquivo que não é foto é recusado com um aviso claro, no aparelho e no servidor;
   - foto trocada usa nome novo. A antiga é apagada depois de a nova ser salva, e falha ao apagar não desfaz o cadastro;
   - criar, editar, reordenar, esconder e apagar categoria. Com produtos dentro, apagar não é possível, e a tela diz quantos são;
@@ -162,7 +162,7 @@ save_sort_order(target text, ids uuid[]) → void
 
 O resto (categoria, região, slide, configurações) é gravado direto na tabela, sob a RLS que já existe.
 
-**Fotos:** o caminho no bucket `cardapio` é `<pasta>/<uuid>.webp`, com pasta `produtos`, `opcoes`, `banner` ou `marca`. A tela recebe do servidor um endereço assinado para aquele caminho e devolve `{path, width, height}` ao salvar; o servidor confere que o arquivo existe.
+**Fotos:** o caminho no bucket `cardapio` é `<pasta>/<uuid>.<extensão>`, com extensão `webp`, `jpg` ou `png` e pasta `produtos`, `opcoes`, `banner` ou `marca`. A tela recebe do servidor um endereço assinado para aquele caminho e devolve `{path, width, height}` ao salvar; o servidor confere que o arquivo existe.
 
 ## 4. Escolhas
 

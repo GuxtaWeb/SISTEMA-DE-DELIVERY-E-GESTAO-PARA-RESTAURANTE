@@ -1,7 +1,7 @@
 -- Restaurante: aceite do card, linha única, permissões por coluna e limites de cada campo.
 begin;
 
-select plan(343);
+select plan(356);
 
 -- Atalho: recusa por um check, conferindo o nome dele.
 create function pg_temp.refuses(stmt text, tbl text, constraint_name text, description text) returns text
@@ -51,7 +51,8 @@ select results_eq(
     ('restaurant_settings', 'id boolean, is_demo boolean, phone text?, whatsapp text?, address text?, pickup_minutes integer?, '
       'time_zone text, operation_mode operation_mode, city_cep_ranges jsonb, default_fee_cents integer, '
       'default_min_order_cents integer, accepts_pickup boolean, payments payment_method[], pix_key text?, pix_name text?, '
-      'pix_city text?, scheduling_enabled boolean, scheduling_max_days integer, created_at timestamp with time zone') $$,
+      'pix_city text?, scheduling_enabled boolean, scheduling_max_days integer, created_at timestamp with time zone, '
+      'name text?, description text?, logo_path text?, logo_width integer?, logo_height integer?, pix_key_type pix_key_type?') $$,
   'colunas, tipos e obrigatoriedade como no plano'
 );
 select results_eq(
@@ -89,7 +90,8 @@ select is(
   '{"id": true, "is_demo": false, "phone": null, "whatsapp": null, "address": null, "pickup_minutes": null,
     "time_zone": "America/Sao_Paulo", "operation_mode": "schedule", "city_cep_ranges": [],
     "default_fee_cents": 0, "default_min_order_cents": 0, "accepts_pickup": true, "payments": ["cash", "card"],
-    "pix_key": null, "pix_name": null, "pix_city": null, "scheduling_enabled": false, "scheduling_max_days": 2}'::jsonb,
+    "pix_key": null, "pix_name": null, "pix_city": null, "scheduling_enabled": false, "scheduling_max_days": 2,
+    "name": null, "description": null, "logo_path": null, "logo_width": null, "logo_height": null, "pix_key_type": null}'::jsonb,
   'cada configuração nasce com o padrão do plano'
 );
 select col_default_is('public', 'restaurant_settings', 'created_at', 'now()', 'a linha nasce com a data de criação');
@@ -124,7 +126,7 @@ insert into public_columns
   select 'restaurant_settings.' || col from unnest(array[
     'id', 'is_demo', 'phone', 'whatsapp', 'address', 'pickup_minutes', 'time_zone', 'operation_mode', 'city_cep_ranges',
     'default_fee_cents', 'default_min_order_cents', 'accepts_pickup', 'payments', 'scheduling_enabled',
-    'scheduling_max_days', 'created_at']) as col
+    'scheduling_max_days', 'created_at', 'name', 'description', 'logo_path', 'logo_width', 'logo_height']) as col
   union all
   select 'business_hours.' || col from unnest(array['id', 'weekday', 'opens_at', 'closes_at', 'created_at']) as col
   union all
@@ -214,7 +216,7 @@ select lives_ok(
   'visitante lê todas as colunas públicas de uma vez'
 );
 select throws_ok(format('select %I from public.restaurant_settings', col), '42501', null, 'visitante não lê ' || col)
-  from unnest(array['pix_key', 'pix_name', 'pix_city']) as col;
+  from unnest(array['pix_key', 'pix_name', 'pix_city', 'pix_key_type']) as col;
 select throws_ok('select * from public.restaurant_settings', '42501', null, 'visitante não lê tudo com *');
 select throws_ok('select s from public.restaurant_settings as s', '42501', null, 'visitante não lê a linha inteira');
 select throws_ok(
@@ -331,6 +333,7 @@ create temp table texts (tbl text, col text, required boolean);
 insert into texts values
   ('restaurant_settings', 'phone', false), ('restaurant_settings', 'whatsapp', false), ('restaurant_settings', 'address', false),
   ('restaurant_settings', 'pix_key', false), ('restaurant_settings', 'pix_name', false), ('restaurant_settings', 'pix_city', false),
+  ('restaurant_settings', 'name', false), ('restaurant_settings', 'description', false),
   ('delivery_zones', 'name', true);
 select pg_temp.refuses(
   pg_temp.change(tbl, format('%I = %L', col, blank)), tbl, format('%s_%s_check', tbl, col),
