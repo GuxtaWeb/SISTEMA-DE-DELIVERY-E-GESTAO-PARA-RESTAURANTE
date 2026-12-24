@@ -1,6 +1,8 @@
 import sharp from "sharp";
+import { logoRatio, PLATES, WIDE, type Plate } from "@/lib/brand/logo-plate";
 import { nameLines } from "@/lib/brand/name-lines";
 import { scenes, type SceneId, type ScenePalette } from "@/lib/scenes/scenes";
+import type { BrandLogo } from "@/types/restaurant";
 import art from "./art.json";
 import { loadPhoto } from "./load-photo";
 
@@ -33,21 +35,39 @@ const LINE_HEIGHT = 1.12;
 const TEXT_HEIGHT = 150;
 /** As proporções do Logo, em relação ao corpo da letra. */
 const MARK = { size: 1.7, gap: 0.4 };
+/** A margem da placa, em relação à altura dela. */
+const PAD = 0.08;
 
 const letters = art.letters as unknown as Record<string, [number, string]>;
 const kerning = art.kerning as Record<string, number>;
 
-type Props = { photo: string | null; sceneId: SceneId; name: string };
+type Props = {
+  photo: string | null;
+  sceneId: SceneId;
+  name: string;
+  logo?: BrandLogo | null;
+};
 
-/** O prato na cena dele; sem foto, o tacho da marca. Em JPEG. */
+/** O logotipo já baixado e recortado, pronto para entrar no desenho. */
+export type Stamp = { href: string; ratio: number; plate: Plate | null };
+
+/**
+ * O prato na cena dele; sem foto, o tacho e a marca. Em JPEG. Logotipo que não
+ * abre vira erro: quem chama decide, sem guardar.
+ */
 export async function drawShareImage({
   photo,
   sceneId,
   name,
+  logo = null,
 }: Props): Promise<Uint8Array<ArrayBuffer>> {
   const picture = photo
     ? await placeDish(photo, scenes[sceneId].palette)
-    : sharp(Buffer.from(drawEmptyStage(sceneId, name)));
+    : sharp(
+        Buffer.from(
+          drawEmptyStage(sceneId, name, logo && (await stampOf(logo))),
+        ),
+      );
 
   // Foto com muito detalhe pesa mais: a qualidade cede até caber.
   for (let quality = 84; ; quality -= 8) {
@@ -59,6 +79,37 @@ export async function drawShareImage({
       return new Uint8Array(image);
     }
   }
+}
+
+async function stampOf({ src, plate, crop }: BrandLogo): Promise<Stamp> {
+  const upright = await sharp(await loadPhoto(src))
+    .autoOrient()
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  let picture = sharp(upright.data);
+  if (crop) {
+    const { width, height } = upright.info;
+    const left = Math.floor(crop.left * width);
+    const top = Math.floor(crop.top * height);
+    picture = picture.extract({
+      left,
+      top,
+      width: Math.max(1, Math.min(width - left, Math.round(crop.width * width))),
+      height: Math.max(
+        1,
+        Math.min(height - top, Math.round(crop.height * height)),
+      ),
+    });
+  }
+  const { data, info } = await picture
+    .resize({ width: 1200, height: 340, fit: "inside" })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  return {
+    href: `data:image/png;base64,${data.toString("base64")}`,
+    ratio: logoRatio({ ...info, crop: null }),
+    plate,
+  };
 }
 
 async function placeDish(src: string, palette: ScenePalette) {
@@ -111,7 +162,11 @@ function drawWall(
 }
 
 /** O palco da página inicial: parede, piso em curva, tacho e marca. */
-export function drawEmptyStage(sceneId: SceneId, name: string): string {
+export function drawEmptyStage(
+  sceneId: SceneId,
+  name: string,
+  stamp: Stamp | null = null,
+): string {
   const { palette } = scenes[sceneId];
   const { stage, glow, ink } = palette;
   const potWidth = 640 * POT.scale;
@@ -135,20 +190,43 @@ export function drawEmptyStage(sceneId: SceneId, name: string): string {
     <rect width="100%" height="100%" fill="url(#floor)"/>
     <ellipse cx="600" cy="412" rx="520" ry="66" fill="url(#pool)"/>
     ${pot}
-    <g color="${ink}">${drawBrand(name, palette)}</g>`,
+    <g color="${ink}">${drawBrand(name, palette, stamp)}</g>`,
   );
 }
 
 /**
  * Símbolo e nome, centrados; o nome em contornos da fonte dos títulos. Sem
- * nenhuma letra que a arte desenhe, fica só o símbolo.
+ * nenhuma letra que a arte desenhe, fica só o símbolo. O logotipo entra no
+ * lugar do símbolo; o largo, sozinho.
  */
-function drawBrand(name: string, palette: ScenePalette): string {
-  const lines = fitName(drawable(name)).map(setLine);
+function drawBrand(
+  name: string,
+  palette: ScenePalette,
+  stamp: Stamp | null,
+): string {
+  // Com a placa, a margem entra na largura.
+  const shape = stamp
+    ? stamp.plate
+      ? stamp.ratio * (1 - 2 * PAD) + 2 * PAD
+      : stamp.ratio
+    : 1;
+  if (stamp && stamp.ratio > WIDE) {
+    const width = Math.min(SQUARE, TEXT_HEIGHT * shape);
+    const height = width / shape;
+    return drawStamp(stamp, {
+      x: (size.width - width) / 2,
+      y: BRAND.centerY - height / 2,
+      width,
+      height,
+    });
+  }
+
+  const markEms = MARK.size * shape;
+  const lines = fitName(drawable(name), markEms).map(setLine);
   const widest = Math.max(0, ...lines.map(({ width }) => width));
   const ems = lines.length
-    ? MARK.size + MARK.gap + widest / art.unitsPerEm
-    : MARK.size;
+    ? markEms + MARK.gap + widest / art.unitsPerEm
+    : markEms;
   const fontSize = Math.min(
     BRAND.fontSize,
     SQUARE / ems,
@@ -157,17 +235,25 @@ function drawBrand(name: string, palette: ScenePalette): string {
   const scale = fontSize / art.unitsPerEm;
   const left = (size.width - ems * fontSize) / 2;
   const markSize = MARK.size * fontSize;
-  const textLeft = left + markSize + MARK.gap * fontSize;
+  const textLeft = left + (markEms + MARK.gap) * fontSize;
   const step = LINE_HEIGHT * fontSize;
   const firstBaseline =
     BRAND.centerY +
     (art.capHeight * scale) / 2 -
     (step * (lines.length - 1)) / 2;
 
-  const mark = paint(art.mark, palette).replace(
-    "<svg ",
-    `<svg x="${left}" y="${BRAND.centerY - markSize / 2}" width="${markSize}" height="${markSize}" `,
-  );
+  const box = {
+    x: left,
+    y: BRAND.centerY - markSize / 2,
+    width: markEms * fontSize,
+    height: markSize,
+  };
+  const mark = stamp
+    ? drawStamp(stamp, box)
+    : paint(art.mark, palette).replace(
+        "<svg ",
+        `<svg x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" `,
+      );
   const text = lines
     .flatMap(({ glyphs }, line) =>
       glyphs.map(
@@ -178,6 +264,17 @@ function drawBrand(name: string, palette: ScenePalette): string {
     .join("");
 
   return `${mark}<g fill="${palette.ink}">${text}</g>`;
+}
+
+type Box = { x: number; y: number; width: number; height: number };
+
+/** O logotipo de cantos redondos, sobre a placa se ele for transparente. */
+function drawStamp({ href, plate }: Stamp, { x, y, width, height }: Box) {
+  const pad = plate ? height * PAD : 0;
+  const frame = `x="${x}" y="${y}" width="${width}" height="${height}" rx="${height * 0.18}"`;
+  const back = plate ? `<rect ${frame} fill="${PLATES[plate]}"/>` : "";
+  return `<clipPath id="logo"><rect ${frame}/></clipPath>
+    <g clip-path="url(#logo)">${back}<image href="${href}" x="${x + pad}" y="${y + pad}" width="${width - 2 * pad}" height="${height - 2 * pad}"/></g>`;
 }
 
 /** Letra acentuada que a arte não tem perde o acento; o resto sem saída some. */
@@ -196,11 +293,11 @@ function drawable(name: string): string {
 }
 
 /** Uma linha; comprido demais, duas; muito comprido, três. */
-function fitName(name: string): string[] {
+function fitName(name: string, markEms: number): string[] {
   if (!name) return [];
   const fontSize = (lines: string[]) =>
     SQUARE /
-    (MARK.size +
+    (markEms +
       MARK.gap +
       Math.max(...lines.map((line) => setLine(line).width)) / art.unitsPerEm);
 

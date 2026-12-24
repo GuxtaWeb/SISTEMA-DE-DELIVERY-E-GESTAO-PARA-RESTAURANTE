@@ -6,6 +6,9 @@ import { afterAll, beforeAll, expect, test, vi } from "vitest";
 import { sceneIds } from "@/lib/scenes/scenes";
 import { demoCatalog } from "@/services/demo/catalog";
 import { drawEmptyStage, drawShareImage } from "./share-image";
+import { readLogoLook } from "@/services/brand-logo";
+
+vi.mock("next/cache", () => ({ cacheLife: () => {} }));
 
 const MAX_BYTES = 60 * 1024;
 const NAME = "Tacho";
@@ -172,6 +175,104 @@ test("sem nenhuma letra para desenhar, só o símbolo, no centro", () => {
   expect(starts("🍲 鍋")).toHaveLength(0);
   expect(svg).toContain('<svg x="515"');
   expect(svg).not.toMatch(/NaN|Infinity/);
+});
+
+/** Um retângulo pintado no meio de um quadro, transparente ou não. */
+const drawing = (
+  width: number,
+  height: number,
+  fills: string[],
+  background = "",
+) => {
+  const stripe = width / fills.length;
+  const rects = fills
+    .map(
+      (fill, index) =>
+        `<rect x="${index * stripe}" y="${height / 8}" width="${stripe}" height="${(height * 3) / 4}" fill="${fill}"/>`,
+    )
+    .join("");
+  const back = background
+    ? `<rect width="100%" height="100%" fill="${background}"/>`
+    : "";
+  return sharp(
+    Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${back}${rects}</svg>`,
+    ),
+  );
+};
+
+test.each([
+  ["preto sem fundo", 300, 300, ["#000"], ""],
+  ["branco sem fundo", 300, 300, ["#fff"], ""],
+  ["preto e branco", 300, 200, ["#000", "#fff"], ""],
+  ["colorido", 200, 300, ["#0a7", "#d22", "#fc0"], ""],
+  ["JPEG com fundo", 400, 300, ["#c22"], "#fff"],
+  ["10 por 1", 1000, 100, ["#000"], ""],
+  ["1 por 5", 100, 500, ["#000"], ""],
+  ["todo transparente", 200, 200, [], ""],
+])(
+  "logotipo %s",
+  async (_, width, height, fills, background) => {
+    const file = drawing(width, height, fills, background);
+    served = await (background ? file.jpeg() : file.png()).toBuffer();
+    // Endereço novo a cada vez, como no Storage.
+    const look = await readLogoLook(url);
+    const logo = look && { src: url, width, height, ...look };
+    const brand = { photo: null, sceneId: "brasa" as const, name: NAME };
+
+    const image = await drawShareImage({ ...brand, logo });
+
+    await expectShareable(image);
+    const plain = await drawShareImage(brand);
+    if (!logo) return expect(image).toEqual(plain);
+    expect(image).not.toEqual(plain);
+    // Fora do quadrado do meio, nada muda na faixa da marca.
+    const side = { left: 0, top: 450, width: 280, height: 180 };
+    const average = async (jpeg: Uint8Array) =>
+      (await sharp(await sharp(jpeg).extract(side).toBuffer()).stats())
+        .channels[0].mean;
+    expect(await average(image)).toBeCloseTo(await average(plain), -1);
+  },
+  30_000,
+);
+
+test("o logotipo preto aparece sobre a placa clara", async () => {
+  served = await drawing(300, 300, ["#000"]).png().toBuffer();
+  const logo = {
+    src: url,
+    width: 300,
+    height: 300,
+    ...(await readLogoLook(url))!,
+  };
+
+  const image = await drawShareImage({
+    photo: null,
+    sceneId: "brasa",
+    name: "",
+    logo,
+  });
+  const { data } = await sharp(image).raw().toBuffer({
+    resolveWithObject: true,
+  });
+  const red = (x: number, y: number) => data[(y * 1200 + x) * 3];
+
+  expect(red(600, 524)).toBeLessThan(40);
+  // A margem da placa, logo ao lado do desenho.
+  expect(red(498, 524)).toBeGreaterThan(220);
+});
+
+test("logotipo que não abre vira erro, para não ser guardado", async () => {
+  const logo = {
+    src: "/images/sumiu.png",
+    width: 10,
+    height: 10,
+    plate: null,
+    crop: null,
+  };
+
+  await expect(
+    drawShareImage({ photo: null, sceneId: "brasa", name: NAME, logo }),
+  ).rejects.toThrow();
 });
 
 test.each(demoCatalog.products)(
