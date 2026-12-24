@@ -1,5 +1,9 @@
 import { describe, expect, test, vi } from "vitest";
-import { NOT_A_PHOTO, NotAPhotoError } from "./photo-rules";
+import {
+  NOT_A_PHOTO,
+  NotAPhotoError,
+  SendRefusedError,
+} from "./photo-rules";
 import {
   createPhotoUpload,
   SEND_FAILED,
@@ -106,6 +110,20 @@ describe("envio de foto", () => {
     await settle();
     expect(reduce).toHaveBeenCalledTimes(1);
     expect(done).toHaveBeenCalledWith(value("a"));
+  });
+
+  test("a recusa do servidor aparece com o texto dele e deixa tentar de novo", async () => {
+    const { upload, sends, state } = setup();
+    upload.pick(new Blob(["a"]));
+    await settle();
+    sends[0].reject(new SendRefusedError("Sua entrada venceu."));
+    await settle();
+    expect(state()).toMatchObject({
+      phase: "failed",
+      error: "Sua entrada venceu.",
+      canRetry: true,
+      preview: "blob:1",
+    });
   });
 
   test("arquivo que não é foto não oferece tentar de novo nem deixa prévia", async () => {
