@@ -1,7 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { productSchema } from "@/lib/validations/product";
 import type { PanelProduct } from "@/types/panel";
-import { copyName, inComboText, productFormOf } from "./products";
+import { sceneIds } from "@/lib/scenes/scenes";
+import {
+  copyName,
+  foundText,
+  groupByCategory,
+  inComboText,
+  productFormOf,
+  promoNote,
+  promoState,
+} from "./products";
 
 const product: PanelProduct = {
   id: "0608ed06-e3ef-58c4-8e65-062905329f5c",
@@ -55,4 +64,75 @@ describe("copyName", () => {
     expect(emoji.length).toBeLessThanOrEqual(60);
     expect(emoji.isWellFormed()).toBe(true);
   });
+});
+
+const promo = {
+  ...product,
+  promoStartsAt: "2026-12-24T21:00:00+00:00",
+  promoEndsAt: "2026-12-26T21:00:00+00:00",
+};
+const ZONE = "America/Sao_Paulo";
+
+test("promoState: começa no início, inclusive, e acaba no fim, exclusive", () => {
+  const at = (iso: string) => promoState(promo, new Date(iso));
+
+  expect(at("2026-12-24T20:59:00Z")).toBe("upcoming");
+  expect(at("2026-12-24T21:00:00Z")).toBe("running");
+  expect(at("2026-12-26T21:00:00Z")).toBe("ended");
+  expect(promoState({ ...promo, promoPriceCents: null }, new Date())).toBe(
+    "none",
+  );
+  expect(
+    promoState(
+      { ...promo, promoStartsAt: null, promoEndsAt: null },
+      new Date(),
+    ),
+  ).toBe("running");
+});
+
+test("promoNote: datas no fuso do restaurante, só fora do período", () => {
+  const note = (iso: string) => promoNote(promo, new Date(iso), ZONE);
+
+  expect(note("2026-12-20T12:00:00Z")).toBe("Promoção começa em 24/12, 18:00");
+  expect(note("2026-12-25T12:00:00Z")).toBeNull();
+  expect(note("2027-01-02T12:00:00Z")).toBe(
+    "Promoção terminou em 26/12/2026, 18:00",
+  );
+});
+
+test("groupByCategory: ordem das categorias, sem as vazias, com busca", () => {
+  const category = (id: string, name: string) => ({
+    id,
+    slug: id,
+    name,
+    description: "",
+    sceneId: sceneIds[0],
+    isActive: true,
+    productCount: 0,
+    slideCount: 0,
+  });
+  const categories = [
+    category("b", "Bebidas"),
+    category("v", "Vazia"),
+    category("l", "Lanches"),
+  ];
+  const products = [
+    { ...product, id: "1", name: "X-Salada", categoryId: "l" },
+    { ...product, id: "2", name: "Água", categoryId: "b" },
+  ];
+  const ids = (query?: string) =>
+    groupByCategory(categories, products, query).map(
+      ({ category }) => category.id,
+    );
+
+  expect(ids()).toEqual(["b", "l"]);
+  expect(ids("agua")).toEqual(["b"]);
+  expect(ids("lanch")).toEqual(["l"]);
+  expect(ids("pizza")).toEqual([]);
+});
+
+test("foundText", () => {
+  expect(foundText(0)).toBe("Nenhum produto encontrado");
+  expect(foundText(1)).toBe("1 produto encontrado");
+  expect(foundText(2)).toBe("2 produtos encontrados");
 });

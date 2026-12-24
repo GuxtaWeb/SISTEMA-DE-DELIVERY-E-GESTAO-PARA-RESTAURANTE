@@ -1,6 +1,7 @@
 import { toLocalInput } from "@/lib/calculations/local-time";
+import { matchesSearch, searchText } from "@/lib/catalog/search";
 import { PRODUCT_NAME_MAX, type ProductForm } from "@/lib/validations/product";
-import type { PanelProduct } from "@/types/panel";
+import type { PanelCategory, PanelProduct } from "@/types/panel";
 
 /* As contas e os textos das telas de produto, sem navegador. */
 
@@ -48,4 +49,82 @@ export function copyName(name: string): string {
     letters.pop();
   }
   return `${letters.join("").trimEnd()}${suffix}`;
+}
+
+export type PromoState = "none" | "upcoming" | "running" | "ended";
+
+/** A mesma regra da loja: vale do início, inclusive, até o fim, exclusive. */
+export function promoState(
+  product: Pick<
+    PanelProduct,
+    "promoPriceCents" | "promoStartsAt" | "promoEndsAt"
+  >,
+  now: Date,
+): PromoState {
+  const { promoPriceCents, promoStartsAt, promoEndsAt } = product;
+  if (promoPriceCents === null) return "none";
+  if (promoEndsAt && now.getTime() >= Date.parse(promoEndsAt)) return "ended";
+  if (promoStartsAt && now.getTime() < Date.parse(promoStartsAt)) {
+    return "upcoming";
+  }
+  return "running";
+}
+
+/** "24/12, 18:00" de "AAAA-MM-DDTHH:mm"; o ano só entra quando não é o atual. */
+function dateText(local: string, nowLocal: string): string {
+  const [date, time] = local.split("T");
+  const [year, month, day] = date.split("-");
+  const inYear = nowLocal.startsWith(year) ? "" : `/${year}`;
+  return `${day}/${month}${inYear}, ${time}`;
+}
+
+/** A linha sobre a promoção que não está valendo, no fuso do restaurante. */
+export function promoNote(
+  product: PanelProduct,
+  now: Date,
+  timeZone: string,
+): string | null {
+  const state = promoState(product, now);
+  if (state === "none" || state === "running") return null;
+
+  const at = (state === "upcoming"
+    ? product.promoStartsAt
+    : product.promoEndsAt)!;
+  const text = dateText(
+    toLocalInput(at, timeZone),
+    toLocalInput(now.toISOString(), timeZone),
+  );
+  return state === "upcoming"
+    ? `Promoção começa em ${text}`
+    : `Promoção terminou em ${text}`;
+}
+
+export type ProductGroup = {
+  category: PanelCategory;
+  products: PanelProduct[];
+};
+
+/** Por categoria, na ordem delas; a que não sobra com produto não aparece. */
+export function groupByCategory(
+  categories: readonly PanelCategory[],
+  products: readonly PanelProduct[],
+  query = "",
+): ProductGroup[] {
+  return categories
+    .map((category) => ({
+      category,
+      products: products.filter(
+        (product) =>
+          product.categoryId === category.id &&
+          matchesSearch(searchText([product.name, category.name]), query),
+      ),
+    }))
+    .filter((group) => group.products.length > 0);
+}
+
+export function foundText(count: number): string {
+  if (count === 0) return "Nenhum produto encontrado";
+  return count === 1
+    ? "1 produto encontrado"
+    : `${count} produtos encontrados`;
 }
