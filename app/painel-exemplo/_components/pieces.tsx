@@ -20,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { TextAreaField } from "@/components/ui/textarea-field";
 import wrap from "@/components/ui/wrap.module.css";
 import type { SendPhoto } from "@/lib/photos/photo-upload";
+import { sendPhotoTo } from "@/lib/photos/send-photo";
 
 const CATEGORIES = [
   { value: "pratos", label: "Pratos feitos" },
@@ -33,6 +34,7 @@ const UPLOADS = [
   { value: "slow", label: "Envio demorado" },
   { value: "silent", label: "Sem andamento" },
   { value: "fail", label: "Envio que falha" },
+  { value: "real", label: "Envio de verdade (precisa ter entrado)" },
 ] as const;
 
 type Upload = (typeof UPLOADS)[number]["value"];
@@ -178,7 +180,8 @@ export function Pieces() {
     defaultValues: START,
   });
   const { errors, isDirty, isSubmitting } = formState;
-  const upload = fakeUpload(uploadMode);
+  const upload =
+    uploadMode === "real" ? sendPhotoTo("produtos") : fakeUpload(uploadMode);
   const countSending = (isBusy: boolean) =>
     setSending((count) => count + (isBusy ? 1 : -1));
   // O pedido de esperar sai sozinho quando o último envio acaba.
@@ -223,7 +226,7 @@ export function Pieces() {
       >
         <FormCard
           title="Simulação"
-          description="Vale para este exemplo. Nada é gravado."
+          description="Vale para este exemplo. Só o envio de verdade grava a foto."
         >
           <Switch
             label="Salvar e apagar falham"

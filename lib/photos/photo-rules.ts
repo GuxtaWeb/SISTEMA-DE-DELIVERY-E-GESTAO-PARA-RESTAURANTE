@@ -16,6 +16,14 @@ export class NotAPhotoError extends Error {
   }
 }
 
+/** O servidor recusou e disse por quê: o texto aparece, e dá para tentar de novo. */
+export class SendRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SendRefusedError";
+  }
+}
+
 export function targetSize(width: number, height: number, maxSide: number) {
   const scale = Math.min(1, maxSide / Math.max(width, height));
   return {
