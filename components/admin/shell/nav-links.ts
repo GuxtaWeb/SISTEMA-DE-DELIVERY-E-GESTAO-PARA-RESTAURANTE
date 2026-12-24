@@ -6,6 +6,7 @@ import {
   Store,
   Tags,
   Truck,
+  Users,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
@@ -32,6 +33,7 @@ export const navGroups: NavGroup[] = [
         icon: ClipboardList,
         isMain: true,
       },
+      { href: "/admin/clientes", label: "Clientes", icon: Users },
     ],
   },
   {

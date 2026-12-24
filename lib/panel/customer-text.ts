@@ -1,0 +1,40 @@
+import { CUSTOMERS_PER_PAGE } from "@/lib/validations/customers";
+import { maskCep } from "@/lib/utils/masks";
+import type { Address } from "@/types/checkout";
+
+export function orderCountText(count: number): string {
+  if (count === 0) return "Nenhum pedido";
+  return count === 1 ? "1 pedido" : `${count} pedidos`;
+}
+
+/** "24/12/2026", no fuso do restaurante. */
+export function formatDay(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(Date.parse(iso));
+}
+
+export const pageCount = (total: number) =>
+  Math.max(1, Math.ceil(total / CUSTOMERS_PER_PAGE));
+
+/** O que se diz depois de buscar ou de trocar de página. */
+export function foundText(total: number, search: string, page: number): string {
+  if (total === 0) return search ? "Nenhum cliente achado." : "";
+  const noun = total === 1 ? "cliente" : "clientes";
+  const found = search ? (total === 1 ? " achado" : " achados") : "";
+  const pages = pageCount(total);
+  const where = pages > 1 ? `, página ${page} de ${pages}` : "";
+  return `${total} ${noun}${found}${where}`;
+}
+
+export function addressText(address: Address): string {
+  const { street, number, complement, neighborhood, reference } = address;
+  const line = [street, number, complement, neighborhood]
+    .filter(Boolean)
+    .join(", ");
+  const full = `${line}, CEP ${maskCep(address.cep)}`;
+  return reference ? `${full}. Referência: ${reference}` : full;
+}
