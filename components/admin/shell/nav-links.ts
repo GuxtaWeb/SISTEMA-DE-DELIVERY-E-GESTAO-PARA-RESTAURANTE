@@ -1,4 +1,5 @@
 import {
+  BadgePercent,
   ClipboardList,
   Clock,
   CreditCard,
@@ -49,6 +50,7 @@ export const navGroups: NavGroup[] = [
         icon: Tags,
         isMain: true,
       },
+      { href: "/admin/promocoes", label: "Promoções", icon: BadgePercent },
     ],
   },
   {

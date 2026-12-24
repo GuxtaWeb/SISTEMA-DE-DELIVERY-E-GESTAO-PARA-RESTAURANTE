@@ -53,6 +53,8 @@ export type PanelProduct = {
   isBestSeller: boolean;
   /** Na ordem em que aparecem. */
   groupIds: string[];
+  /** O que o combo reúne, na ordem; vazio no produto simples. */
+  comboItems: { productId: string; quantity: number }[];
   /** Combos de que faz parte. */
   comboNames: string[];
   /** Slides do banner que levam a ele. */

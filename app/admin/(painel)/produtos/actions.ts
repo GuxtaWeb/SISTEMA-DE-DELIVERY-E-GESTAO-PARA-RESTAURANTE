@@ -3,25 +3,28 @@
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { cacheTags } from "@/config/cache-tags";
-import { toInstant } from "@/lib/calculations/local-time";
-import { freeSlug, toSlug } from "@/lib/catalog/slug";
 import { copyName, inComboText } from "@/lib/panel/products";
 import { productSchema, type ProductForm } from "@/lib/validations/product";
+import {
+  answer,
+  EMPTY_PERIOD,
+  insertMenuItem,
+  isEmptyPeriod,
+  menuRefusal,
+  toMenuRow,
+  type MenuRow,
+} from "@/services/panel-menu-item";
 import { INVALID_INPUT, savePanel } from "@/services/panel-save";
 import { confirmPhoto, removeOldPhoto } from "@/services/photos";
 import type { createClient } from "@/lib/supabase/server";
-import type { Json, Tables } from "@/types/database";
+import type { Json } from "@/types/database";
 import type { SaveResult } from "@/types/panel";
 
 type Client = Awaited<ReturnType<typeof createClient>>["supabase"];
 
 /** O que `save_product` recebe: todos os campos, menos o id e a ordem. */
-type ProductRow = Omit<
-  Tables<"products">,
-  "id" | "slug" | "kind" | "sort_order" | "created_at"
-> & { group_ids: string[] };
+type ProductRow = MenuRow & { group_ids: string[] };
 
-const SLUG_ATTEMPTS = 5;
 const GONE = "Este produto não existe mais. Recarregue a página.";
 const STALE = "A lista mudou em outro aparelho. Recarregue a página.";
 
@@ -32,101 +35,35 @@ function saved() {
   return { ok: true as const, data: null };
 }
 
-/** Os textos de data viram instantes no fuso do restaurante. */
 async function toRow(supabase: Client, form: ProductForm): Promise<ProductRow> {
-  const { photo, promoPriceCents } = form;
-  let starts: string | null = null;
-  let ends: string | null = null;
-
-  if (promoPriceCents !== null && (form.promoStartsAt || form.promoEndsAt)) {
-    const { data, error } = await supabase
-      .from("restaurant_settings")
-      .select("time_zone")
-      .single();
-    if (error) throw error;
-    const instant = (local: string) =>
-      local ? toInstant(local, data.time_zone).toISOString() : null;
-    starts = instant(form.promoStartsAt);
-    ends = instant(form.promoEndsAt);
-  }
-
-  return {
-    category_id: form.categoryId,
-    name: form.name,
-    description: form.description,
-    image_path: photo?.path ?? null,
-    image_width: photo?.width ?? null,
-    image_height: photo?.height ?? null,
-    is_active: form.isActive,
-    is_available: form.isAvailable,
-    is_featured: form.isFeatured,
-    is_best_seller: form.isBestSeller,
-    scene: form.sceneId,
-    price_cents: form.priceCents,
-    promo_price_cents: promoPriceCents,
-    promo_starts_at: starts,
-    promo_ends_at: ends,
-    badge: form.badge || null,
-    group_ids: form.groupIds,
-  };
+  return { ...(await toMenuRow(supabase, form)), group_ids: form.groupIds };
 }
-
-/** Horas que não existem podem juntar o início e o fim: confere nos instantes. */
-const isEmptyPeriod = ({ promo_starts_at: from, promo_ends_at: to }: ProductRow) =>
-  from !== null && to !== null && Date.parse(to) <= Date.parse(from);
-
-const EMPTY_PERIOD = {
-  ok: false as const,
-  error: "O fim precisa ser depois do início",
-  field: "promoEndsAt" as const,
-};
 
 const save = (supabase: Client, product: Record<string, Json>) =>
   supabase.rpc("save_product", { product });
 
 /** O erro do banco como texto da tela; o que não for conhecido é lançado. */
 function refusal(error: { code?: string; message: string }) {
-  const answer = (error: string, field?: keyof ProductForm) => ({
-    ok: false as const,
-    error,
-    ...(field && { field }),
-  });
-
+  const known = menuRefusal(error);
+  if (known) return known;
   if (error.code === "P0002") return answer(GONE);
   if (error.code === "23503") {
-    return error.message.includes("category_id")
-      ? answer("Esta categoria não existe mais. Escolha outra.", "categoryId")
-      : answer("Um dos grupos de opções não existe mais. Recarregue a página.", "groupIds");
-  }
-  if (error.code === "23514" && error.message.includes("promo")) {
-    return answer("Confira o preço promocional e as datas", "promoPriceCents");
+    return answer(
+      "Um dos grupos de opções não existe mais. Recarregue a página.",
+      "groupIds",
+    );
   }
   throw error;
 }
 
 /** Grava um produto novo, no fim da ordem, com o endereço tirado do nome. */
-async function insertProduct(supabase: Client, row: ProductRow) {
-  const base = toSlug(row.name) || "produto";
-  // Só os parecidos: a lista toda passaria do limite de linhas da API.
-  const current = await supabase
-    .from("products")
-    .select("slug")
-    .like("slug", `${base}%`);
-  if (current.error) throw current.error;
-  const taken = current.data.map(({ slug }) => slug);
-
-  for (let attempt = 1; ; attempt++) {
-    const slug = freeSlug(base, taken, "produto");
-    const { data, error } = await save(supabase, { ...row, slug });
-    if (!error) {
-      updateTag(cacheTags.catalog);
-      return { ok: true as const, data: { id: data } };
-    }
-    // 23505: outra pessoa pegou o endereço entre a leitura e a gravação.
-    if (error.code !== "23505" || attempt === SLUG_ATTEMPTS) return refusal(error);
-    taken.push(slug);
-  }
-}
+const insertProduct = (supabase: Client, row: ProductRow) =>
+  insertMenuItem(
+    supabase,
+    { name: row.name, fallback: "produto" },
+    (slug) => save(supabase, { ...row, slug }),
+    refusal,
+  );
 
 export async function createProduct(
   input: ProductForm,

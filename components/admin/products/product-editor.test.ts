@@ -41,6 +41,7 @@ const product: PanelProduct = {
   isFeatured: false,
   isBestSeller: false,
   groupIds: [],
+  comboItems: [],
   comboNames: [],
   slideCount: 0,
 };

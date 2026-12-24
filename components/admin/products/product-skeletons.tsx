@@ -1,9 +1,11 @@
 /** A mesma forma das telas, para nada pular quando os dados chegam. */
-export function ProductListSkeleton() {
+export function ProductListSkeleton({
+  label = "Carregando os produtos",
+}) {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-2 p-[min(0.75rem,4vw)]">
       <p role="status" className="sr-only">
-        Carregando os produtos
+        {label}
       </p>
       <span aria-hidden="true" className="h-12 rounded-md bg-muted" />
       {[0, 1, 2].map((row) => (
@@ -23,11 +25,11 @@ export function ProductListSkeleton() {
   );
 }
 
-export function ProductFormSkeleton() {
+export function ProductFormSkeleton({ label = "Carregando o produto" }) {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 p-[min(0.75rem,4vw)]">
       <p role="status" className="sr-only">
-        Carregando o produto
+        {label}
       </p>
       <span aria-hidden="true" className="h-11 w-48 rounded-md bg-muted" />
       <span aria-hidden="true" className="h-96 rounded-lg border bg-card" />

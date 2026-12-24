@@ -25,6 +25,7 @@ const row = (changes: Partial<PanelProductRow>): PanelProductRow => ({
   created_at: "2026-01-01T00:00:00+00:00",
   product_option_group_links: [],
   combo_items: [],
+  items: [],
   featured_slides: [{ count: 0 }],
   ...changes,
 });
@@ -35,9 +36,21 @@ test("ordena produtos e grupos, nomeia os combos e trata foto e datas sem fim", 
     sort_order,
     created_at: "2026-01-01T00:00:00+00:00",
   });
+  const item = (product_id: string, sort_order: number) => ({
+    product_id,
+    quantity: sort_order + 1,
+    sort_order,
+    created_at: "2026-01-01T00:00:00+00:00",
+  });
   const [first, second] = toPanelProducts(
     [
-      row({ id: "k", kind: "combo", name: "Combo", sort_order: 2 }),
+      row({
+        id: "k",
+        kind: "combo",
+        name: "Combo",
+        sort_order: 2,
+        items: [item("z", 1), item("a", 0)],
+      }),
       row({
         image_path: "produtos/a b.webp",
         image_width: 1,
@@ -67,5 +80,14 @@ test("ordena produtos e grupos, nomeia os combos e trata foto e datas sem fim", 
     comboNames: ["Combo"],
     slideCount: 2,
   });
-  expect(second).toMatchObject({ id: "k", photo: null, comboNames: [] });
+  expect(first.comboItems).toEqual([]);
+  expect(second).toMatchObject({
+    id: "k",
+    photo: null,
+    comboNames: [],
+    comboItems: [
+      { productId: "a", quantity: 1 },
+      { productId: "z", quantity: 2 },
+    ],
+  });
 });
