@@ -1,4 +1,5 @@
 import type { SceneId } from "@/lib/scenes/scenes";
+import type { OptionGroupKind } from "./catalog";
 import type { Cents } from "./order";
 
 /**
@@ -56,4 +57,24 @@ export type PanelProduct = {
   comboNames: string[];
   /** Slides do banner que levam a ele. */
   slideCount: number;
+};
+
+export type PanelOption = {
+  id: string;
+  name: string;
+  priceCents: Cents;
+  maxQuantity: number;
+  isAvailable: boolean;
+  photo: (PhotoRef & { src: string }) | null;
+};
+
+export type PanelOptionGroup = {
+  id: string;
+  name: string;
+  kind: OptionGroupKind;
+  minSelect: number;
+  maxSelect: number;
+  options: PanelOption[];
+  /** Quem usa o grupo, combos também, na ordem da lista. */
+  products: { id: string; name: string }[];
 };
