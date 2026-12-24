@@ -21,12 +21,12 @@ import {
 } from "@/app/admin/(painel)/pedidos/actions";
 import { setModeAction } from "@/app/admin/(painel)/configuracoes/actions";
 import { leaveGuard } from "@/components/admin/leave-guard";
-import { attempt as trySave } from "@/components/admin/settings/attempt";
 import { readSeenUpTo, saveSeenUpTo } from "@/lib/orders/arrivals";
 import { confirmChange } from "@/lib/orders/confirm-change";
 import { createFeed, SessionLostError } from "@/lib/orders/feed";
 import { loadOrders } from "@/lib/orders/load";
 import { unsavedStore } from "@/lib/orders/unsaved";
+import { trySave } from "@/lib/panel/save";
 import { listen } from "@/lib/supabase/browser";
 import { goToLogin, markPanel } from "@/lib/utils/panel-exit";
 import { getRealtimeToken } from "@/services/realtime-token";

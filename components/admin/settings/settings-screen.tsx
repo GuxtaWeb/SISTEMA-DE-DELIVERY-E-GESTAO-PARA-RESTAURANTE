@@ -4,17 +4,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, type ChangeEvent } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormCard, PanelForm } from "@/components/admin/form";
+import { PhotoField } from "@/components/admin/photo-field";
 import { Field } from "@/components/ui/field";
 import { notify } from "@/components/ui/notices";
 import { Switch } from "@/components/ui/switch";
 import { TextAreaField } from "@/components/ui/textarea-field";
+import { trySave } from "@/lib/panel/save";
+import { sendPhotoTo } from "@/lib/photos/send-photo";
 import { applyMask } from "@/lib/utils/apply-mask";
 import { maskPhone } from "@/lib/utils/masks";
 import { formatPhone } from "@/lib/utils/phone";
+import { PHOTO_MISSING } from "@/lib/validations/photo";
 import { settingsLimits, settingsSchema } from "@/lib/validations/settings";
 import type { SaveResult } from "@/types/panel";
 import type { SettingsForm } from "@/types/settings";
-import { attempt } from "./attempt";
 
 type Props = {
   initial: SettingsForm;
@@ -30,6 +33,19 @@ const shown = (values: SettingsForm): SettingsForm => ({
   whatsapp: formatPhone(values.whatsapp),
 });
 
+/** O que se mexeu enquanto a ação gravava o que foi mandado. */
+export function changedWhileSaving(
+  now: SettingsForm,
+  sent: SettingsForm,
+): (keyof SettingsForm)[] {
+  return (Object.keys(now) as (keyof SettingsForm)[]).filter((key) =>
+    // A foto é um objeto, e o que foi mandado é uma cópia: vale o caminho.
+    key === "logo"
+      ? now.logo?.path !== sent.logo?.path
+      : now[key] !== sent[key],
+  );
+}
+
 /** 0800 não tem DDD: a máscara o estragaria. */
 function maskTyped({ target }: ChangeEvent<HTMLInputElement>) {
   if (!target.value.startsWith("0")) applyMask(target, maskPhone);
@@ -37,6 +53,10 @@ function maskTyped({ target }: ChangeEvent<HTMLInputElement>) {
 
 export function SettingsScreen({ initial, save }: Props) {
   const [error, setError] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
+  const [isWaiting, setIsWaiting] = useState(false);
+  // O pedido de esperar sai sozinho quando o envio acaba.
+  if (isWaiting && !isSending) setIsWaiting(false);
   const {
     register,
     control,
@@ -55,7 +75,8 @@ export function SettingsScreen({ initial, save }: Props) {
 
   const submit = handleSubmit(async (sent) => {
     setError(null);
-    const result = await attempt(() => save(sent));
+    if (isSending) return setIsWaiting(true);
+    const result = await trySave(() => save(sent));
     if (!result.ok) {
       const { field } = result;
       // Campo escondido ou sem foco: o motivo vai para a barra.
@@ -70,11 +91,9 @@ export function SettingsScreen({ initial, save }: Props) {
     }
     const now = getValues();
     reset(shown(result.data));
-    // O que se digitou enquanto salvava continua, como não salvo.
-    for (const key of Object.keys(now) as (keyof SettingsForm)[]) {
-      if (now[key] !== sent[key]) {
-        setValue(key, now[key], { shouldDirty: true });
-      }
+    // O que se mexeu enquanto salvava continua, como não salvo.
+    for (const key of changedWhileSaving(now, sent)) {
+      setValue(key, now[key], { shouldDirty: true });
     }
     notify.saved("Restaurante salvo");
   });
@@ -84,14 +103,31 @@ export function SettingsScreen({ initial, save }: Props) {
       onSubmit={submit}
       isDirty={isDirty}
       isSaving={isSubmitting}
-      error={error}
+      error={isWaiting ? "Espere a foto terminar de enviar." : error}
       onDiscard={() => {
         setError(null);
         reset();
       }}
     >
       <FormCard title="Seu restaurante">
-        {/* O logotipo entra aqui: PhotoField shape="logo". */}
+        <Controller
+          control={control}
+          name="logo"
+          render={({ field }) => (
+            <PhotoField
+              ref={field.ref}
+              label="Logotipo"
+              hint="De preferência sem fundo. Aparece no alto da loja."
+              shape="logo"
+              // Foto guardada com medida estranha não pode barrar em silêncio.
+              error={errors.logo && (errors.logo.message ?? PHOTO_MISSING)}
+              value={field.value}
+              onChange={field.onChange}
+              upload={sendPhotoTo("marca")}
+              onBusyChange={setIsSending}
+            />
+          )}
+        />
         <Field
           label="Nome"
           hint="Aparece no alto e no rodapé da loja e no título das páginas."

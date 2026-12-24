@@ -10,11 +10,11 @@ import { Field } from "@/components/ui/field";
 import { notify } from "@/components/ui/notices";
 import wrap from "@/components/ui/wrap.module.css";
 import { copyDay, findShiftProblems } from "@/lib/calculations/week";
+import { trySave } from "@/lib/panel/save";
 import { DAY_NAMES, describeShiftEnd } from "@/lib/restaurant/hours-text";
 import { announce } from "@/lib/utils/announce";
 import type { SaveResult } from "@/types/panel";
 import type { Shift, Weekday } from "@/types/restaurant";
-import { attempt } from "./attempt";
 import { addRow, toRows, toShifts, WEEK_ORDER, type Row } from "./week-rows";
 
 type Props = {
@@ -63,7 +63,7 @@ export function HoursScreen({ initial, save }: Props) {
       return;
     }
     setIsSaving(true);
-    const result = await attempt(() => save(shifts));
+    const result = await trySave(() => save(shifts));
     setIsSaving(false);
     if (!result.ok) return setError(result.error);
 
