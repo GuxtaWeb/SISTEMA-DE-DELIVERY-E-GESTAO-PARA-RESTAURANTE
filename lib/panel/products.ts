@@ -128,3 +128,10 @@ export function foundText(count: number): string {
     ? "1 produto encontrado"
     : `${count} produtos encontrados`;
 }
+
+export function productSlidesGoneText(count: number): string | null {
+  if (count === 0) return null;
+  return count === 1
+    ? "1 slide do banner que leva a ele perde o destino."
+    : `${count} slides do banner que levam a ele perdem o destino.`;
+}

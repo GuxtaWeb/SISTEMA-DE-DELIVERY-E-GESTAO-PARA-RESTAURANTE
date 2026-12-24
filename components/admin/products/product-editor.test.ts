@@ -1,0 +1,75 @@
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { expect, test, vi } from "vitest";
+import { sceneIds } from "@/lib/scenes/scenes";
+import type { PanelProduct } from "@/types/panel";
+import { ProductEditor } from "./product-editor";
+
+vi.mock("@/app/admin/(painel)/produtos/actions", () => ({}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}), notFound: vi.fn() }));
+
+const categories = [
+  {
+    id: "c",
+    slug: "lanches",
+    name: "Lanches",
+    description: "",
+    sceneId: sceneIds[0],
+    isActive: true,
+    productCount: 1,
+    slideCount: 0,
+  },
+];
+
+const product: PanelProduct = {
+  id: "p",
+  slug: "x",
+  kind: "simple",
+  categoryId: "c",
+  name: "X-Salada",
+  description: "Pão",
+  sceneId: null,
+  photo: null,
+  priceCents: 2000,
+  promoPriceCents: null,
+  promoStartsAt: null,
+  promoEndsAt: null,
+  badge: null,
+  isActive: true,
+  isAvailable: true,
+  isFeatured: false,
+  isBestSeller: false,
+  groupIds: [],
+  comboNames: [],
+  slideCount: 0,
+};
+
+const render = (value?: PanelProduct) =>
+  renderToString(
+    createElement(ProductEditor, {
+      product: value,
+      categories,
+      timeZone: "America/Sao_Paulo",
+    }),
+  );
+
+test("o produto novo vem com os cartões, sem apagar", () => {
+  const html = render();
+
+  for (const title of ["O produto", "Preço", "No cardápio"]) {
+    expect(html).toContain(`>${title}</h2>`);
+  }
+  expect(html).not.toContain("Apagar produto");
+});
+
+test("em combo, apagar dá lugar ao motivo", () => {
+  expect(render(product)).toContain("Apagar produto</button>");
+  const html = render({ ...product, comboNames: ["Família"] });
+  expect(html).toContain("Faz parte do combo Família");
+  expect(html).not.toContain("Apagar produto</button>");
+});
+
+test("o visual próprio abre a escolha", () => {
+  expect(render(product)).not.toContain("<fieldset");
+  expect(render({ ...product, sceneId: sceneIds[1] })).toContain("<fieldset");
+});

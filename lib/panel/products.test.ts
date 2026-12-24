@@ -8,6 +8,7 @@ import {
   groupByCategory,
   inComboText,
   productFormOf,
+  productSlidesGoneText,
   promoNote,
   promoState,
 } from "./products";
@@ -135,4 +136,14 @@ test("foundText", () => {
   expect(foundText(0)).toBe("Nenhum produto encontrado");
   expect(foundText(1)).toBe("1 produto encontrado");
   expect(foundText(2)).toBe("2 produtos encontrados");
+});
+
+test("productSlidesGoneText: nada, singular e plural", () => {
+  expect(productSlidesGoneText(0)).toBeNull();
+  expect(productSlidesGoneText(1)).toBe(
+    "1 slide do banner que leva a ele perde o destino.",
+  );
+  expect(productSlidesGoneText(3)).toBe(
+    "3 slides do banner que levam a ele perdem o destino.",
+  );
 });
