@@ -57,10 +57,12 @@ export function Logo({ brand, className = "text-2xl", fits }: Props) {
       {lines.length > 1 && <span className="sr-only">{name}</span>}
       <span
         aria-hidden={lines.length > 1 || undefined}
-        className="text-[min(1em,calc((var(--logo-room,14em)-var(--logo-extra))/var(--widest)))] leading-[1.1] whitespace-nowrap"
+        className="text-[min(var(--tallest),calc((var(--logo-room,14em)-var(--logo-extra))/var(--widest)))] leading-[1.1] whitespace-nowrap"
         style={
           {
             "--widest": widest.toFixed(2),
+            // Três linhas inteiras passariam da altura do cabeçalho.
+            "--tallest": lines.length > 2 ? "0.75em" : "1em",
             // O que o logotipo passa da largura do símbolo.
             "--logo-extra": `${logo ? Math.max(0, Math.min(2 * ratio, 3.2) - 1.7).toFixed(2) : 0}em`,
           } as CSSProperties

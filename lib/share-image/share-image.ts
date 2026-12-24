@@ -277,6 +277,9 @@ function drawStamp({ href, plate }: Stamp, { x, y, width, height }: Box) {
     <g clip-path="url(#logo)">${back}<image href="${href}" x="${x + pad}" y="${y + pad}" width="${width - 2 * pad}" height="${height - 2 * pad}"/></g>`;
 }
 
+/** Letras que a arte não tem e em que o traço não é um acento que se separe. */
+const PLAIN: Record<string, string> = { Ł: "L", ł: "l", Đ: "D", đ: "d" };
+
 /** Letra acentuada que a arte não tem perde o acento; o resto sem saída some. */
 function drawable(name: string): string {
   const has = (character: string) => Object.hasOwn(letters, character);
@@ -284,7 +287,7 @@ function drawable(name: string): string {
     .map((character) => {
       if (/\s/.test(character)) return " ";
       if (has(character)) return character;
-      const plain = character.normalize("NFD")[0];
+      const plain = PLAIN[character] ?? character.normalize("NFD")[0];
       return has(plain) ? plain : "";
     })
     .join("")

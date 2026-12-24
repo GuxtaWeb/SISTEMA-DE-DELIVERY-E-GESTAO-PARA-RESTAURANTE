@@ -169,6 +169,12 @@ test("acento que a arte não tem cai; o resto sem saída some", () => {
   expect(drawEmptyStage("brasa", "Ŵok")).toBe(drawEmptyStage("brasa", "Wok"));
 });
 
+test("letra que não se separa do traço vira a letra comum", () => {
+  expect(drawEmptyStage("brasa", "Łódź đi")).toBe(
+    drawEmptyStage("brasa", "Lódz di"),
+  );
+});
+
 test("sem nenhuma letra para desenhar, só o símbolo, no centro", () => {
   const svg = drawEmptyStage("brasa", "🍲 鍋");
 

@@ -29,6 +29,18 @@ test("sem logotipo, o símbolo e o nome", () => {
   expect(html).not.toContain("<img");
 });
 
+test("três linhas encolhem para caber na altura do cabeçalho", () => {
+  const html = renderToString(
+    createElement(Logo, {
+      brand: { name: "Łódź Bistrô Chișinău", description: "", logo: null },
+      fits: 5,
+    }),
+  );
+
+  expect(html).toContain("--tallest:0.75em");
+  expect(render(null)).toContain("--tallest:1em");
+});
+
 test.each([
   ["quadrado", { width: 100, height: 100 }],
   ["em pé, 1:5", { width: 20, height: 100 }],

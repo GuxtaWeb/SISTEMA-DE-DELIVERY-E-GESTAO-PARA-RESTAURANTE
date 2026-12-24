@@ -13,8 +13,13 @@ export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === LOGIN) return NextResponse.next();
 
   const { response, isSignedOut } = await updateSession(request);
-  // POST é Server Action: desviar quebraria a resposta que ela mesma dá.
-  if (!isSignedOut || !["GET", "HEAD"].includes(request.method)) return response;
+  if (!isSignedOut) return response;
+  // POST é Server Action: desviar quebraria a resposta que ela mesma dá. E o
+  // Set-Cookie faria o Next redesenhar o painel, que desviaria por cima do que
+  // foi digitado. Ela já recebe a sessão limpa; a próxima visita limpa o cookie.
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return NextResponse.next({ request });
+  }
 
   const redirect = NextResponse.redirect(new URL(LOGIN, request.url));
   for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);

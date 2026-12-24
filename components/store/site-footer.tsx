@@ -75,7 +75,7 @@ export function SiteFooter({ restaurant, categories }: Props) {
         className="@container flex items-end justify-center overflow-hidden px-[4cqw]"
       >
         <p
-          className="-mb-[0.16em] flex items-center gap-[0.16em] font-display text-[calc(76cqw/var(--name))] leading-[1.05] whitespace-nowrap text-scene-backdrop"
+          className={`${/[gjpqyçşșţț,;]/i.test(lines.at(-1) ?? "") ? "" : "-mb-[0.16em]"} flex items-center gap-[0.16em] font-display text-[calc(76cqw/var(--name))] leading-[1.05] whitespace-nowrap text-scene-backdrop`}
           style={
             {
               // O nome ocupa a largura toda, seja qual for o tamanho dele.
