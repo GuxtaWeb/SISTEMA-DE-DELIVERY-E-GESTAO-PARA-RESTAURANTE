@@ -19,20 +19,28 @@ type Params = PageProps<"/admin/produtos/[id]">["params"];
 
 export default async function EditProductPage({
   params,
+  searchParams,
 }: PageProps<"/admin/produtos/[id]">) {
   await requireAdmin();
 
   return (
     <AdminPage title="Editar produto">
       <Suspense fallback={<ProductFormSkeleton />}>
-        <Editor params={params} />
+        <Editor params={params} searchParams={searchParams} />
       </Suspense>
     </AdminPage>
   );
 }
 
-async function Editor({ params }: { params: Params }) {
+async function Editor({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: PageProps<"/admin/produtos/[id]">["searchParams"];
+}) {
   const { id } = await params;
+  const { copia } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
   const { products, categories, optionGroups, timeZone } =
     await readPanelProducts();
@@ -58,6 +66,7 @@ async function Editor({ params }: { params: Params }) {
       categories={categories}
       optionGroups={optionGroups}
       timeZone={timeZone}
+      isCopy={copia !== undefined}
     />
   );
 }

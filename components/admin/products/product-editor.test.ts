@@ -79,6 +79,20 @@ test("a promoção só abre os campos quando há preço promocional", () => {
   expect(html).toContain('type="datetime-local"');
 });
 
+test("a prévia é inerte, sem link para a loja, e avisa se está escondido", () => {
+  const html = render({ ...product, isActive: false });
+
+  expect(html).toContain("Como sai na loja");
+  expect(html).toContain("Escondido: os clientes não veem");
+  expect(html).toContain('inert=""');
+  expect(html).not.toContain('href="/produto/');
+});
+
+test("duplicar só existe no produto salvo", () => {
+  expect(render(product)).toContain("Duplicar produto");
+  expect(render()).not.toContain("Duplicar produto");
+});
+
 test("o visual próprio abre a escolha", () => {
   expect(render(product)).not.toContain("<fieldset");
   expect(render({ ...product, sceneId: sceneIds[1] })).toContain("<fieldset");

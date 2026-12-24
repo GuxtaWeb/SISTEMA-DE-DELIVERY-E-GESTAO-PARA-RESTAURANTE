@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { ScenePot } from "@/components/admin/scene-field";
+import { SortableList } from "@/components/admin/sortable-list";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { notify } from "@/components/ui/notices";
@@ -19,9 +20,11 @@ import wrap from "@/components/ui/wrap.module.css";
 import {
   setProductAvailable,
   setProductVisible,
+  sortProducts,
 } from "@/app/admin/(painel)/produtos/actions";
 import { useMinute } from "@/hooks/use-minute";
 import { formatBRL } from "@/lib/calculations/money";
+import { orderByIds } from "@/lib/panel/categories";
 import {
   foundText,
   groupByCategory,
@@ -35,9 +38,12 @@ type Flag = "isAvailable" | "isActive";
 
 type Row = PanelProduct & { saving?: Partial<Record<Flag, boolean>> };
 
-type Change = { id: string; flag: Flag; value: boolean };
+type Change = { ids: string[] } | { id: string; flag: Flag; value: boolean };
 
-function change(rows: Row[], { id, flag, value }: Change): Row[] {
+function change(rows: Row[], next: Change): Row[] {
+  // Só os ids de uma categoria: as outras ficam como estavam.
+  if ("ids" in next) return orderByIds(rows, next.ids);
+  const { id, flag, value } = next;
   return rows.map((row) =>
     row.id === id
       ? { ...row, [flag]: value, saving: { ...row.saving, [flag]: true } }
@@ -86,6 +92,18 @@ export function ProductList({ products, categories, timeZone, now }: Props) {
     });
   }
 
+  function reorder(ids: string[]) {
+    startTransition(async () => {
+      apply({ ids });
+      const result = await trySave(() => sortProducts(ids));
+      if (!result.ok) {
+        notify.failed(`A ordem não foi salva. ${result.error}`, {
+          onRetry: () => reorder(ids),
+        });
+      }
+    });
+  }
+
   if (categories.length === 0) {
     return (
       <Empty
@@ -121,7 +139,8 @@ export function ProductList({ products, categories, timeZone, now }: Props) {
     <div className="mx-auto flex max-w-2xl flex-col gap-4 p-[min(0.75rem,4vw)]">
       <p className="text-pretty text-muted-foreground">
         O que está esgotado só volta quando você desliga “Esgotado hoje”: não
-        volta sozinho no dia seguinte.
+        volta sozinho no dia seguinte. É nesta ordem que os produtos aparecem
+        na loja.
       </p>
       <div>
         <label htmlFor={searchId} className="mb-1.5 block font-semibold">
@@ -168,23 +187,42 @@ export function ProductList({ products, categories, timeZone, now }: Props) {
           </Button>
         </Empty>
       ) : (
-        groups.map(({ category, products }) => (
-          <CategorySection key={category.id} category={category}>
-            {products.map((product) => (
-              <li key={product.id}>
-                <ProductRow
-                  product={product}
-                  category={category}
-                  timeZone={timeZone}
-                  now={minute}
-                  onChange={(flag, value) =>
-                    setFlag(product.id, product.name, flag, value)
-                  }
+        groups.map(({ category, products }) => {
+          const row = (product: Row, isBare?: boolean) => (
+            <ProductRow
+              product={product}
+              category={category}
+              timeZone={timeZone}
+              now={minute}
+              isBare={isBare}
+              onChange={(flag, value) =>
+                setFlag(product.id, product.name, flag, value)
+              }
+            />
+          );
+
+          return (
+            <CategorySection key={category.id} category={category}>
+              {query.trim() ? (
+                // Na busca a lista é um recorte: não há ordem para arrastar.
+                <ul className="flex flex-col gap-2">
+                  {products.map((product) => (
+                    <li key={product.id}>{row(product)}</li>
+                  ))}
+                </ul>
+              ) : (
+                <SortableList
+                  label={`Produtos de ${category.name}`}
+                  items={products}
+                  getId={(product) => product.id}
+                  getLabel={(product) => product.name}
+                  onReorder={reorder}
+                  renderItem={(product) => row(product, true)}
                 />
-              </li>
-            ))}
-          </CategorySection>
-        ))
+              )}
+            </CategorySection>
+          );
+        })
       )}
     </div>
   );
@@ -229,7 +267,7 @@ function CategorySection({
           </p>
         )}
       </div>
-      <ul className="flex flex-col gap-2">{children}</ul>
+      {children}
     </section>
   );
 }
@@ -239,12 +277,15 @@ function ProductRow({
   category,
   timeZone,
   now,
+  isBare,
   onChange,
 }: {
   product: Row;
   category: PanelCategory;
   timeZone: string;
   now: Date;
+  /** Dentro da lista que arrasta, a moldura é dela. */
+  isBare?: boolean;
   onChange: (flag: Flag, value: boolean) => void;
 }) {
   const { id, kind, name, photo, sceneId, badge, saving } = product;
@@ -306,7 +347,9 @@ function ProductRow({
     <div
       role="group"
       aria-labelledby={nameId}
-      className="rounded-lg border bg-card p-3 text-card-foreground"
+      className={
+        isBare ? undefined : "rounded-lg border bg-card p-3 text-card-foreground"
+      }
     >
       {kind === "simple" ? (
         <Link

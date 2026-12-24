@@ -7,6 +7,8 @@ import {
   foundText,
   groupByCategory,
   inComboText,
+  previewLabel,
+  previewProduct,
   productFormOf,
   productSlidesGoneText,
   promoNote,
@@ -169,4 +171,73 @@ test("promoSummary: diz o que vai acontecer", () => {
     "Já terminou em 20/12, 10:00: os clientes veem o preço normal.",
   );
   expect(say(later, soon)).toBeNull();
+});
+
+const draft = {
+  ...productFormOf({ ...product, promoStartsAt: null }, ZONE),
+  hasPromo: true,
+};
+const context = {
+  categories: [],
+  groups: [],
+  nowLocal: "2026-12-24T12:00",
+};
+
+test("previewProduct: vazio ganha exemplo e preço inválido não quebra", () => {
+  const empty = previewProduct(
+    {
+      ...draft,
+      name: " ",
+      description: "",
+      photo: null,
+      priceCents: Number.NaN,
+    },
+    context,
+  );
+
+  expect(empty).toMatchObject({
+    name: "Nome do produto",
+    image: null,
+    priceCents: 0,
+    promoPriceCents: null,
+    sceneId: sceneIds[0],
+  });
+});
+
+test("previewProduct: promoção só quando vale agora, e tamanhos viram 'a partir de'", () => {
+  const promo = (changes: object) =>
+    previewProduct({ ...draft, ...changes }, context).promoPriceCents;
+
+  expect(promo({})).toBe(1500);
+  expect(promo({ hasPromo: false })).toBeNull();
+  expect(promo({ promoStartsAt: "2026-12-25T00:00" })).toBeNull();
+  expect(promo({ promoEndsAt: "2026-12-24T12:00" })).toBeNull();
+  expect(promo({ promoPriceCents: 2000 })).toBeNull();
+
+  const size = (id: string, priceCents: number) => ({
+    id,
+    name: id,
+    priceCents,
+    maxQuantity: 1,
+    isAvailable: true,
+    photo: null,
+  });
+  const group = {
+    id: "g",
+    name: "Tamanho",
+    kind: "size" as const,
+    minSelect: 1,
+    maxSelect: 1,
+    options: [size("P", 0), size("G", 500)],
+    products: [],
+  };
+  const withSizes = previewProduct(
+    { ...draft, groupIds: ["g", "sumiu"], isAvailable: false },
+    { ...context, groups: [group] },
+  );
+
+  expect(withSizes.optionGroups).toHaveLength(1);
+  expect(previewLabel(withSizes).replace(/\s/g, " ")).toBe(
+    "Prévia na loja: X-Salada, a partir de de R$ 20,00 por R$ 15,00, esgotado hoje",
+  );
 });

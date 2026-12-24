@@ -66,6 +66,13 @@ test("lista por categoria, com preço riscado e as duas chaves", () => {
   expect(html).not.toContain('href="/admin/produtos/k"');
 });
 
+test("cada categoria vem em uma lista que dá para reordenar", () => {
+  const html = render([product]);
+
+  expect(html).toContain('aria-label="Produtos de Lanches"');
+  expect(html).toContain('aria-label="Reordenar X-Salada"');
+});
+
 test("vazio sem categoria e vazio sem produto", () => {
   expect(render([], [])).toContain("Criar a primeira categoria");
   expect(render([])).toContain("Criar o primeiro produto");

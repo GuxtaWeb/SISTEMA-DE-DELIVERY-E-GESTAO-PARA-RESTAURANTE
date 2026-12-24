@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Copy, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
@@ -23,17 +23,15 @@ import wrap from "@/components/ui/wrap.module.css";
 import {
   createProduct,
   deleteProduct,
+  duplicateProduct,
   updateProduct,
 } from "@/app/admin/(painel)/produtos/actions";
 import { useMinute } from "@/hooks/use-minute";
-import {
-  isLocalDateTime,
-  toInstant,
-  toLocalInput,
-} from "@/lib/calculations/local-time";
-import { promoState } from "@/lib/panel/products";
+import { toLocalInput } from "@/lib/calculations/local-time";
+import { viewPrice } from "@/lib/catalog/price-view";
 import {
   inComboText,
+  previewProduct,
   productFormOf,
   productSlidesGoneText,
   promoSummary,
@@ -57,6 +55,7 @@ import type {
 import { GroupDialog, type GroupTarget } from "./group-dialog";
 import { GroupPicker } from "./group-picker";
 import { OptionsCard } from "./options-card";
+import { ProductPreview } from "./product-preview";
 
 const LIST = "/admin/produtos";
 
@@ -116,6 +115,8 @@ type Props = {
   categories: PanelCategory[];
   optionGroups: PanelOptionGroup[];
   timeZone: string;
+  /** Acabou de ser duplicado. */
+  isCopy?: boolean;
 };
 
 export function ProductEditor({
@@ -123,6 +124,7 @@ export function ProductEditor({
   categories,
   optionGroups,
   timeZone,
+  isCopy,
 }: Props) {
   const router = useRouter();
   const [isDone, setIsDone] = useState(false);
@@ -133,6 +135,7 @@ export function ProductEditor({
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const wasCreated = useRef(false);
+  const [isDuplicating, setIsDuplicating] = useState(false);
   const [editing, setEditing] = useState<GroupTarget | null>(null);
   const [isPicking, setIsPicking] = useState(false);
 
@@ -172,38 +175,20 @@ export function ProductEditor({
     name: ["hasPromo", "promoStartsAt", "promoEndsAt"],
   });
   const groupIds = useWatch({ control, name: "groupIds" });
-  const [priceCents, promoCents] = useWatch({
-    control,
-    name: ["priceCents", "promoPriceCents"],
-  });
   const now = useMinute();
   const summary =
     now && promoSummary(starts, ends, toLocalInput(now.toISOString(), timeZone));
   const categoryScene =
     categories.find((category) => category.id === categoryId)?.sceneId ??
     sceneIds[0];
-  const isValidPrice = (cents: number | null): cents is number =>
-    cents !== null && Number.isInteger(cents) && cents > 0;
+  const draft = useWatch({ control }) as Draft;
+  const preview = previewProduct(draft, {
+    categories,
+    groups: optionGroups,
+    nowLocal: now && toLocalInput(now.toISOString(), timeZone),
+  });
   // O que se paga agora: com a promoção valendo, é dela que o tamanho soma.
-  const isOnSale =
-    now !== null &&
-    hasPromo &&
-    isValidPrice(promoCents) &&
-    promoSummary(starts, ends, toLocalInput(now.toISOString(), timeZone)) !==
-      null &&
-    promoState(
-      {
-        promoPriceCents: promoCents,
-        promoStartsAt: instantOf(starts, timeZone),
-        promoEndsAt: instantOf(ends, timeZone),
-      },
-      now,
-    ) === "running";
-  const basePriceCents = isOnSale
-    ? promoCents
-    : isValidPrice(priceCents)
-      ? priceCents
-      : null;
+  const basePriceCents = viewPrice(preview).cents || null;
   const linkGroup = (id: string) =>
     setValue("groupIds", [...getValues("groupIds"), id], { shouldDirty: true });
   /** O `reset` herda o `resetOptions`: para descartar, é preciso desligar. */
@@ -214,6 +199,7 @@ export function ProductEditor({
     setIsDone(false);
     setFormError(null);
     setIsWaiting(false);
+    setIsDuplicating(false);
     // "Novo" abre vazio da próxima vez.
     if (wasCreated.current) {
       wasCreated.current = false;
@@ -302,6 +288,25 @@ export function ProductEditor({
     leaveGuard.leaveSaved(() => router.replace(LIST));
   }
 
+  async function duplicate(id: string) {
+    // Com foto a caminho também há mudança.
+    if (isDirty || isSending || isDuplicating) return;
+    setIsDuplicating(true);
+    setFormError(null);
+    const result = await trySave<never, { id: string }>(() =>
+      duplicateProduct(id),
+    );
+    if (!result.ok) {
+      setIsDuplicating(false);
+      setFormError(result.error);
+      return;
+    }
+    notify.saved("Cópia criada");
+    leaveGuard.leaveSaved(() =>
+      router.push(`${LIST}/${result.data.id}?copia=1`),
+    );
+  }
+
   const slidesGone = shown && productSlidesGoneText(shown.slideCount);
 
   return (
@@ -319,6 +324,13 @@ export function ProductEditor({
         }}
       >
         <BackToProducts />
+
+        {isCopy && shown && !shown.isActive && (
+          <p className="rounded-lg border border-input p-3 font-semibold text-pretty">
+            Esta é a cópia, e ela está escondida: os clientes só a veem quando
+            você ligar “Aparece no cardápio” e salvar.
+          </p>
+        )}
 
         <FormCard title="O produto">
           <Field
@@ -545,8 +557,29 @@ export function ProductEditor({
           />
         </FormCard>
 
+        <ProductPreview product={preview} isHidden={!draft.isActive} />
+
         {shown && (
-          <FormCard title="Apagar produto">
+          <FormCard title="Duplicar ou apagar">
+            <div>
+              <Button
+                variant="outline"
+                size="lg"
+                className={`${wrap.button} aria-disabled:opacity-50`}
+                aria-disabled={
+                  isDirty || isSending || isDuplicating || undefined
+                }
+                onClick={() => duplicate(shown.id)}
+              >
+                <Copy strokeWidth={1.75} aria-hidden="true" />
+                {isDuplicating ? "Duplicando…" : "Duplicar produto"}
+              </Button>
+              <p className="mt-1.5 text-sm text-pretty text-muted-foreground">
+                {isDirty || isSending
+                  ? "Salve ou descarte as mudanças antes de duplicar."
+                  : "A cópia nasce escondida, para você ajustar antes."}
+              </p>
+            </div>
             {shown.comboNames.length > 0 ? (
               <p className="text-pretty wrap-anywhere">
                 {inComboText(shown.comboNames)}
@@ -610,11 +643,6 @@ export function ProductEditor({
     </>
   );
 }
-
-const instantOf = (local: string, timeZone: string) =>
-  local && isLocalDateTime(local)
-    ? toInstant(local, timeZone).toISOString()
-    : null;
 
 export function BackToProducts() {
   return (

@@ -2,9 +2,17 @@ import {
   isLocalDateTime,
   toLocalInput,
 } from "@/lib/calculations/local-time";
+import { viewPrice } from "@/lib/catalog/price-view";
 import { matchesSearch, searchText } from "@/lib/catalog/search";
+import { formatBRL } from "@/lib/calculations/money";
+import { sceneIds } from "@/lib/scenes/scenes";
 import { PRODUCT_NAME_MAX, type ProductForm } from "@/lib/validations/product";
-import type { PanelCategory, PanelProduct } from "@/types/panel";
+import type { Product } from "@/types/catalog";
+import type {
+  PanelCategory,
+  PanelOptionGroup,
+  PanelProduct,
+} from "@/types/panel";
 
 /* As contas e os textos das telas de produto, sem navegador. */
 
@@ -159,4 +167,91 @@ export function productSlidesGoneText(count: number): string | null {
   return count === 1
     ? "1 slide do banner que leva a ele perde o destino."
     : `${count} slides do banner que levam a ele perdem o destino.`;
+}
+
+/** O que a prévia lê do formulário, que pode estar pela metade. */
+export type PreviewDraft = Omit<ProductForm, "priceCents"> & {
+  priceCents: number | null;
+  hasPromo: boolean;
+};
+
+const isPrice = (cents: number | null): cents is number =>
+  cents !== null && Number.isInteger(cents) && cents > 0;
+
+/**
+ * O produto como a loja o mostraria agora. Campo vazio ganha texto de exemplo,
+ * valor que não é preço vira zero. `nowLocal` é o relógio do restaurante, ou
+ * null enquanto a tela não sabe as horas.
+ */
+export function previewProduct(
+  draft: PreviewDraft,
+  {
+    categories,
+    groups,
+    nowLocal,
+  }: {
+    categories: readonly PanelCategory[];
+    groups: readonly PanelOptionGroup[];
+    nowLocal: string | null;
+  },
+): Product {
+  const { priceCents, promoPriceCents, promoStartsAt, promoEndsAt } = draft;
+  const price = isPrice(priceCents) ? priceCents : 0;
+  const isOnSale =
+    nowLocal !== null &&
+    draft.hasPromo &&
+    isPrice(promoPriceCents) &&
+    promoPriceCents < price &&
+    (!promoStartsAt || promoStartsAt <= nowLocal) &&
+    (!promoEndsAt || nowLocal < promoEndsAt);
+  const category = categories.find(({ id }) => id === draft.categoryId);
+
+  return {
+    id: "previa",
+    slug: "previa",
+    categoryId: draft.categoryId,
+    name: draft.name.trim() || "Nome do produto",
+    description:
+      draft.description.trim() || "A descrição do produto aparece aqui.",
+    sceneId: draft.sceneId ?? category?.sceneId ?? sceneIds[0],
+    image: draft.photo && {
+      src: draft.photo.src,
+      width: draft.photo.width,
+      height: draft.photo.height,
+    },
+    priceCents: price,
+    promoPriceCents: isOnSale ? promoPriceCents : null,
+    badge: draft.badge.trim() || null,
+    isAvailable: draft.isAvailable,
+    isFeatured: draft.isFeatured,
+    isBestSeller: draft.isBestSeller,
+    optionGroups: draft.groupIds
+      .flatMap((id) => groups.find((group) => group.id === id) ?? [])
+      .map(({ id, kind, name, minSelect, maxSelect, options }) => ({
+        id,
+        kind,
+        name,
+        minSelect,
+        maxSelect,
+        options: options.map(({ photo, ...option }) => ({
+          ...option,
+          image: photo,
+        })),
+      })),
+    comboItems: [],
+  };
+}
+
+/** A prévia dita em uma frase, para o leitor de tela. */
+export function previewLabel(product: Product): string {
+  const { cents, originalCents, isFrom } = viewPrice(product);
+  const price = [
+    isFrom && "a partir de ",
+    originalCents !== null && `de ${formatBRL(originalCents)} por `,
+    formatBRL(cents),
+  ]
+    .filter(Boolean)
+    .join("");
+  const soldOut = product.isAvailable ? "" : ", esgotado hoje";
+  return `Prévia na loja: ${product.name}, ${price}${soldOut}`;
 }
