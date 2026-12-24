@@ -51,12 +51,15 @@ test("os números do período, os mais vendidos e a tabela", () => {
 });
 
 test("sem venda: zeros, o aviso e nenhum NaN", () => {
-  const html = render(createElement(PeriodNumbers, { summary: nothing }));
+  const html = render(
+    createElement(PeriodNumbers, { summary: nothing, chart: "desenho" }),
+  );
 
   expect(html).toContain("R$ 0,00");
   expect(html).toContain("sem vendas");
   expect(html).toContain("Nenhuma venda neste período");
   expect(html).not.toContain("<table");
+  expect(html).not.toContain("desenho");
   expect(html).not.toContain("NaN");
 });
 
