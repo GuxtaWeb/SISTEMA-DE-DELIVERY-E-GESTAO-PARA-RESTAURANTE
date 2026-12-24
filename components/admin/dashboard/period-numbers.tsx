@@ -62,8 +62,9 @@ export function PeriodNumbers({
           <div className={cardStyle}>
             <h3 className="mb-2 font-semibold">Mais vendidos</h3>
             <ol className="flex list-inside list-decimal flex-col gap-2 tabular-nums">
-              {topProducts.map((product) => (
-                <li key={product.name}>
+              {/* Dois produtos podem ter o mesmo nome: a chave é a posição. */}
+              {topProducts.map((product, position) => (
+                <li key={position}>
                   <span className="font-semibold">{product.name}</span>{" "}
                   <span className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
                     <span>{soldText(product.quantity)}</span>{" "}
