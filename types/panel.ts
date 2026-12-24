@@ -61,6 +61,31 @@ export type PanelProduct = {
   slideCount: number;
 };
 
+/** Uma foto solta do slide: ingrediente ou migalha. */
+export type PanelSlidePiece = PhotoRef & { src: string };
+
+/** O slide do banner como o painel o mostra, ligado ou não. */
+export type PanelSlide = {
+  id: string;
+  sceneId: SceneId;
+  eyebrow: string;
+  title: string[];
+  description: string;
+  photo: (PhotoRef & { src: string }) | null;
+  /** Null: o destino é só a categoria, ou o produto foi apagado. */
+  productId: string | null;
+  categoryId: string | null;
+  primaryLabel: string;
+  secondaryLabel: string | null;
+  ingredients: {
+    photo: PanelSlidePiece;
+    scale: number | null;
+    rotation: number | null;
+  }[];
+  particles: PanelSlidePiece[];
+  isActive: boolean;
+};
+
 export type PanelOption = {
   id: string;
   name: string;

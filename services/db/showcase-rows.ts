@@ -1,12 +1,12 @@
 import { z } from "zod";
-import type { Catalog, Category, Product } from "@/types/catalog";
+import type { Catalog, Category, Picture, Product } from "@/types/catalog";
 import type { Json, Tables } from "@/types/database";
 import type { Slide, SlideIngredient, SlideLink } from "@/types/showcase";
 import { parseList, photoUrl, sortRows, toPicture } from "./shared-rows";
 
 /* Das linhas do banco para os slides do banner. */
 
-const pieceSchema = z.strictObject({
+export const pieceSchema = z.strictObject({
   path: z.string().regex(/\S/),
   width: z.int().positive(),
   height: z.int().positive(),
@@ -23,12 +23,12 @@ export function toShowcase(
   const categories = new Map(catalog.categories.map((item) => [item.id, item]));
 
   return sortRows(slides).flatMap((row) => {
-    // Fora do catálogo é escondido: conta como sem destino.
-    const product = products.get(row.product_id ?? "");
-    const category = categories.get(row.category_id ?? "");
-    const image =
-      toPicture("featured_slides", row, row.id, supabaseUrl) ?? product?.image;
-    const buttons = toButtons(row, product, category);
+    const { image, buttons } = resolveSlide(
+      row,
+      toPicture("featured_slides", row, row.id, supabaseUrl),
+      products,
+      categories,
+    );
     if (!image || !buttons) return [];
 
     return {
@@ -62,9 +62,34 @@ export function toShowcase(
   }
 }
 
+/**
+ * O que a loja faz com um slide: a foto que usa e para onde ele leva. Sem uma
+ * das duas, ele não aparece. O painel pergunta aqui para avisar o dono.
+ */
+export function resolveSlide(
+  row: Pick<
+    Tables<"featured_slides">,
+    "product_id" | "category_id" | "primary_label" | "secondary_label"
+  >,
+  own: Picture | null,
+  products: ReadonlyMap<string, Product>,
+  categories: ReadonlyMap<string, Category>,
+) {
+  // Fora do catálogo é escondido: conta como sem destino.
+  const product = products.get(row.product_id ?? "");
+  const category = categories.get(row.category_id ?? "");
+  return {
+    image: own ?? product?.image ?? null,
+    buttons: toButtons(row, product, category),
+  };
+}
+
 /** Null quando não sobra para onde levar. */
 function toButtons(
-  row: Tables<"featured_slides">,
+  row: Pick<
+    Tables<"featured_slides">,
+    "product_id" | "primary_label" | "secondary_label"
+  >,
   product: Product | undefined,
   category: Category | undefined,
 ): { primary: SlideLink; secondary: SlideLink | null } | null {
