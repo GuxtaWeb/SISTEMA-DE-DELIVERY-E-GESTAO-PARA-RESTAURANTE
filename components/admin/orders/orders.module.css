@@ -179,10 +179,19 @@ button.row[aria-current] {
 }
 
 .banner {
-  /* Só com a letra grande: o texto encolhe antes de os botões descerem. */
-  flex-wrap: wrap;
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+/* Letra grande em tela estreita: o texto fica com a linha, e os botões descem. */
+@media (width < 19rem) {
+  .banner {
+    flex-wrap: wrap;
+  }
+
+  .banner > :not(button) {
+    flex-basis: 100%;
+  }
 }
 
 /* O anel do tema é o próprio cobre da faixa. */

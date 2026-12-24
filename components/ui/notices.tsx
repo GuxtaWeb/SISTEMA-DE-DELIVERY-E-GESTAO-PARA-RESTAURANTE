@@ -4,7 +4,7 @@ import { Toast } from "@base-ui/react/toast";
 import { CircleAlert, CircleCheck, RotateCcw, X } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
 import { buttonVariants } from "./button";
-import { noticeTop } from "./notice-top";
+import { noticeRoom, noticeTop } from "./notice-top";
 import wrap from "./wrap.module.css";
 
 const manager = Toast.createToastManager();
@@ -58,7 +58,8 @@ export function Notices() {
 
 /**
  * Mede o que está em cima (data-above-notices): cabeçalho e faixas mudam de
- * altura com o menu, o título e o tamanho da letra. A tela escondida pelo
+ * altura com o menu, o título e o tamanho da letra. Embaixo, para antes da
+ * barra de salvar (data-save-bar). A tela escondida pelo
  * Activity não tem caixa, e não conta.
  */
 function useBelowHeader(viewport: HTMLElement | null, isShown: boolean) {
@@ -68,16 +69,21 @@ function useBelowHeader(viewport: HTMLElement | null, isShown: boolean) {
     let last = "";
     function place() {
       frame = 0;
-      const bottoms = [
-        ...document.querySelectorAll("[data-above-notices]"),
-      ].flatMap((element) =>
-        element.getClientRects().length
-          ? [element.getBoundingClientRect().bottom]
-          : [],
+      const boxes = (selector: string) =>
+        [...document.querySelectorAll(selector)]
+          .filter((element) => element.getClientRects().length)
+          .map((element) => element.getBoundingClientRect());
+      const below = noticeTop(
+        boxes("[data-above-notices]").map(({ bottom }) => bottom),
+        window.innerHeight,
       );
-      const below = noticeTop(bottoms, window.innerHeight);
-      const room = window.innerHeight - below - 8;
-      // Sem espaço para ele inteiro (letra grande), rola em vez de subir.
+      const room = noticeRoom(
+        below,
+        window.innerHeight,
+        boxes("[data-save-bar]"),
+        parseFloat(getComputedStyle(document.documentElement).fontSize),
+      );
+      // Sem espaço para a pilha inteira, rola em vez de cobrir.
       const isTall = viewport!.scrollHeight > room;
       const top = `max(${below}px, env(safe-area-inset-top) + 0.5rem)`;
       const next = `${top} ${isTall ? room : ""}`;
