@@ -1,4 +1,10 @@
-import { ClipboardList, Clock, Store, type LucideIcon } from "lucide-react";
+import {
+  ClipboardList,
+  Clock,
+  Store,
+  Tags,
+  type LucideIcon,
+} from "lucide-react";
 
 export type NavLink = {
   href: string;
@@ -20,6 +26,17 @@ export const navGroups: NavGroup[] = [
         href: "/admin/pedidos",
         label: "Pedidos",
         icon: ClipboardList,
+        isMain: true,
+      },
+    ],
+  },
+  {
+    label: "Cardápio",
+    links: [
+      {
+        href: "/admin/categorias",
+        label: "Categorias",
+        icon: Tags,
         isMain: true,
       },
     ],
