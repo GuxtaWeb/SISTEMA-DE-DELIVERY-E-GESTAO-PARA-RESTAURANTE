@@ -3,15 +3,16 @@ import { AdminScreen } from "@/components/admin/admin-screen";
 import styles from "@/components/admin/admin-screen.module.css";
 import { LoginForm } from "@/components/admin/login-form";
 import { isLoginOpen } from "@/services/auth";
+import { getBrand } from "@/services/restaurant";
 import { login } from "./actions";
 import { LeavePanel } from "./leave-panel";
 
 export const metadata: Metadata = { title: "Entrada" };
 
 /** Pronta do build: o que liga a entrada são as variáveis daquela hora. */
-export default function LoginPage() {
+export default async function LoginPage() {
   return (
-    <AdminScreen title="Entrada do painel">
+    <AdminScreen brand={await getBrand()} title="Entrada do painel">
       <LeavePanel />
       <p className="mt-1 text-pretty text-muted-foreground">
         Só para quem trabalha no restaurante.

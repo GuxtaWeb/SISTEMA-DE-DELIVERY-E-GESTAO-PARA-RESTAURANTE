@@ -19,7 +19,12 @@ import type {
   OrderStatus,
   PaymentStatus,
 } from "@/types/order";
-import type { Operation, OperationMode, Weekday } from "@/types/restaurant";
+import type {
+  Brand,
+  Operation,
+  OperationMode,
+  Weekday,
+} from "@/types/restaurant";
 import { makeOrder, sampleOrders } from "./data";
 import { Pieces } from "./pieces";
 
@@ -95,13 +100,13 @@ const delay = () => new Promise((resolve) => setTimeout(resolve, 400));
 const logout = async () =>
   window.alert("Isto é só um exemplo: não há sessão para sair.");
 
-export function Example() {
+export function Example({ brand }: { brand: Brand }) {
   // Os horários saem do relógio do aparelho: nada é montado no servidor.
   const isBrowser = useIsBrowser();
-  return isBrowser ? <Panel /> : <OrdersSkeleton />;
+  return isBrowser ? <Panel brand={brand} /> : <OrdersSkeleton />;
 }
 
-function Panel() {
+function Panel({ brand }: { brand: Brand }) {
   const [orders, setOrders] = useState(sampleOrders);
   const [screen, setScreen] = useState<Screen>("orders");
   const [isLive, setIsLive] = useState(true);
@@ -319,6 +324,7 @@ function Panel() {
           }}
         >
           <AdminShell
+            brand={brand}
             email="dona.exemplo@restaurante.exemplo"
             current={current}
             links={isFullMenu ? FULL_MENU : undefined}

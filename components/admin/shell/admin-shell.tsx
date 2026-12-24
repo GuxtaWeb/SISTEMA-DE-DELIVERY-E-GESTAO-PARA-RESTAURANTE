@@ -7,8 +7,8 @@ import { useOrders } from "@/components/admin/orders/orders-source";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { Logo } from "@/components/brand/logo";
 import { Notices } from "@/components/ui/notices";
-import { brand } from "@/config/brand";
 import { ANNOUNCER_ID } from "@/lib/utils/announce";
+import type { Brand } from "@/types/restaurant";
 import { Account } from "./account";
 import { AccountMenu } from "./account-menu";
 import styles from "./admin-shell.module.css";
@@ -18,6 +18,7 @@ import { BarNav, SideNav } from "./panel-nav";
 import { StoreSwitch } from "./store-switch";
 
 type Props = {
+  brand: Brand;
   email: string;
   /** Só para o exemplo: no painel, vale o endereço. */
   current?: string;
@@ -31,6 +32,7 @@ type Props = {
  * Sair vêm do contexto dos pedidos.
  */
 export function AdminShell({
+  brand,
   email,
   current,
   links = navGroups,
@@ -54,8 +56,8 @@ export function AdminShell({
       </a>
 
       <aside className={styles.sidebar}>
-        <div className="px-3">
-          <Logo className="text-xl" />
+        <div className="px-3 [--logo-room:8.25rem]">
+          <Logo brand={brand} className="text-xl" />
         </div>
         <StoreSwitch className="border border-input bg-card" />
         <SideNav {...nav} />

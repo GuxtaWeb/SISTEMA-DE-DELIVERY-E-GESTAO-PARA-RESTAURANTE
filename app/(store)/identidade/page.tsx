@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
+import { brand } from "@/config/brand";
 import { BrandSection } from "./_components/brand-section";
 import { ScenesSection } from "./_components/scenes-section";
 import { SurfacesSection } from "./_components/surfaces-section";
@@ -17,7 +18,7 @@ export default function IdentityPage() {
   return (
     <main className="mx-auto max-w-7xl px-5 py-6 sm:px-10 sm:py-8">
       <header className="flex items-center justify-between gap-4">
-        <Logo />
+        <Logo brand={{ ...brand, logo: null }} />
         <Link
           href="/"
           className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline"

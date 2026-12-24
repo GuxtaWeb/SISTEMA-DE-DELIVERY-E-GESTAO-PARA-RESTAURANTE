@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { storeLinks } from "@/config/navigation";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
+import type { Brand } from "@/types/restaurant";
 
 const links = [{ href: "/", label: "Início" }, ...storeLinks];
 
@@ -16,7 +17,7 @@ const links = [{ href: "/", label: "Início" }, ...storeLinks];
  * Menu do celular. Com JavaScript é um diálogo modal, que prende o foco; sem
  * ele, o popover do navegador ainda abre.
  */
-export function SiteMenu() {
+export function SiteMenu({ brand }: { brand: Brand }) {
   const id = useId();
   const menuRef = useRef<HTMLDialogElement>(null);
 
@@ -56,7 +57,7 @@ export function SiteMenu() {
         style={sceneStyle(scenes.brasa.palette)}
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none -translate-x-8 flex-col border-0 bg-scene-stage px-2 pb-8 text-scene-ink opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-240 ease-settle open:flex open:translate-x-0 open:opacity-100 sm:px-6 starting:open:-translate-x-8 starting:open:opacity-0 backdrop:bg-transparent"
       >
-        <div className="flex h-(--header) shrink-0 items-center">
+        <div className="flex h-(--header) shrink-0 items-center [--logo-room:calc(100vw-8.5rem)] sm:[--logo-room:20rem]">
           <button
             type="button"
             popoverTarget={id}
@@ -70,7 +71,11 @@ export function SiteMenu() {
           >
             <X strokeWidth={1.75} />
           </button>
-          <Logo className="px-1 text-[1.35rem] sm:text-2xl" />
+          <Logo
+            brand={brand}
+            fits={10}
+            className="px-1 text-[1.35rem] sm:text-2xl"
+          />
         </div>
         <div className="grid min-h-0 flex-1 place-items-center bg-radial-[closest-side] from-scene-glow/70 via-scene-backdrop to-transparent">
           <BrandMark className="size-[min(38vw,70%)]" />

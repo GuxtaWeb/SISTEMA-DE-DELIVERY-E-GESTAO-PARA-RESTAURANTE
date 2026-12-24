@@ -1,7 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { useBrand } from "@/components/brand/brand-context";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
-import { brand } from "@/config/brand";
 import { storeLinks } from "@/config/navigation";
 import { CartButton } from "./cart-button";
 import { SearchLink } from "./search-link";
@@ -9,18 +11,21 @@ import { SiteMenu } from "./site-menu";
 
 /**
  * Cabeçalho da loja. As cores vêm de onde ele está: dentro de um palco segue a
- * cena, no papel segue a tinta.
+ * cena, no papel segue a tinta. A marca vem do contexto do layout.
  */
 export function StoreHeader() {
+  const brand = useBrand();
+
   return (
     <header className="flex h-(--header) items-center px-2 sm:px-6 lg:px-10">
-      <SiteMenu />
+      <SiteMenu brand={brand} />
       <Link
         href="/"
         aria-label={`${brand.name}, página inicial`}
-        className="flex h-12 items-center rounded-full px-1 lg:px-0"
+        // O que sobra entre o menu e os botões, menos o símbolo.
+        className="flex h-12 min-w-0 items-center rounded-full px-1 [--logo-room:calc(100vw-13.5rem)] sm:[--logo-room:18rem] lg:px-0 lg:[--logo-room:11rem] xl:[--logo-room:18rem]"
       >
-        <Logo className="text-[1.35rem] sm:text-2xl" />
+        <Logo brand={brand} className="text-[1.35rem] sm:text-2xl" />
       </Link>
       <nav aria-label="Principal" className="ml-8 hidden lg:block">
         <ul className="flex">
