@@ -9,7 +9,13 @@ vi.mock("@/services/panel-orders", () => ({ readPanelOrders: fake.read }));
 
 const get = (query = "") =>
   GET(new NextRequest(`https://loja.exemplo/admin/pedidos/lista${query}`));
-const answer = { orders: [], timeZone: "UTC", day: "a", today: "a" };
+const answer = {
+  orders: [],
+  timeZone: "UTC",
+  day: "a",
+  today: "a",
+  operation: { mode: "open", shifts: [], timeZone: "UTC", scheduleDays: null },
+};
 
 beforeEach(() => {
   vi.resetAllMocks();

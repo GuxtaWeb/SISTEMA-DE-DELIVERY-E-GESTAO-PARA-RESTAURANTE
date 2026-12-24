@@ -196,11 +196,11 @@ function toLocalClock(instant: Date, timeZone: string): LocalClock {
   };
 }
 
-function toMinutes(time: string): number {
+export function toMinutes(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;
 }
 
-function addDays(weekday: Weekday, days: number): Weekday {
+export function addDays(weekday: Weekday, days: number): Weekday {
   return ((weekday + days + 7) % 7) as Weekday;
 }
