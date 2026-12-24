@@ -181,6 +181,8 @@ function hold(key: symbol) {
 export const leaveGuard = {
   /** Há mudança não salva em alguma tela à vista. */
   isDirty: () => dirty.size > 0,
+  /** A pessoa já escolheu sair, e a tela está indo embora. */
+  isLeaving: () => isReleased,
   /** Segue direto sem mudança; com ela, só depois de "Sair sem salvar". */
   ask(proceed: () => void) {
     if (typeof window === "undefined") return proceed();

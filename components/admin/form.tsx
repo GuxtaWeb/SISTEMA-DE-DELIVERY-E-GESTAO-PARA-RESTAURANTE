@@ -8,8 +8,9 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-frame";
+import { useCloseOnHide } from "@/components/ui/use-close-on-hide";
 import styles from "./form.module.css";
-import { useLeaveGuard } from "./leave-guard";
+import { leaveGuard, useLeaveGuard } from "./leave-guard";
 
 /** Uma parte do cadastro, com título. */
 export function FormCard({
@@ -47,6 +48,7 @@ type Props = {
   isSaving: boolean;
   error?: string | null;
   saveLabel?: string;
+  /** Volta ao que estava salvo: em "Descartar" e em "Sair sem salvar". */
   onDiscard?: () => void;
   children: ReactNode;
 };
@@ -64,6 +66,11 @@ export function PanelForm({
   const bar = useRef<HTMLDivElement>(null);
   const save = useRef<HTMLButtonElement>(null);
   useLeaveGuard(isDirty);
+  // O Next guarda a tela de que se sai: na volta, o descartado reapareceria. Só
+  // ao esconder, para nada se perder se a saída falhar.
+  useCloseOnHide(() => {
+    if (leaveGuard.isLeaving()) onDiscard?.();
+  });
 
   /**
    * O navegador acha que o campo atrás da barra está à vista. Espera um quadro,
