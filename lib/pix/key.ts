@@ -1,3 +1,5 @@
+import type { PixKeyType } from "@/types/settings";
+
 const EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const RANDOM = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** DDD e um celular, que começa com 9. */
@@ -27,6 +29,25 @@ export function normalizePixKey(text: string): string | null {
     return /[./]/.test(typed) ? null : phoneKey(bare);
   }
   return isCnpj(bare) ? bare : null;
+}
+
+/**
+ * A chave canônica, só se for daquele tipo. O tipo desempata os 11 dígitos que
+ * servem de CPF e de celular.
+ */
+export function pixKeyOf(type: PixKeyType, typed: string): string | null {
+  const text = typed.trim();
+  if (type === "phone") return phoneKey(text);
+  if (type === "cpf") {
+    if (!/^[\d./ -]+$/.test(text)) return null;
+    const bare = text.replace(/\D/g, "");
+    return bare.length === 11 && hasCheckDigits(bare, 11) ? bare : null;
+  }
+  const key = normalizePixKey(text);
+  if (!key) return null;
+  if (type === "email") return key.includes("@") ? key : null;
+  if (type === "random") return RANDOM.test(key) ? key : null;
+  return isCnpj(key) ? key : null;
 }
 
 function phoneKey(text: string): string | null {

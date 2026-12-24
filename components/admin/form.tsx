@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useId,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-frame";
 import { useCloseOnHide } from "@/components/ui/use-close-on-hide";
@@ -105,6 +99,8 @@ export function PanelForm({
   return (
     <form
       noValidate
+      // Enviado antes do JavaScript carregar, nada do que se digitou vai ao endereço.
+      method="post"
       className={styles.form}
       onSubmit={(event) => {
         event.preventDefault();

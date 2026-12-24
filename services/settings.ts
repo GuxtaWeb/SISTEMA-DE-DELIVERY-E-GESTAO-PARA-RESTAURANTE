@@ -1,12 +1,20 @@
 import "server-only";
+import { cepRangeForm } from "@/lib/panel/zones";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { toDeliveryArea } from "./db/restaurant-rows";
 import { photoUrl } from "./db/shared-rows";
 import { confirmPhoto, removeOldPhoto } from "./photos";
 import { createClient } from "@/lib/supabase/server";
+import type { DeliveryValues } from "@/lib/validations/delivery";
+import type { PaymentValues } from "@/lib/validations/payment";
 import type { SettingsValues } from "@/lib/validations/settings";
 import type { Tables } from "@/types/database";
 import type { OperationMode, Shift, Weekday } from "@/types/restaurant";
-import type { SettingsForm } from "@/types/settings";
+import type {
+  DeliveryForm,
+  PaymentForm,
+  SettingsForm,
+} from "@/types/settings";
 
 /**
  * O que a tela de Configurações lê e grava, com a sessão do administrador e sem
@@ -190,4 +198,101 @@ export async function saveWeek(
     })),
   });
   return answer.error ? refusal(answer) : "ok";
+}
+
+const PAYMENT_COLUMNS = "payments, pix_key_type, pix_key, pix_name, pix_city";
+
+function toPaymentForm(
+  row: Pick<
+    Tables<"restaurant_settings">,
+    "payments" | "pix_key_type" | "pix_key" | "pix_name" | "pix_city"
+  >,
+): PaymentForm {
+  return {
+    pix: row.payments.includes("pix"),
+    cash: row.payments.includes("cash"),
+    card: row.payments.includes("card"),
+    pixKeyType: row.pix_key_type ?? "",
+    pixKey: row.pix_key ?? "",
+    pixName: row.pix_name ?? "",
+    pixCity: row.pix_city ?? "",
+  };
+}
+
+export async function readPaymentForm(): Promise<PaymentForm> {
+  const { supabase } = await connect();
+  const answer = await supabase
+    .from("restaurant_settings")
+    .select(PAYMENT_COLUMNS)
+    .single();
+  if (answer.error) {
+    report(FAILED_READ, answer);
+    throw new Error(FAILED_READ);
+  }
+
+  return toPaymentForm(answer.data);
+}
+
+export async function savePayment(
+  supabase: Client,
+  values: PaymentValues,
+): Promise<PaymentForm | Exclude<WriteResult, "ok">> {
+  const answer = await supabase
+    .from("restaurant_settings")
+    .update(values)
+    .eq("id", true)
+    .select(PAYMENT_COLUMNS);
+  if (answer.error) return refusal(answer);
+  const [row] = answer.data;
+  return row ? toPaymentForm(row) : "not_admin";
+}
+
+const DELIVERY_COLUMNS =
+  "id, accepts_pickup, city_cep_ranges, default_fee_cents, default_min_order_cents";
+
+function toDeliveryForm(
+  row: Pick<
+    Tables<"restaurant_settings">,
+    | "id"
+    | "accepts_pickup"
+    | "city_cep_ranges"
+    | "default_fee_cents"
+    | "default_min_order_cents"
+  >,
+): DeliveryForm {
+  const area = toDeliveryArea(row, []);
+  return {
+    acceptsPickup: row.accepts_pickup,
+    cityCepRanges: area.cityCepRanges.map(cepRangeForm),
+    defaultFeeCents: area.defaultFeeCents,
+    defaultMinOrderCents: area.defaultMinOrderCents,
+  };
+}
+
+export async function readDeliveryForm(): Promise<DeliveryForm> {
+  const { supabase } = await connect();
+  const answer = await supabase
+    .from("restaurant_settings")
+    .select(DELIVERY_COLUMNS)
+    .single();
+  if (answer.error) {
+    report(FAILED_READ, answer);
+    throw new Error(FAILED_READ);
+  }
+
+  return toDeliveryForm(answer.data);
+}
+
+export async function saveDelivery(
+  supabase: Client,
+  values: DeliveryValues,
+): Promise<DeliveryForm | Exclude<WriteResult, "ok">> {
+  const answer = await supabase
+    .from("restaurant_settings")
+    .update(values)
+    .eq("id", true)
+    .select(DELIVERY_COLUMNS);
+  if (answer.error) return refusal(answer);
+  const [row] = answer.data;
+  return row ? toDeliveryForm(row) : "not_admin";
 }
