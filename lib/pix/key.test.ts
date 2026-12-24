@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { normalizePixKey } from "./key";
+import { normalizePixKey, pixKeyOf } from "./key";
 
 test.each([
   [
@@ -49,4 +49,39 @@ test.each([
   "123e4567e12b12d1a456426655440000",
 ])("não reconhece %s", (typed) => {
   expect(normalizePixKey(typed)).toBeNull();
+});
+
+const KINDS = ["cpf", "cnpj", "phone", "email", "random"] as const;
+
+test.each([
+  ["email", " Fulano_da_Silva.Recebedor@Example.com ", "fulano_da_silva.recebedor@example.com"],
+  ["phone", "+55 61 91234-5678", "+5561912345678"],
+  ["phone", "(61) 91234-5678", "+5561912345678"],
+  // Os mesmos 11 dígitos: vale o tipo escolhido.
+  ["phone", "11900000083", "+5511900000083"],
+  ["phone", "11900000-083", "+5511900000083"],
+  ["cpf", "11900000083", "11900000083"],
+  ["cpf", "11 90000-0083", "11900000083"],
+  ["cpf", "123.456.789-09", "12345678909"],
+  ["cnpj", "00.038.166/0001-05", "00038166000105"],
+  ["cnpj", "12abc34501de35", "12ABC34501DE35"],
+  ["random", "123E4567-E12B-12D1-A456-426655440000", "123e4567-e12b-12d1-a456-426655440000"],
+] as const)("do tipo %s, %s vira %s, e a loja lê igual sem o tipo", (kind, typed, key) => {
+  expect(pixKeyOf(kind, typed)).toBe(key);
+  expect(normalizePixKey(key)).toBe(key);
+});
+
+test.each([
+  ["fulano_da_silva.recebedor@example.com", ["email"]],
+  ["+55 61 91234-5678", ["phone"]],
+  ["(61) 91234-5678", ["phone"]],
+  ["123.456.789-09", ["cpf"]],
+  ["00.038.166/0001-05", ["cnpj"]],
+  ["123e4567-e12b-12d1-a456-426655440000", ["random"]],
+  ["11900000083", ["cpf", "phone"]],
+  ["minha chave", []],
+  ["123.456.789-00", []],
+  ["", []],
+] as const)("%s só é chave dos tipos dela", (typed, kinds) => {
+  expect(KINDS.filter((kind) => pixKeyOf(kind, typed) !== null)).toEqual(kinds);
 });

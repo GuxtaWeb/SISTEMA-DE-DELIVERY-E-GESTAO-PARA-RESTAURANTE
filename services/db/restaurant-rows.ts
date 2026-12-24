@@ -2,7 +2,13 @@ import { z } from "zod";
 import { brand } from "@/config/brand";
 import { formatPhone } from "@/lib/utils/phone";
 import type { Json, Tables } from "@/types/database";
-import type { CepRange, Restaurant, Shift, Weekday } from "@/types/restaurant";
+import type {
+  CepRange,
+  DeliveryArea,
+  Restaurant,
+  Shift,
+  Weekday,
+} from "@/types/restaurant";
 import { formatError, parseList, sortRows, toPicture } from "./shared-rows";
 
 /* Das linhas do banco para o que a loja sabe do restaurante. */
@@ -63,35 +69,46 @@ export function toRestaurant({
             a.weekday - b.weekday || a.opensAt.localeCompare(b.opensAt),
         ),
     },
-    delivery: {
-      cityCepRanges: toCepRanges(
-        settings.city_cep_ranges,
-        "restaurant_settings.city_cep_ranges",
-        String(settings.id),
-      ),
-      zones: sortRows(zones).map((row) => ({
-        id: row.id,
-        name: row.name,
-        neighborhoods: row.neighborhoods,
-        cepRanges: toCepRanges(
-          row.cep_ranges,
-          "delivery_zones.cep_ranges",
-          row.id,
-        ),
-        feeCents: row.fee_cents,
-        minOrderCents: row.min_order_cents,
-        etaMinutes: row.eta_minutes,
-        isActive: row.is_active,
-      })),
-      defaultFeeCents: settings.default_fee_cents,
-      defaultMinOrderCents: settings.default_min_order_cents,
-    },
+    delivery: toDeliveryArea(settings, zones),
     acceptsPickup: settings.accepts_pickup,
     pickupMinutes: settings.pickup_minutes,
     payments: settings.payments,
     phone: settings.phone && formatPhone(settings.phone),
     whatsapp: settings.whatsapp,
     address: settings.address,
+  };
+}
+
+/** As regiões, inativas também, na ordem em que valem. */
+export function toDeliveryArea(
+  settings: Pick<
+    SettingsRow,
+    "id" | "city_cep_ranges" | "default_fee_cents" | "default_min_order_cents"
+  >,
+  zones: Tables<"delivery_zones">[],
+): DeliveryArea {
+  return {
+    cityCepRanges: toCepRanges(
+      settings.city_cep_ranges,
+      "restaurant_settings.city_cep_ranges",
+      String(settings.id),
+    ),
+    zones: sortRows(zones).map((row) => ({
+      id: row.id,
+      name: row.name,
+      neighborhoods: row.neighborhoods,
+      cepRanges: toCepRanges(
+        row.cep_ranges,
+        "delivery_zones.cep_ranges",
+        row.id,
+      ),
+      feeCents: row.fee_cents,
+      minOrderCents: row.min_order_cents,
+      etaMinutes: row.eta_minutes,
+      isActive: row.is_active,
+    })),
+    defaultFeeCents: settings.default_fee_cents,
+    defaultMinOrderCents: settings.default_min_order_cents,
   };
 }
 

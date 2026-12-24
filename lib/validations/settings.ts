@@ -38,10 +38,10 @@ const MAX_SHIFTS = 70;
 const TOLL_FREE = /^0800\d{6,7}$/;
 
 /** Caracteres que não aparecem, inclusive "letras" como o preenchedor coreano. */
-const INVISIBLE = /\p{Default_Ignorable_Code_Point}/gu;
+export const INVISIBLE = /\p{Default_Ignorable_Code_Point}/gu;
 
 /** Uma linha só, sem espaço sobrando. */
-const oneLine = z
+export const oneLine = z
   .string()
   .transform((typed) => typed.replace(/[\s\p{Cc}]+/gu, " ").trim());
 
@@ -88,7 +88,7 @@ const phoneSchema = (message: string, shapes: RegExp[]) =>
     });
 
 /** Inteiro de 1 até `max`; null é fora disso. */
-function toCount(typed: string, max: number): number | null {
+export function toCount(typed: string, max: number): number | null {
   const text = typed.trim();
   const value = Number(text);
   return /^\d+$/.test(text) && value >= 1 && value <= max ? value : null;
