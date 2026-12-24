@@ -342,11 +342,17 @@ isOneToOne: false
             "create_order":
 { Args: { "request": Json }; Returns: Json
                            },
+"get_customer":
+{ Args: { "customer_id": string,"page_number": number,"page_size": number }; Returns: Json
+                           },
 "get_public_order":
 { Args: { "token": string }; Returns: Json
                            },
 "hit_rate_limit":
 { Args: { "max_hits": number,"rate_key": string,"window_seconds": number }; Returns: boolean
+                           },
+"sales_summary":
+{ Args: { "from_day": string,"to_day": string }; Returns: Json
                            },
 "save_business_hours":
 { Args: { "shifts": Json }; Returns: undefined
@@ -362,6 +368,9 @@ isOneToOne: false
                            },
 "save_sort_order":
 { Args: { "ids": (string)[],"target": string }; Returns: undefined
+                           },
+"search_customers":
+{ Args: { "page_number": number,"page_size": number,"search": string }; Returns: Json
                            },
 "set_order_status":
 { Args: { "from_status": Database["public"]['Enums']["order_status"],"order_id": string,"to_status": Database["public"]['Enums']["order_status"] }; Returns: Json
