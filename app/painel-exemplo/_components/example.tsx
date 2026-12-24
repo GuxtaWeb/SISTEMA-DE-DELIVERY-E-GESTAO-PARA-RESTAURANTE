@@ -19,6 +19,12 @@ import type {
   OrderStatus,
   PaymentStatus,
 } from "@/types/order";
+import type {
+  Brand,
+  Operation,
+  OperationMode,
+  Weekday,
+} from "@/types/restaurant";
 import { makeOrder, sampleOrders } from "./data";
 import { Pieces } from "./pieces";
 
@@ -53,6 +59,17 @@ const CONTROLS = {
   outside: "Mudar um pedido por fora",
 };
 
+const OPERATION: Operation = {
+  mode: "schedule",
+  shifts: ([0, 1, 2, 3, 4, 5, 6] as Weekday[]).map((weekday) => ({
+    weekday,
+    opensAt: "18:00",
+    closesAt: "02:00",
+  })),
+  timeZone: "America/Sao_Paulo",
+  scheduleDays: 7,
+};
+
 const icon = navGroups[0].links[0].icon;
 const fake = (href: string, label: string, isMain?: boolean) => ({
   href,
@@ -75,26 +92,21 @@ const FULL_MENU: NavGroup[] = [
       fake("#promocoes", "Promoções"),
     ],
   },
-  {
-    label: "Restaurante",
-    links: [
-      fake("#clientes", "Clientes"),
-      fake("#configuracoes", "Configurações"),
-    ],
-  },
+  { label: "Restaurante", links: [fake("#clientes", "Clientes")] },
+  ...navGroups.slice(1),
 ];
 
 const delay = () => new Promise((resolve) => setTimeout(resolve, 400));
 const logout = async () =>
   window.alert("Isto é só um exemplo: não há sessão para sair.");
 
-export function Example() {
+export function Example({ brand }: { brand: Brand }) {
   // Os horários saem do relógio do aparelho: nada é montado no servidor.
   const isBrowser = useIsBrowser();
-  return isBrowser ? <Panel /> : <OrdersSkeleton />;
+  return isBrowser ? <Panel brand={brand} /> : <OrdersSkeleton />;
 }
 
-function Panel() {
+function Panel({ brand }: { brand: Brand }) {
   const [orders, setOrders] = useState(sampleOrders);
   const [screen, setScreen] = useState<Screen>("orders");
   const [isLive, setIsLive] = useState(true);
@@ -103,6 +115,7 @@ function Panel() {
   const [page, setPage] = useState<"orders" | "pieces">("orders");
   const [isFullMenu, setIsFullMenu] = useState(false);
   const [hash, setHash] = useState("");
+  const [operation, setOperation] = useState(OPERATION);
   const focusNumber = useRef<number | null>(null);
   const data = useRef(orders);
   const outcome = useRef<Outcome>("ok");
@@ -175,6 +188,17 @@ function Panel() {
     }
     patch(seen.id, { paymentStatus: to });
     return { result: "ok", status: to };
+  }
+
+  async function changeMode(mode: OperationMode) {
+    await delay();
+    const forced = outcome.current;
+    outcome.current = "ok";
+    if (forced !== "ok") {
+      return { ok: false as const, error: "Sem conexão (exemplo)" };
+    }
+    setOperation((current) => ({ ...current, mode }));
+    return { ok: true as const, data: mode };
   }
 
   function arrive(count: number) {
@@ -287,6 +311,8 @@ function Panel() {
         takeFocus={takeFocus}
         changeStatus={changeStatus}
         changePayment={changePayment}
+        operation={operation}
+        changeMode={changeMode}
       >
         {/* Os links de mentira do menu cheio só marcam onde se está. */}
         <div
@@ -298,6 +324,7 @@ function Panel() {
           }}
         >
           <AdminShell
+            brand={brand}
             email="dona.exemplo@restaurante.exemplo"
             current={current}
             links={isFullMenu ? FULL_MENU : undefined}

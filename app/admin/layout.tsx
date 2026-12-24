@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { brand } from "@/config/brand";
 import { fontVariables } from "@/config/fonts";
 import { siteUrl } from "@/config/site";
+import { getBrand } from "@/services/restaurant";
 import "../globals.css";
 
-const title = `Painel ${brand.name}`;
-
-export const metadata: Metadata = {
-  metadataBase: siteUrl,
-  title: { default: title, template: `%s · ${title}` },
-  // Fixo: o painel fica fora da busca mesmo quando a marca deixar de ser
-  // provisória. O robots.ts não o bloqueia: bloqueado, o buscador não leria isto.
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const title = `Painel ${(await getBrand()).name}`;
+  return {
+    metadataBase: siteUrl,
+    title: { default: title, template: `%s · ${title}` },
+    // Fixo: o painel fica fora da busca mesmo quando a marca deixar de ser
+    // provisória. O robots.ts não o bloqueia: bloqueado, o buscador não leria isto.
+    robots: { index: false, follow: false },
+  };
+}
 
 export const viewport: Viewport = {
   // O inox no alto da bancada (steel-counter.module.css).

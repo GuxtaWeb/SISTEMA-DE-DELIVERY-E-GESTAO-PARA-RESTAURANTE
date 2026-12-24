@@ -20,7 +20,8 @@ export async function readPanelOrders({
   const env = getSupabaseEnv();
   if (!env) throw new Error("A loja está sem banco.");
 
-  const { timeZone } = (await getRestaurant()).operation;
+  const { operation } = await getRestaurant();
+  const { timeZone } = operation;
   const { supabase } = await createClient(env);
   const today = localDay(new Date(), timeZone);
   // Dia que ainda não chegou é hoje.
@@ -32,5 +33,5 @@ export async function readPanelOrders({
     keep,
   });
 
-  return { orders, timeZone, day: shown, today };
+  return { orders, timeZone, day: shown, today, operation };
 }

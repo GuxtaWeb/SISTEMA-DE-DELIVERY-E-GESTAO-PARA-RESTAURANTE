@@ -38,7 +38,7 @@ export default async function OrderPage({ params }: Props) {
 }
 
 async function Order({ params }: Props) {
-  const [{ id }, { phone, operation }] = await Promise.all([
+  const [{ id }, { phone, whatsapp, operation }] = await Promise.all([
     params,
     getRestaurant(),
   ]);
@@ -52,6 +52,7 @@ async function Order({ params }: Props) {
       token={id}
       order={order}
       phone={phone}
+      whatsapp={whatsapp}
       timeZone={operation.timeZone}
       now={new Date().getTime()}
       header={<StoreHeader />}

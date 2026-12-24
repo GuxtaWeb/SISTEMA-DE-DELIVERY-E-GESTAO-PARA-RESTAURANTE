@@ -15,7 +15,7 @@ import { PaperEdge } from "@/components/store/paper-edge";
 import { SiteFooter } from "@/components/store/site-footer";
 import { StageMessage } from "@/components/store/stage-message";
 import { buttonVariants } from "@/components/ui/button";
-import { brand } from "@/config/brand";
+import { nameLines } from "@/lib/brand/name-lines";
 import { viewPrice } from "@/lib/catalog/price-view";
 import { getCatalog } from "@/services/catalog";
 import { getRestaurant } from "@/services/restaurant";
@@ -36,7 +36,7 @@ export default async function HomePage() {
       <main>
         {/* Sem banner, o título do aviso já é o h1 da página. */}
         {slides.length > 0 && (
-          <h1 className="sr-only">{brand.name}: cardápio, pedidos e entrega</h1>
+          <h1 className="sr-only">{restaurant.name}: cardápio, pedidos e entrega</h1>
         )}
         {/* Por cima da barra do carrinho, que taparia os botões daqui. */}
         <div data-above-bars className="relative z-45">
@@ -51,7 +51,7 @@ export default async function HomePage() {
           ) : (
             <StageMessage
               scene="brasa"
-              title={[brand.name]}
+              title={nameLines(restaurant.name, { fits: 9 })}
               text={INVITE}
               action={
                 <Link

@@ -19,16 +19,19 @@ import {
   changeOrderPayment,
   changeOrderStatus,
 } from "@/app/admin/(painel)/pedidos/actions";
+import { setModeAction } from "@/app/admin/(painel)/configuracoes/actions";
 import { leaveGuard } from "@/components/admin/leave-guard";
 import { readSeenUpTo, saveSeenUpTo } from "@/lib/orders/arrivals";
 import { confirmChange } from "@/lib/orders/confirm-change";
 import { createFeed, SessionLostError } from "@/lib/orders/feed";
 import { loadOrders } from "@/lib/orders/load";
 import { unsavedStore } from "@/lib/orders/unsaved";
+import { trySave } from "@/lib/panel/save";
 import { listen } from "@/lib/supabase/browser";
 import { goToLogin, markPanel } from "@/lib/utils/panel-exit";
 import { getRealtimeToken } from "@/services/realtime-token";
 import type { AdminOrder, OrderChange, PanelOrders } from "@/types/order";
+import type { Operation, OperationMode } from "@/types/restaurant";
 import { OrdersSource } from "./orders-source";
 
 const ORDERS_PATH = "/admin/pedidos";
@@ -74,14 +77,25 @@ const screenAddress = () => ({
  */
 export function OrdersProvider({
   logout,
+  operation: initialOperation = null,
   children,
 }: {
   logout: () => Promise<void>;
+  /** A situação da loja quando o layout foi desenhado. */
+  operation?: Operation | null;
   children: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const [data, setData] = useState<PanelOrders | null>(null);
+  // Fora de `data`: o botão vale antes da primeira leitura e depois de sair.
+  const [operation, setOperation] = useState(initialOperation);
+  const [fromLayout, setFromLayout] = useState(initialOperation);
+  // O layout redesenhado (depois de salvar os horários) traz o mais novo.
+  if (fromLayout !== initialOperation) {
+    setFromLayout(initialOperation);
+    if (initialOperation) setOperation(initialOperation);
+  }
   /** Null é hoje, que muda à meia-noite. */
   const [picked, setPicked] = useState<string | null>(null);
   const [isLive, setIsLive] = useState(true);
@@ -143,6 +157,7 @@ export function OrdersProvider({
         listen({ topic: "painel", getToken, onChange, onConnection }),
       onData: (next) => {
         setData(next);
+        setOperation(next.operation);
         setIsExpired(false);
       },
       onLive: setIsLive,
@@ -182,8 +197,18 @@ export function OrdersProvider({
     if (pathname === ORDERS_PATH) void feedRef.current?.refresh();
   }, [pathname]);
 
+  // O que estava sendo lido quando o layout mudou pode trazer o anterior.
+  const previousLayout = useRef(initialOperation);
+  useEffect(() => {
+    if (previousLayout.current === initialOperation) return;
+    previousLayout.current = initialOperation;
+    void feedRef.current?.renew();
+  }, [initialOperation]);
+
   const seed = useCallback((first: PanelOrders) => {
-    if (!lostRef.current) setData((current) => current ?? first);
+    if (lostRef.current) return;
+    setData((current) => current ?? first);
+    setOperation((current) => current ?? first.operation);
   }, []);
   const refresh = useCallback(() => void feedRef.current?.refresh(), []);
 
@@ -230,6 +255,16 @@ export function OrdersProvider({
     }
   }
 
+  async function changeMode(mode: OperationMode) {
+    const result = await trySave(() => setModeAction(mode));
+    if (result.ok) {
+      setOperation((current) => current && { ...current, mode: result.data });
+      // Descarta a leitura que começou antes: ela traria o estado antigo.
+      void feedRef.current?.renew();
+    }
+    return result;
+  }
+
   function pickDay(day: string) {
     const next = data && day < data.today ? day : null;
     pickedRef.current = next;
@@ -273,6 +308,8 @@ export function OrdersProvider({
         }
         isExpired={isExpired}
         signOut={signOut}
+        operation={operation}
+        changeMode={changeMode}
         openOrder={({ number }) => {
           focusRef.current = number;
           leaveGuard.ask(() =>

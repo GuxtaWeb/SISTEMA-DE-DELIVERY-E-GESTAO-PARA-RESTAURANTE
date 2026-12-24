@@ -1,3 +1,4 @@
+import { brand } from "@/config/brand";
 import type { Restaurant, Weekday } from "@/types/restaurant";
 
 const everyDay: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
@@ -7,6 +8,10 @@ const everyDay: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
  * regras terem o que mostrar. Telefone e endereço ficam vazios de propósito.
  */
 export const demoRestaurant: Restaurant = {
+  name: brand.name,
+  description: brand.description,
+  logo: null,
+  whatsapp: null,
   isDemo: true,
   operation: {
     mode: "schedule",

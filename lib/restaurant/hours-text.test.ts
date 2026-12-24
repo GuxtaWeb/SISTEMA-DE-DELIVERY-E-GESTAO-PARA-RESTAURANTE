@@ -1,12 +1,68 @@
 import { describe, expect, test } from "vitest";
-import type { Shift, Weekday } from "@/types/restaurant";
+import type { Operation, Shift, Weekday } from "@/types/restaurant";
 import {
+  describeShiftEnd,
   describeSlot,
   describeSlotDay,
   describeStatus,
+  describeSwitch,
   formatTime,
   listWeek,
 } from "./hours-text";
+
+describe("describeShiftEnd", () => {
+  const end = (weekday: Weekday, opensAt: string, closesAt: string) =>
+    describeShiftEnd({ weekday, opensAt, closesAt });
+
+  test("no mesmo dia, ou com hora pela metade, não diz nada", () => {
+    expect(end(1, "11:00", "23:00")).toBeNull();
+    expect(end(1, "18:00", "")).toBeNull();
+    expect(end(1, "", "02:00")).toBeNull();
+  });
+
+  test.each([
+    [5, "18:00", "02:00", "Fecha às 2h de sábado"],
+    [6, "18:00", "01:00", "Fecha à 1h de domingo"],
+    [1, "18:00", "00:00", "Fecha à meia-noite"],
+    [1, "18:00", "01:30", "Fecha à 1h30 de terça"],
+    [5, "08:00", "08:00", "Aberto 24 horas, até as 8h de sábado"],
+    [5, "01:00", "01:00", "Aberto 24 horas, até a 1h de sábado"],
+    [5, "00:00", "00:00", "Aberto 24 horas, até a meia-noite"],
+  ] as const)("dia %i, %s às %s", (weekday, opensAt, closesAt, text) => {
+    expect(end(weekday, opensAt, closesAt)).toBe(text);
+  });
+});
+
+describe("describeSwitch", () => {
+  // Sexta, 25/12/2026, meio-dia em São Paulo.
+  const now = new Date("2026-12-25T15:00:00Z");
+  const friday = (opensAt: string): Shift[] => [
+    { weekday: 5, opensAt, closesAt: "23:00" },
+  ];
+  const operation = (changes: Partial<Operation>): Operation => ({
+    mode: "schedule",
+    shifts: friday("18:00"),
+    timeZone: "America/Sao_Paulo",
+    scheduleDays: null,
+    ...changes,
+  });
+
+  const cases: [Partial<Operation>, boolean, string, string][] = [
+    [{ mode: "closed" }, false, "Fechado por você", "Só volta quando você abrir"],
+    [{ mode: "open" }, true, "Aberto por você", "Só fecha quando você fechar"],
+    [{}, false, "Fechado", "Abre hoje às 18h, pelo horário"],
+    [{ shifts: friday("11:00") }, true, "Aberto", "Fecha às 23h, pelo horário"],
+    [{ shifts: [] }, false, "Fechado", "Faltam os horários de funcionamento"],
+  ];
+
+  test.each(cases)("%j", (changes, isOpen, title, detail) => {
+    expect(describeSwitch(operation(changes), now)).toEqual({
+      isOpen,
+      title,
+      detail,
+    });
+  });
+});
 
 test.each([
   ["18:00", "18h"],
@@ -115,5 +171,54 @@ describe("horário marcado", () => {
   ])("%o", (value, day, full) => {
     expect(describeSlotDay(value, today)).toBe(day);
     expect(describeSlot(value, today)).toBe(full);
+  });
+});
+
+describe("describeShiftEnd", () => {
+  const end = (weekday: Weekday, opensAt: string, closesAt: string) =>
+    describeShiftEnd({ weekday, opensAt, closesAt });
+
+  test("no mesmo dia, ou com hora pela metade, não diz nada", () => {
+    expect(end(1, "11:00", "23:00")).toBeNull();
+    expect(end(1, "18:00", "")).toBeNull();
+    expect(end(1, "", "02:00")).toBeNull();
+  });
+
+  test.each([
+    [5, "18:00", "02:00", "Fecha às 2h de sábado"],
+    [6, "18:00", "01:00", "Fecha à 1h de domingo"],
+    [1, "18:00", "00:00", "Fecha à meia-noite"],
+    [1, "18:00", "01:30", "Fecha à 1h30 de terça"],
+    [5, "08:00", "08:00", "Aberto 24 horas, até as 8h de sábado"],
+    [5, "01:00", "01:00", "Aberto 24 horas, até a 1h de sábado"],
+    [5, "00:00", "00:00", "Aberto 24 horas, até a meia-noite"],
+  ] as const)("dia %i, %s às %s", (weekday, opensAt, closesAt, text) => {
+    expect(end(weekday, opensAt, closesAt)).toBe(text);
+  });
+});
+
+describe("describeSwitch", () => {
+  // Sexta, 25/12/2026, meio-dia em São Paulo.
+  const now = new Date("2026-12-25T15:00:00Z");
+  const operation = (changes: Partial<Operation> = {}): Operation => ({
+    mode: "schedule",
+    shifts: [{ weekday: 5, opensAt: "18:00", closesAt: "23:00" }],
+    timeZone: "America/Sao_Paulo",
+    scheduleDays: null,
+    ...changes,
+  });
+
+  test.each([
+    [{ mode: "closed" }, false, "Fechado por você", "Só volta quando você abrir"],
+    [{ mode: "open" }, true, "Aberto por você", "Só fecha quando você fechar"],
+    [{}, false, "Fechado", "Abre hoje às 18h, pelo horário"],
+    [{ shifts: [{ weekday: 5, opensAt: "11:00", closesAt: "23:00" }] }, true, "Aberto", "Fecha às 23h, pelo horário"],
+    [{ shifts: [] }, false, "Fechado", "Faltam os horários de funcionamento"],
+  ] as const)("%j", (changes, isOpen, title, detail) => {
+    expect(describeSwitch(operation(changes as Partial<Operation>), now)).toEqual({
+      isOpen,
+      title,
+      detail,
+    });
   });
 });

@@ -4,6 +4,8 @@ import { createContext, use, type ReactNode } from "react";
 import { countPending } from "@/lib/orders/list";
 import type { unsavedStore } from "@/lib/orders/unsaved";
 import type { AdminOrder } from "@/types/order";
+import type { SaveResult } from "@/types/panel";
+import type { Operation, OperationMode } from "@/types/restaurant";
 import type { ClosedDay } from "./day-picker";
 import { useArrivals } from "./use-arrivals";
 import { useOrderChanges, type ChangeSenders } from "./use-order-changes";
@@ -30,6 +32,11 @@ type Input = ChangeSenders & {
   openOrder?: (order: AdminOrder) => void;
   /** Verdadeiro uma vez, se o pedido foi aberto por `openOrder`. */
   takeFocus?: (number: number) => boolean;
+  /** Horários e botão de abrir e fechar. Null: ainda não se sabe. */
+  operation?: Operation | null;
+  changeMode?: (
+    mode: OperationMode,
+  ) => Promise<SaveResult<never, OperationMode>>;
 };
 
 export type OrdersValue = ReturnType<typeof useOrdersValue>;
@@ -48,6 +55,8 @@ function useOrdersValue({
   signOut = async () => {},
   openOrder = () => {},
   takeFocus = () => false,
+  operation = null,
+  changeMode = async (mode) => ({ ok: true, data: mode }),
   changeStatus,
   changePayment,
 }: Input) {
@@ -71,6 +80,8 @@ function useOrdersValue({
     signOut,
     openOrder,
     takeFocus,
+    operation,
+    changeMode,
     pendingCount: orders ? countPending(orders) : 0,
   };
 }

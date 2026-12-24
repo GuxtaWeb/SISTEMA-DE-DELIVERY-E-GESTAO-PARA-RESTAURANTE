@@ -1,6 +1,6 @@
 import type { OptionGroupKind } from "./catalog";
 import type { Address } from "./checkout";
-import type { PaymentMethod } from "./restaurant";
+import type { Operation, PaymentMethod } from "./restaurant";
 
 /** Dinheiro em centavos inteiros: R$ 32,90 é 3290. */
 export type Cents = number;
@@ -138,4 +138,6 @@ export type PanelOrders = {
   /** O dia dos encerrados que vieram. */
   day: string;
   today: string;
+  /** Aberto ou fechado: o botão do painel se atualiza junto com os pedidos. */
+  operation: Operation;
 };

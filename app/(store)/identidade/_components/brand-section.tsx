@@ -6,6 +6,8 @@ import { scenes } from "@/lib/scenes/scenes";
 import { BoardSection } from "./board-section";
 
 const SIZES = ["size-4", "size-6", "size-10", "size-16"];
+/** O quadro mostra a marca de reserva, a de config/brand.ts. */
+const reserve = { ...brand, logo: null };
 
 export function BrandSection() {
   return (
@@ -22,10 +24,10 @@ export function BrandSection() {
           className="grid h-64 place-items-center rounded-2xl bg-scene-stage text-scene-ink"
           style={sceneStyle(scenes.brasa.palette)}
         >
-          <Logo className="text-5xl" />
+          <Logo brand={reserve} className="text-5xl" />
         </div>
         <div className="grid h-64 place-items-center rounded-2xl border">
-          <Logo className="text-5xl" />
+          <Logo brand={reserve} className="text-5xl" />
         </div>
         <div className="flex h-64 items-center justify-center gap-7 rounded-2xl bg-secondary">
           {SIZES.map((size) => (

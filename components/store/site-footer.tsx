@@ -1,20 +1,24 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/brand/brand-mark";
-import { brand } from "@/config/brand";
 import { storeLinks } from "@/config/navigation";
+import { nameLines } from "@/lib/brand/name-lines";
 import { titleWidth } from "@/lib/scenes/title-width";
+import { whatsappUrl } from "@/lib/utils/phone";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
 import type { CSSProperties } from "react";
 import type { Category } from "@/types/catalog";
 import type { Restaurant } from "@/types/restaurant";
+import { FooterLogo, FooterSymbol } from "./footer-brand";
+import { WhatsAppLink } from "./order/whatsapp-link";
 import { PaperEdge } from "./paper-edge";
 import { StoreStatus } from "./store-status";
 
 type Props = { restaurant: Restaurant; categories: Category[] };
 
 export function SiteFooter({ restaurant, categories }: Props) {
-  const { phone, address, operation } = restaurant;
+  const { name, phone, whatsapp, address, operation } = restaurant;
+  const lines = nameLines(name, { fits: 9 });
+  const chat = whatsappUrl(whatsapp);
 
   return (
     <footer
@@ -24,13 +28,14 @@ export function SiteFooter({ restaurant, categories }: Props) {
       <PaperEdge side="top" className="text-scene-stage" />
       <div className="section grid grid-cols-2 gap-x-6 gap-y-10 pt-16 pb-12 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div className="col-span-2 lg:col-span-1">
+          <FooterLogo />
           <p className="font-display text-2xl/tight text-balance">
             A fome não avisa. A gente entrega.
           </p>
           <div className="mt-4 text-scene-muted">
             <StoreStatus operation={operation} />
           </div>
-          {phone || address ? (
+          {phone || address || chat ? (
             <address className="mt-4 text-scene-muted not-italic">
               {address && <p>{address}</p>}
               {phone && (
@@ -40,6 +45,11 @@ export function SiteFooter({ restaurant, categories }: Props) {
                 >
                   {phone}
                 </a>
+              )}
+              {chat && (
+                <p className="mt-2 text-scene-ink">
+                  <WhatsAppLink href={chat} variant="sceneOutline" />
+                </p>
               )}
             </address>
           ) : (
@@ -65,16 +75,22 @@ export function SiteFooter({ restaurant, categories }: Props) {
         className="@container flex items-end justify-center overflow-hidden px-[4cqw]"
       >
         <p
-          className="-mb-[0.16em] flex items-center gap-[0.16em] font-display text-[calc(76cqw/var(--name))] leading-none whitespace-nowrap text-scene-backdrop"
+          className={`${/[gjpqyçşșţț,;]/i.test(lines.at(-1) ?? "") ? "" : "-mb-[0.16em]"} flex items-center gap-[0.16em] font-display text-[calc(76cqw/var(--name))] leading-[1.05] whitespace-nowrap text-scene-backdrop`}
           style={
             {
               // O nome ocupa a largura toda, seja qual for o tamanho dele.
-              "--name": (titleWidth(brand.name) + 1.1).toFixed(2),
+              "--name": (Math.max(...lines.map(titleWidth)) + 1.1).toFixed(2),
             } as CSSProperties
           }
         >
-          <BrandMark className="size-[0.95em]" />
-          {brand.name}
+          <FooterSymbol />
+          <span>
+            {lines.map((line, index) => (
+              <span key={index} className="block">
+                {line}
+              </span>
+            ))}
+          </span>
         </p>
       </div>
     </footer>

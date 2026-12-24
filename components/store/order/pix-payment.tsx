@@ -1,17 +1,21 @@
 import { formatBRL } from "@/lib/calculations/money";
 import type { PublicOrder } from "@/types/order";
+import { whatsappUrl } from "@/lib/utils/phone";
 import { CopyCode } from "./copy-code";
 import { PhoneLink } from "./phone-link";
+import { WhatsAppLink } from "./whatsapp-link";
 
 type Props = {
   order: PublicOrder;
   /** Null quando não há como montar o copia e cola. */
   code: string | null;
   phone: string | null;
+  whatsapp: string | null;
 };
 
 /** O Pix por pagar. Nada aqui pode parecer que o pagamento já foi confirmado. */
-export function PixPayment({ order, code, phone }: Props) {
+export function PixPayment({ order, code, phone, whatsapp }: Props) {
+  const chat = whatsappUrl(whatsapp);
   const { pix, totalCents } = order;
 
   return (
@@ -44,11 +48,10 @@ export function PixPayment({ order, code, phone }: Props) {
             Não temos um código para este pedido. Peça a chave ao restaurante;
             ele ainda precisa confirmar o recebimento.
           </p>
-          {phone && (
-            <p className="mt-1">
-              <PhoneLink phone={phone} />
-            </p>
-          )}
+          <div className="mt-1 flex flex-wrap items-center gap-x-4">
+            {phone && <PhoneLink phone={phone} />}
+            {chat && <WhatsAppLink href={chat} />}
+          </div>
         </>
       )}
     </section>

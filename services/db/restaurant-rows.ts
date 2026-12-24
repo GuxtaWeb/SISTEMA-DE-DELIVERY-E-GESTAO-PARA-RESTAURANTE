@@ -1,22 +1,16 @@
 import { z } from "zod";
+import { brand } from "@/config/brand";
+import { formatPhone } from "@/lib/utils/phone";
 import type { Json, Tables } from "@/types/database";
 import type { CepRange, Restaurant, Shift, Weekday } from "@/types/restaurant";
-import { formatError, parseList, sortRows } from "./shared-rows";
+import { formatError, parseList, sortRows, toPicture } from "./shared-rows";
 
 /* Das linhas do banco para o que a loja sabe do restaurante. */
 
-/** O visitante não lê o Pix. Nome, descrição e logotipo a loja ainda não usa. */
+/** O visitante não lê o Pix. */
 export type SettingsRow = Omit<
   Tables<"restaurant_settings">,
-  | "pix_key"
-  | "pix_name"
-  | "pix_city"
-  | "pix_key_type"
-  | "name"
-  | "description"
-  | "logo_path"
-  | "logo_width"
-  | "logo_height"
+  "pix_key" | "pix_name" | "pix_city" | "pix_key_type"
 >;
 
 const WEEKDAYS: readonly Weekday[] = [0, 1, 2, 3, 4, 5, 6];
@@ -33,12 +27,27 @@ export function toRestaurant({
   settings,
   hours,
   zones,
+  supabaseUrl = "",
 }: {
+  /** De onde sai o endereço do logotipo. */
+  supabaseUrl?: string;
   settings: SettingsRow;
   hours: Tables<"business_hours">[];
   zones: Tables<"delivery_zones">[];
 }): Restaurant {
   return {
+    name: settings.name?.trim() || brand.name,
+    description: settings.description?.trim() || brand.description,
+    logo: toPicture(
+      "restaurant_settings",
+      {
+        image_path: settings.logo_path,
+        image_width: settings.logo_width,
+        image_height: settings.logo_height,
+      },
+      String(settings.id),
+      supabaseUrl,
+    ),
     isDemo: settings.is_demo,
     operation: {
       mode: settings.operation_mode,
@@ -80,7 +89,8 @@ export function toRestaurant({
     acceptsPickup: settings.accepts_pickup,
     pickupMinutes: settings.pickup_minutes,
     payments: settings.payments,
-    phone: settings.phone,
+    phone: settings.phone && formatPhone(settings.phone),
+    whatsapp: settings.whatsapp,
     address: settings.address,
   };
 }

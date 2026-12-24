@@ -1,1 +1,1 @@
-export { default, metadata, viewport } from "../admin/layout";
+export { default, generateMetadata, viewport } from "../admin/layout";

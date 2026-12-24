@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
+import { brand } from "@/config/brand";
 import { demoRestaurant } from "@/services/demo/restaurant";
 import type { Enums, Tables } from "@/types/database";
 import type { OperationMode, PaymentMethod } from "@/types/restaurant";
@@ -9,6 +10,11 @@ const created = "2026-01-01T00:00:00+00:00";
 const settings = (changes: Partial<SettingsRow> = {}): SettingsRow => ({
   id: true,
   is_demo: false,
+  name: null,
+  description: null,
+  logo_path: null,
+  logo_width: null,
+  logo_height: null,
   phone: null,
   whatsapp: null,
   address: null,
@@ -197,6 +203,46 @@ describe("faixas de CEP", () => {
       convert({ zones: [zone("z1", { cep_ranges: good })] }),
     ).toThrow("delivery_zones.cep_ranges (linha z1): precisa ser uma lista");
   });
+});
+
+test("sem nome e descrição no banco, vale o reserva", () => {
+  const built = convert({ settings: settings({ name: "  " }) });
+
+  expect(built.name).toBe(brand.name);
+  expect(built.description).toBe(brand.description);
+  expect(built.logo).toBeNull();
+});
+
+test("a marca do banco, com o logotipo no armazenamento", () => {
+  const built = convert({
+    supabaseUrl: "http://banco.local",
+    settings: settings({
+      name: "Açaí do João",
+      description: "Na tigela.",
+      logo_path: "marca/x.webp",
+      logo_width: 320,
+      logo_height: 80,
+    }),
+  });
+
+  expect(built).toMatchObject({
+    name: "Açaí do João",
+    description: "Na tigela.",
+    logo: {
+      src: "http://banco.local/storage/v1/object/public/cardapio/marca/x.webp",
+      width: 320,
+      height: 80,
+    },
+  });
+});
+
+test("telefone guardado só com dígitos aparece formatado", () => {
+  const built = convert({
+    settings: settings({ phone: "11912345678", whatsapp: "11912345678" }),
+  });
+
+  expect(built.phone).toBe("(11) 91234-5678");
+  expect(built.whatsapp).toBe("11912345678");
 });
 
 test("os dias para marcar só valem com o agendamento ligado", () => {

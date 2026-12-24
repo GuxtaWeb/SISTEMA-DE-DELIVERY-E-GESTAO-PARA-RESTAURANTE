@@ -203,8 +203,14 @@ export function toDemoRows(showcase = demoShowcase): DemoRows {
     settings: {
       id: true,
       is_demo: demoRestaurant.isDemo,
+      // Sem marca no banco, vale a de config/brand.ts.
+      name: null,
+      description: null,
+      logo_path: null,
+      logo_width: null,
+      logo_height: null,
       phone: demoRestaurant.phone,
-      whatsapp: null,
+      whatsapp: demoRestaurant.whatsapp,
       address: demoRestaurant.address,
       pickup_minutes: demoRestaurant.pickupMinutes,
       time_zone: operation.timeZone,

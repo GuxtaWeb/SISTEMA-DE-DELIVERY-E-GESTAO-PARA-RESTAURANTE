@@ -54,7 +54,7 @@ test("o visitante lê do banco a demonstração inteira", async (ctx) => {
         .from("restaurant_settings")
         // Coluna a coluna: o visitante não lê o Pix.
         .select(
-          "id, is_demo, phone, whatsapp, address, pickup_minutes, time_zone, operation_mode, city_cep_ranges, default_fee_cents, default_min_order_cents, accepts_pickup, payments, scheduling_enabled, scheduling_max_days, created_at",
+          "id, is_demo, name, description, logo_path, logo_width, logo_height, phone, whatsapp, address, pickup_minutes, time_zone, operation_mode, city_cep_ranges, default_fee_cents, default_min_order_cents, accepts_pickup, payments, scheduling_enabled, scheduling_max_days, created_at",
         )
         .single(),
     ),

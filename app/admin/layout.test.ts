@@ -8,22 +8,25 @@ const brand = vi.hoisted(() => ({
 }));
 
 vi.mock("@/config/brand", () => ({ brand }));
+vi.mock("@/services/restaurant", () => ({
+  getBrand: async () => ({ name: "Açaí do João" }),
+}));
 // A fonte só existe no build do Next.
 vi.mock("@/config/fonts", () => ({ fontVariables: "fontes" }));
 
-// A metadata nasce na importação: cada caso importa de novo.
 beforeEach(() => vi.resetModules());
 
 test.each([true, false])(
   "o painel nunca é indexado (marca provisória: %s)",
   async (isProvisional) => {
     brand.isProvisional = isProvisional;
-    const { metadata } = await import("./layout");
+    const { generateMetadata } = await import("./layout");
+    const metadata = await generateMetadata();
 
     expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(metadata.title).toEqual({
-      default: "Painel Tacho",
-      template: "%s · Painel Tacho",
+      default: "Painel Açaí do João",
+      template: "%s · Painel Açaí do João",
     });
   },
 );

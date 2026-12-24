@@ -1,3 +1,5 @@
+import type { LogoLook } from "@/lib/brand/logo-plate";
+import type { Picture } from "./catalog";
 import type { Cents } from "./order";
 
 /** Domingo é 0, como em Date.getDay(). */
@@ -73,6 +75,12 @@ export type PaymentMethod = "pix" | "cash" | "card";
 
 /** O que a loja precisa saber do restaurante. Null é o que ele ainda não informou. */
 export type Restaurant = {
+  /** Sem nome ou descrição no banco, valem os de config/brand.ts. */
+  name: string;
+  description: string;
+  logo: Picture | null;
+  /** Só dígitos com DDD, ou já escrito. */
+  whatsapp: string | null;
   /** Cardápio, preços e horários são de exemplo: a tela precisa dizer isso. */
   isDemo: boolean;
   operation: Operation;
@@ -82,6 +90,14 @@ export type Restaurant = {
   payments: PaymentMethod[];
   phone: string | null;
   address: string | null;
+};
+
+/** O logotipo já olhado: sobre que placa vai e que parte dele aparece. */
+export type BrandLogo = Picture & LogoLook;
+
+/** Como o restaurante se apresenta. */
+export type Brand = Pick<Restaurant, "name" | "description"> & {
+  logo: BrandLogo | null;
 };
 
 /** O que o carrinho precisa saber para calcular a entrega. */

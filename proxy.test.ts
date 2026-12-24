@@ -109,6 +109,19 @@ describe("sem sessão", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
+  // Cookie mudado numa ação faz o Next redesenhar o painel, que desviaria para
+  // a entrada por cima do que foi digitado.
+  test("POST com a sessão recusada não grava cookie, e a ação já o vê sem ela", async () => {
+    fake.writes = true;
+    const response = await visit("/admin/configuracoes", "POST");
+
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(response.headers.get("x-middleware-set-cookie")).toBeNull();
+    expect(response.headers.get("x-middleware-request-cookie")).toContain(
+      "sb-token=novo",
+    );
+  });
+
   test.each([
     ["", "", "NEXT_PUBLIC_SUPABASE_URL"],
     ["https://exemplo.supabase.co", "", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"],
