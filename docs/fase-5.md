@@ -11,12 +11,14 @@ O restaurante cadastra e configura tudo sozinho, sem conhecimento técnico e sem
 - "Migration `x`" inclui três arquivos: `supabase/migrations/*_x.sql`, o teste `supabase/tests/x.test.sql` e os tipos em `types/database.ts`.
 - Nenhuma dependência nova, com uma exceção: Recharts, no card 8.
 - Vale para toda tela e toda ação:
-  - começa com `requireAdmin()` e confere a entrada com Zod no servidor. A tela só ajuda; quem decide é o servidor, e depois o banco;
+  - a página começa com `requireAdmin()`. A ação que salva começa com `getAdmin()` e, sem administrador, devolve "sua entrada venceu" ao formulário: o desvio de `requireAdmin()` apagaria o que foi digitado;
+  - a entrada é conferida com Zod no servidor. A tela só ajuda; quem decide é o servidor, e depois o banco;
   - ao salvar, chama `updateTag` com a etiqueta certa, e a próxima visita à loja já mostra a mudança;
   - falha ao salvar não perde o que foi digitado. Sair com mudança não salva pede confirmação;
   - apagar pede confirmação e diz o que acontece com o que depende daquilo;
   - funciona com o polegar em 360 px e com teclado, com estados vazio, carregando e erro;
   - os textos falam como o dono fala: "Esgotado hoje", e não "indisponível"; "Aparece no cardápio", e não "ativo".
+- As peças prontas estão em `/painel-exemplo`, tela Peças. Tela nova usa `AdminPage`, e a escuta de pedidos é uma só, a da moldura.
 - Tela nova no menu é uma linha em `components/admin/shell/nav-links.ts`. O menu mostra só o que existe.
 
 ## 2. Cards
