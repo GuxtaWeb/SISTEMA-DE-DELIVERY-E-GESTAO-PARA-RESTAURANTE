@@ -11,6 +11,7 @@ import {
   productSlidesGoneText,
   promoNote,
   promoState,
+  promoSummary,
 } from "./products";
 
 const product: PanelProduct = {
@@ -146,4 +147,26 @@ test("productSlidesGoneText: nada, singular e plural", () => {
   expect(productSlidesGoneText(3)).toBe(
     "3 slides do banner que levam a ele perdem o destino.",
   );
+});
+
+test("promoSummary: diz o que vai acontecer", () => {
+  const NOW = "2026-12-24T12:00";
+  const say = (starts: string, ends: string) => promoSummary(starts, ends, NOW);
+  const [past, soon, later] = [
+    "2026-12-20T10:00",
+    "2026-12-24T18:00",
+    "2026-12-26T23:00",
+  ];
+
+  expect(say("", "")).toBe("Vale agora, sem data para acabar");
+  expect(say(past, "")).toBe("Vale agora, sem data para acabar");
+  expect(say("", later)).toBe("Vale agora, até 26/12, 23:00");
+  expect(say(soon, later)).toBe("Vale de 24/12, 18:00 a 26/12, 23:00");
+  expect(say(soon, "")).toBe(
+    "Vale a partir de 24/12, 18:00, sem data para acabar",
+  );
+  expect(say("", past)).toBe(
+    "Já terminou em 20/12, 10:00: os clientes veem o preço normal.",
+  );
+  expect(say(later, soon)).toBeNull();
 });

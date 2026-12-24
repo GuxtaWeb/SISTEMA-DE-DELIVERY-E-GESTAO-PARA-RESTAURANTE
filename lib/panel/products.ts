@@ -1,4 +1,7 @@
-import { toLocalInput } from "@/lib/calculations/local-time";
+import {
+  isLocalDateTime,
+  toLocalInput,
+} from "@/lib/calculations/local-time";
 import { matchesSearch, searchText } from "@/lib/catalog/search";
 import { PRODUCT_NAME_MAX, type ProductForm } from "@/lib/validations/product";
 import type { PanelCategory, PanelProduct } from "@/types/panel";
@@ -97,6 +100,28 @@ export function promoNote(
   return state === "upcoming"
     ? `Promoção começa em ${text}`
     : `Promoção terminou em ${text}`;
+}
+
+/**
+ * O que a promoção do formulário vai fazer. Os textos são do `datetime-local`,
+ * já no relógio do restaurante. Null quando as datas ainda não fecham.
+ */
+export function promoSummary(
+  starts: string,
+  ends: string,
+  nowLocal: string,
+): string | null {
+  if ([starts, ends].some((date) => date && !isLocalDateTime(date))) return null;
+  if (starts && ends && ends <= starts) return null;
+
+  const from = starts && dateText(starts, nowLocal);
+  const to = ends && dateText(ends, nowLocal);
+  if (ends && ends <= nowLocal) {
+    return `Já terminou em ${to}: os clientes veem o preço normal.`;
+  }
+  if (from && to) return `Vale de ${from} a ${to}`;
+  if (starts > nowLocal) return `Vale a partir de ${from}, sem data para acabar`;
+  return to ? `Vale agora, até ${to}` : "Vale agora, sem data para acabar";
 }
 
 export type ProductGroup = {

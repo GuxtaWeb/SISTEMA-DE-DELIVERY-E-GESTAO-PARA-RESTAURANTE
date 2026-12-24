@@ -43,7 +43,7 @@ export const productSchema = z
     promoEndsAt: z.string(DATE),
     badge: line(
       PRODUCT_BADGE_MAX,
-      `Use um selo com até ${PRODUCT_BADGE_MAX} letras`,
+      `Use uma etiqueta com até ${PRODUCT_BADGE_MAX} letras`,
     ),
     sceneId: z.enum(sceneIds, "Escolha o visual").nullable(),
     isActive: z.boolean(),

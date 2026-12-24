@@ -25,16 +25,20 @@ import {
   deleteProduct,
   updateProduct,
 } from "@/app/admin/(painel)/produtos/actions";
+import { useMinute } from "@/hooks/use-minute";
+import { toLocalInput } from "@/lib/calculations/local-time";
 import {
   inComboText,
   productFormOf,
   productSlidesGoneText,
+  promoSummary,
 } from "@/lib/panel/products";
 import { trySave } from "@/lib/panel/save";
 import { sendPhotoTo } from "@/lib/photos/send-photo";
 import { sceneIds } from "@/lib/scenes/scenes";
 import { PHOTO_MISSING } from "@/lib/validations/photo";
 import {
+  PRODUCT_BADGE_MAX,
   PRODUCT_DESCRIPTION_MAX,
   PRODUCT_NAME_MAX,
   productSchema,
@@ -44,8 +48,19 @@ import type { PanelCategory, PanelProduct } from "@/types/panel";
 
 const LIST = "/admin/produtos";
 
-/** O que a tela segura: o produto novo ainda não tem preço. */
-type Draft = Omit<ProductForm, "priceCents"> & { priceCents: number | null };
+/**
+ * O que a tela segura: o produto novo ainda não tem preço, e a chave da
+ * promoção existe antes de o preço promocional ser escrito.
+ */
+type Draft = Omit<ProductForm, "priceCents"> & {
+  priceCents: number | null;
+  hasPromo: boolean;
+};
+
+const draftOf = (form: ProductForm): Draft => ({
+  ...form,
+  hasPromo: form.promoPriceCents !== null,
+});
 
 const EMPTY: Draft = {
   name: "",
@@ -53,6 +68,7 @@ const EMPTY: Draft = {
   categoryId: "",
   photo: null,
   priceCents: null,
+  hasPromo: false,
   promoPriceCents: null,
   promoStartsAt: "",
   promoEndsAt: "",
@@ -73,7 +89,13 @@ const ON_SCREEN = [
   "photo",
   "sceneId",
   "priceCents",
+  "promoPriceCents",
+  "promoStartsAt",
+  "promoEndsAt",
+  "badge",
 ] as const;
+
+const DATE_INCOMPLETE = "Preencha o dia e a hora, ou apague os dois.";
 
 type Props = {
   /** Sem `product` é um novo; `null` é um endereço que não existe. */
@@ -98,9 +120,17 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
   if (product && product !== known) setKnown(product);
   const shown = product === null && isDeleting ? known : product;
 
-  const saved = shown ? productFormOf(shown, timeZone) : undefined;
-  const { register, control, handleSubmit, reset, setError, formState } =
-    useForm<Draft, unknown, ProductForm>({
+  const saved = shown ? draftOf(productFormOf(shown, timeZone)) : undefined;
+  const {
+    register,
+    control,
+    handleSubmit,
+    reset,
+    getValues,
+    setValue,
+    setError,
+    formState,
+  } = useForm<Draft, unknown, ProductForm>({
       // O preço vazio (null) é recusado pelo schema, com o texto dele.
       resolver: zodResolver(productSchema) as unknown as Resolver<
         Draft,
@@ -112,10 +142,17 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
       // passar por cima do que foi digitado e ainda não foi salvo.
       values: saved,
       resetOptions: { keepDirtyValues: true },
-    });
+  });
   const { errors, isDirty, isSubmitting } = formState;
   const categoryId = useWatch({ control, name: "categoryId" });
   const sceneId = useWatch({ control, name: "sceneId" });
+  const [hasPromo, starts, ends] = useWatch({
+    control,
+    name: ["hasPromo", "promoStartsAt", "promoEndsAt"],
+  });
+  const now = useMinute();
+  const summary =
+    now && promoSummary(starts, ends, toLocalInput(now.toISOString(), timeZone));
   const categoryScene =
     categories.find((category) => category.id === categoryId)?.sceneId ??
     sceneIds[0];
@@ -140,13 +177,24 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
     setFormError(null);
     setIsWaiting(false);
     if (isSending) return setIsWaiting(true);
+    if (getValues("hasPromo") && values.promoPriceCents === null) {
+      setError(
+        "promoPriceCents",
+        { message: "Escreva o preço promocional ou desligue a promoção" },
+        { shouldFocus: true },
+      );
+      return;
+    }
     const result = await trySave<keyof ProductForm, unknown>(() =>
       shown ? updateProduct(shown.id, values) : createProduct(values),
     );
     if (!result.ok) {
       const field = ON_SCREEN.find((name) => name === result.field);
-      // Com o visual da categoria, o campo de visual não está na tela.
-      if (field && (field !== "sceneId" || values.sceneId !== null)) {
+      // Campo que não está na tela não mostra erro: ele vai para o pé.
+      const isHidden =
+        (field === "sceneId" && values.sceneId === null) ||
+        (field?.startsWith("promo") && values.promoPriceCents === null);
+      if (field && !isHidden) {
         setError(field, { message: result.error }, { shouldFocus: true });
       } else {
         setFormError(result.error);
@@ -156,13 +204,37 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
     setIsDone(true);
     wasCreated.current = !shown;
     // Antes de sair: sem isso, a tela guardada voltaria aos valores antigos.
-    resetAll(values);
+    resetAll(draftOf(values));
     notify.saved(shown ? "Produto salvo" : "Produto criado");
     leaveGuard.leaveSaved(() => router.push(LIST));
   }
 
   // Montado no envio, e não no desenho: `send` mexe num ref.
-  const save = (event: FormEvent<HTMLFormElement>) => handleSubmit(send)(event);
+  function save(event: FormEvent<HTMLFormElement>) {
+    // Data pela metade chega vazia: sem isto, a promoção ficaria sem fim.
+    const half = Array.from(
+      event.currentTarget.querySelectorAll<HTMLInputElement>(
+        'input[type="datetime-local"]',
+      ),
+    ).find((input) => input.validity.badInput);
+    if (half) {
+      setError(half.name as "promoStartsAt" | "promoEndsAt", {
+        message: DATE_INCOMPLETE,
+      });
+      half.focus();
+      return;
+    }
+    handleSubmit(send)(event);
+  }
+
+  function togglePromo(isOn: boolean) {
+    const dirty = { shouldDirty: true };
+    setValue("hasPromo", isOn, dirty);
+    if (isOn) return;
+    setValue("promoPriceCents", null, dirty);
+    setValue("promoStartsAt", "", dirty);
+    setValue("promoEndsAt", "", dirty);
+  }
 
   async function remove(id: string) {
     setIsDeleting(true);
@@ -294,6 +366,82 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
                 onValueChange={field.onChange}
                 onBlur={field.onBlur}
                 error={errors.priceCents?.message}
+              />
+            )}
+          />
+          <Switch
+            label="Em promoção"
+            checked={hasPromo}
+            onCheckedChange={togglePromo}
+          />
+          {hasPromo && (
+            <>
+              <Controller
+                control={control}
+                name="promoPriceCents"
+                render={({ field }) => (
+                  <MoneyField
+                    ref={field.ref}
+                    name={field.name}
+                    label="Preço promocional"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={errors.promoPriceCents?.message}
+                  />
+                )}
+              />
+              <Field
+                label="Começa em (opcional)"
+                type="datetime-local"
+                hint="No horário do restaurante. Vazio, começa agora."
+                error={errors.promoStartsAt?.message}
+                {...register("promoStartsAt")}
+              />
+              <Field
+                label="Termina em (opcional)"
+                type="datetime-local"
+                hint="No horário do restaurante. Vazio, não acaba sozinha."
+                error={errors.promoEndsAt?.message}
+                {...register("promoEndsAt")}
+              />
+              <p role="status" className="font-semibold text-pretty">
+                {summary}
+              </p>
+            </>
+          )}
+        </FormCard>
+
+        <FormCard title="Etiqueta e destaques">
+          <Field
+            label="Etiqueta"
+            hint="Como Novo, Vegetariano ou Da casa."
+            maxLength={PRODUCT_BADGE_MAX}
+            autoComplete="off"
+            error={errors.badge?.message}
+            {...register("badge")}
+          />
+          <Controller
+            control={control}
+            name="isBestSeller"
+            render={({ field }) => (
+              <Switch
+                label="Mais vendido"
+                hint="Aparece em “Mais pedidos”, na página inicial da loja."
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="isFeatured"
+            render={({ field }) => (
+              <Switch
+                label="Destaque"
+                hint="Aparece em “Para sair do de sempre”, na página inicial da loja."
+                checked={field.value}
+                onCheckedChange={field.onChange}
               />
             )}
           />

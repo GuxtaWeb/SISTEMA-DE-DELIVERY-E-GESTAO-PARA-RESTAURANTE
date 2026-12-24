@@ -69,6 +69,13 @@ test("em combo, apagar dá lugar ao motivo", () => {
   expect(html).not.toContain("Apagar produto</button>");
 });
 
+test("a promoção só abre os campos quando há preço promocional", () => {
+  expect(render(product)).not.toContain("Preço promocional");
+  const html = render({ ...product, promoPriceCents: 1500 });
+  expect(html).toContain("Preço promocional");
+  expect(html).toContain('type="datetime-local"');
+});
+
 test("o visual próprio abre a escolha", () => {
   expect(render(product)).not.toContain("<fieldset");
   expect(render({ ...product, sceneId: sceneIds[1] })).toContain("<fieldset");

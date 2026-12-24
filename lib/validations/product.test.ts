@@ -46,7 +46,7 @@ describe("productSchema", () => {
     ["priceCents", 0, MONEY],
     ["priceCents", 10_000_000, "Use um valor de até R$ 99.999,99"],
     ["promoPriceCents", Number.NaN, MONEY],
-    ["badge", "a".repeat(25), "Use um selo com até 24 letras"],
+    ["badge", "a".repeat(25), "Use uma etiqueta com até 24 letras"],
     ["sceneId", "neve", "Escolha o visual"],
   ])("%s %j", (field, value, message) => {
     expect(refusal({ [field]: value })).toEqual([field, message]);
