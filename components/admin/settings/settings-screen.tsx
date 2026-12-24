@@ -1,10 +1,10 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, type ChangeEvent } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 import { FormCard, PanelForm } from "@/components/admin/form";
 import { PhotoField } from "@/components/admin/photo-field";
+import { useSavedForm } from "@/components/admin/use-saved-form";
 import { Field } from "@/components/ui/field";
 import { notify } from "@/components/ui/notices";
 import { Switch } from "@/components/ui/switch";
@@ -27,31 +27,11 @@ type Props = {
 };
 
 /** O banco guarda só os dígitos. */
-const shown = (values: SettingsForm): SettingsForm => ({
+export const shown = (values: SettingsForm): SettingsForm => ({
   ...values,
   phone: formatPhone(values.phone),
   whatsapp: formatPhone(values.whatsapp),
 });
-
-/** A tela guardada pelo Next reaparece com o salvo de agora, sem apagar o digitado. */
-export const formOptions = (initial: SettingsForm) => ({
-  defaultValues: shown(initial),
-  values: shown(initial),
-  resetOptions: { keepDirtyValues: true },
-});
-
-/** O que se mexeu enquanto a ação gravava o que foi mandado. */
-export function changedWhileSaving(
-  now: SettingsForm,
-  sent: SettingsForm,
-): (keyof SettingsForm)[] {
-  return (Object.keys(now) as (keyof SettingsForm)[]).filter((key) =>
-    // A foto é um objeto, e o que foi mandado é uma cópia: vale o caminho.
-    key === "logo"
-      ? now.logo?.path !== sent.logo?.path
-      : now[key] !== sent[key],
-  );
-}
 
 /** 0800 não tem DDD: a máscara o estragaria. */
 function maskTyped({ target }: ChangeEvent<HTMLInputElement>) {
@@ -68,16 +48,11 @@ export function SettingsScreen({ initial, save }: Props) {
     register,
     control,
     handleSubmit,
-    reset,
-    getValues,
-    setValue,
+    discard,
+    accept,
     setError: setFieldError,
     formState: { errors, isDirty, isSubmitting },
-  } = useForm<SettingsForm>({
-    // `raw`: a ação recebe o que foi digitado e confere de novo.
-    resolver: zodResolver(settingsSchema, undefined, { raw: true }),
-    ...formOptions(initial),
-  });
+  } = useSavedForm(settingsSchema, shown(initial));
   const acceptsSchedule = useWatch({ control, name: "acceptsSchedule" });
 
   const submit = handleSubmit(async (sent) => {
@@ -96,13 +71,7 @@ export function SettingsScreen({ initial, save }: Props) {
       } else setError(result.error);
       return;
     }
-    const now = getValues();
-    // O `reset` herda o `resetOptions`: aqui e no descarte, é preciso desligar.
-    reset(shown(result.data), { keepDirtyValues: false });
-    // O que se mexeu enquanto salvava continua, como não salvo.
-    for (const key of changedWhileSaving(now, sent)) {
-      setValue(key, now[key], { shouldDirty: true });
-    }
+    accept(shown(result.data), sent);
     notify.saved("Restaurante salvo");
   });
 
@@ -114,7 +83,7 @@ export function SettingsScreen({ initial, save }: Props) {
       error={isWaiting ? "Espere a foto terminar de enviar." : error}
       onDiscard={() => {
         setError(null);
-        reset(undefined, { keepDirtyValues: false });
+        discard();
       }}
     >
       <FormCard title="Seu restaurante">

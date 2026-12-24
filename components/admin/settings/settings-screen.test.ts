@@ -2,12 +2,12 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createFormControl } from "react-hook-form";
 import { expect, test, vi } from "vitest";
-import type { SettingsForm } from "@/types/settings";
 import {
   changedWhileSaving,
-  SettingsScreen,
-  formOptions,
-} from "./settings-screen";
+  savedOptions,
+} from "@/components/admin/use-saved-form";
+import type { SettingsForm } from "@/types/settings";
+import { SettingsScreen, shown } from "./settings-screen";
 
 const render = (acceptsSchedule: boolean) =>
   renderToString(
@@ -48,9 +48,9 @@ test("o logotipo vem na primeira parte, com a dica", () => {
   expect(html).toContain("De preferência sem fundo.");
 });
 
-test("depois de salvar, o logotipo é comparado pelo caminho", () => {
+test("depois de salvar, o logotipo é comparado pelo conteúdo", () => {
   const logo = { path: "marca/a.png", width: 2, height: 1, src: "a" };
-  const form = {
+  const form: SettingsForm = {
     name: "Tacho",
     description: "",
     phone: "",
@@ -88,7 +88,7 @@ const stored: SettingsForm = {
 };
 
 function typedForm() {
-  const form = createFormControl<SettingsForm>(formOptions(stored));
+  const form = createFormControl<SettingsForm>(formOptionsOf(stored));
   form.subscribe({ formState: { isDirty: true }, callback: () => {} });
   form.register("name");
   form.register("description");
@@ -96,9 +96,11 @@ function typedForm() {
   return form;
 }
 
+const formOptionsOf = (initial: SettingsForm) => savedOptions(shown(initial));
+
 /** O que o `useForm` faz quando `values` muda. */
 function arrive(form: ReturnType<typeof typedForm>, next: SettingsForm) {
-  const { values, resetOptions } = formOptions(next);
+  const { values, resetOptions } = formOptionsOf(next);
   form.control._reset(values, { keepFieldsRef: true, ...resetOptions });
 }
 
