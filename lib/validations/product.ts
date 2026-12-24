@@ -13,7 +13,7 @@ export const PRODUCT_GROUPS_MAX = 20;
 const MONEY = "Escreva um valor, como 12,50";
 const DATE = "Confira a data e a hora";
 
-const line = (max: number, tooLong: string, empty?: string) =>
+export const line = (max: number, tooLong: string, empty?: string) =>
   z
     .string(empty)
     .transform(cleanLine)

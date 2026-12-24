@@ -3,15 +3,20 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import {
+  createSlide,
   deleteSlide,
+  updateSlide,
   setSlideVisible,
   sortSlides,
 } from "@/app/admin/(painel)/promocoes/slide-actions";
 import { cacheTags } from "@/config/cache-tags";
 import { slideStatus } from "@/lib/panel/slides";
 import { SESSION_EXPIRED } from "@/lib/panel/save";
+import { NOT_A_PHOTO } from "@/lib/photos/photo-rules";
 import { sendPhotoTo } from "@/lib/photos/send-photo";
 import { createClient } from "@/lib/supabase/server";
+import { PHOTO_MISSING } from "@/lib/validations/photo";
+import { SLIDE_PHOTO_NEEDED, type SlideForm } from "@/lib/validations/slide";
 import { readShowcase } from "@/services/db/showcase";
 import { photoUrl } from "@/services/db/shared-rows";
 import { readPanelProducts } from "@/services/panel-products";
@@ -93,8 +98,8 @@ const sent: string[] = [];
 let admin: Cookies;
 let originalOrder: string[] = [];
 
-async function send() {
-  const blob = new Blob([new Uint8Array(Buffer.from("RIFF\0\0\0\0WEBPVP8 teste", "latin1"))], { type: "image/webp" });
+async function send(bytes = "RIFF\0\0\0\0WEBPVP8 teste") {
+  const blob = new Blob([new Uint8Array(Buffer.from(bytes, "latin1"))], { type: "image/webp" });
   const photo = await sendPhotoTo("banner")(
     { blob, width: 10, height: 20, type: "image/webp" },
     { signal: new AbortController().signal, onProgress: () => {} },
@@ -102,6 +107,39 @@ async function send() {
   sent.push(photo.path);
   return photo.path;
 }
+
+const upload = async (bytes?: string) => ({ path: await send(bytes), width: 10, height: 20, src: "x" });
+const piece = (photo: { path: string; width: number; height: number; src: string }) => ({
+  ...photo,
+  scale: null,
+  rotation: null,
+});
+
+const form = (changes: Partial<SlideForm> = {}): SlideForm => ({
+  target: "product",
+  productId: own.product,
+  categoryId: "",
+  eyebrow: "Prova",
+  line1: "Prova",
+  line2: "",
+  description: `Frase ${mark}`,
+  sceneId: "brasa",
+  photo: null,
+  primaryLabel: "Pedir",
+  secondaryLabel: "",
+  ingredients: [],
+  isActive: true,
+  ...changes,
+});
+
+async function create(changes: Partial<SlideForm> = {}) {
+  const result = await createSlide(form(changes));
+  if (!result.ok) throw new Error(result.error);
+  return result.data.id;
+}
+
+const read = async (id: string) =>
+  (await readPanelSlides()).find((slide) => slide.id === id)!;
 
 const exists = async (path: string) =>
   (await fetch(photoUrl(local.url, path), { cache: "no-store" })).status === 200;
@@ -201,6 +239,8 @@ describe("quem não é administrador não muda nada", () => {
     updateTag.mockClear();
 
     for (const result of [
+      await createSlide(form({ photo: null })),
+      await updateSlide(id, form({ eyebrow: "Invadido" })),
       await setSlideVisible(id, false),
       await sortSlides(ids.toReversed()),
       await deleteSlide(id),
@@ -290,6 +330,99 @@ describe("administrador", () => {
     expect(await exists(piece)).toBe(false);
     expect(await exists(shared)).toBe(true);
     expect(await deleteSlide(id)).toEqual({ ok: true, data: null });
+    clean();
+  });
+
+  test("cria no fim, e a categoria sozinha vai sem produto nem segundo texto", async () => {
+    // O produto do teste não tem foto: sem a do slide, é recusado.
+    expect(await createSlide(form())).toEqual({ ok: false, error: SLIDE_PHOTO_NEEDED, field: "photo" });
+    const photo = await upload();
+    const first = await create({ photo });
+    updateTag.mockClear();
+    const second = await create({
+      target: "category",
+      categoryId: own.category.toUpperCase(),
+      secondaryLabel: "Sobra da tela",
+      line2: "segunda",
+      photo,
+    });
+
+    expect(updateTag).toHaveBeenCalledExactlyOnceWith(cacheTags.showcase);
+    expect((await order()).slice(-2)).toEqual([first, second]);
+    expect(await read(second)).toMatchObject({
+      productId: null,
+      secondaryLabel: null,
+      categoryId: own.category,
+      title: ["Prova", "segunda"],
+      particles: [],
+    });
+    expect((await inStore(second))?.primary.href).toBe(`/cardapio?categoria=cat-${own.category}`);
+    clean();
+  });
+
+  test("edita pelo id em maiúsculas; troca de foto e de ingrediente apaga os antigos", async () => {
+    const [main, drop, shared] = [await upload(), await upload(), await upload()];
+    const id = await create({ photo: main, ingredients: [piece(drop), piece(shared)] });
+    addSlide({ image: shared.path });
+    const [next, added] = [await upload(), await upload()];
+
+    // Recusado: nada é apagado.
+    const invented = piece({ ...added, path: "banner/00000000-0000-4000-8000-000000000000.webp" });
+    const demo = piece({ ...added, path: "ingredients/inventado.webp" });
+    for (const wrong of [invented, demo]) {
+      expect(await updateSlide(id, form({ photo: next, ingredients: [wrong] }))).toEqual({
+        ok: false,
+        error: PHOTO_MISSING,
+        field: "ingredients",
+      });
+    }
+    const fake = piece(await upload("<html><script>alert(1)</script></html>"));
+    expect(await updateSlide(id, form({ photo: next, ingredients: [fake] }))).toMatchObject({ error: NOT_A_PHOTO });
+    expect(await updateSlide(id, form({ photo: next, categoryId: randomUUID(), secondaryLabel: "Ver" }))).toMatchObject({ field: "categoryId" });
+    expect(await updateSlide(id, form({ photo: next, productId: randomUUID() }))).toMatchObject({ field: "productId" });
+    expect(await exists(main.path)).toBe(true);
+    expect(await exists(drop.path)).toBe(true);
+
+    const changed = form({
+      productId: own.product.toUpperCase(),
+      photo: next,
+      ingredients: [piece({ ...added, width: 10 })],
+    });
+    expect(await updateSlide(id.toUpperCase(), changed)).toEqual({ ok: true, data: null });
+
+    expect((await read(id)).ingredients.map(({ photo }) => photo.path)).toEqual([added.path]);
+    expect(await exists(main.path)).toBe(false);
+    expect(await exists(drop.path)).toBe(false);
+    expect(await exists(shared.path)).toBe(true);
+    clean();
+  });
+
+  test("a foto de demonstração passa com as medidas e os ajustes do banco", async () => {
+    const demo = (await readPanelSlides()).flatMap(({ ingredients }) => ingredients).find(({ scale }) => scale !== null)!;
+    const id = await create({
+      photo: await upload(),
+      ingredients: [{ ...demo.photo, width: 999, scale: demo.scale, rotation: demo.rotation }],
+    });
+
+    expect((await read(id)).ingredients[0]).toMatchObject({ photo: { width: demo.photo.width }, scale: demo.scale });
+    clean();
+  });
+
+  test("slide que sumiu e produto apagado", async () => {
+    const gone = randomUUID();
+    sql(`insert into public.products (id, category_id, slug, name, description, price_cents)
+      values ('${gone}', '${own.category}', 'item-${gone}', 'Item ${mark}', 'Frase ${mark}', 2000);`);
+    const photo = await upload();
+    const id = await create({ productId: gone, photo, categoryId: own.category, secondaryLabel: "Ver" });
+    sql(`delete from public.products where id = '${gone}';`);
+
+    expect((await read(id)).productId).toBeNull();
+    expect((await inStore(id))?.primary).toMatchObject({ label: "Ver" });
+    expect(await updateSlide(id, form({ productId: gone, photo }))).toMatchObject({ field: "productId" });
+    expect(await updateSlide(randomUUID(), form({ photo }))).toEqual({
+      ok: false,
+      error: "Este slide não existe mais. Recarregue a página.",
+    });
     clean();
   });
 });

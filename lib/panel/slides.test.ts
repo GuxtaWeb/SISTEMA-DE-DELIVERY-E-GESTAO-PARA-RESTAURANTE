@@ -1,6 +1,13 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import type { PanelCategory, PanelProduct, PanelSlide } from "@/types/panel";
-import { slideCountsText, slideStatus, slideStatuses } from "./slides";
+import {
+  draftSlide,
+  previewSlide,
+  slideCountsText,
+  slideFormOf,
+  slideStatus,
+  slideStatuses,
+} from "./slides";
 
 const NOW = new Date("2026-12-24T12:00:00Z");
 const photo = { path: "banner/a.webp", width: 10, height: 10, src: "http://x/a.webp" };
@@ -148,4 +155,41 @@ test("conta quem aparece e quem pede atenção, só entre os ligados", () => {
   });
   expect(slideCountsText([slides[0]], statuses)).toEqual({ shown: "1 slide aparece na loja", attention: null });
   expect(slideCountsText([], statuses)).toEqual({ shown: "Nenhum slide aparece na loja", attention: null });
+});
+
+describe("o formulário do slide", () => {
+  const context = { products: [product()], categories: [category(), other], now: NOW };
+
+  test("abre com o destino certo", () => {
+    expect(slideFormOf(slide())).toMatchObject({ target: "product", productId: "p", categoryId: "d", line1: "X-Bacon", line2: "" });
+    // Produto sem segundo botão não carrega a categoria.
+    expect(slideFormOf(slide({ secondaryLabel: null }))).toMatchObject({ categoryId: "" });
+    expect(slideFormOf(slide({ productId: null, secondaryLabel: null }))).toMatchObject({ target: "category", categoryId: "d" });
+    // Produto apagado: pede outro.
+    expect(slideFormOf(slide({ productId: null }))).toMatchObject({ target: "product", productId: "", secondaryLabel: "Ver doces" });
+  });
+
+  test("o rascunho dá os mesmos avisos da lista, com o id em qualquer caixa", () => {
+    const form = { ...slideFormOf(slide()), productId: "P" };
+    const hidden = { ...context, products: [product({ isActive: false })] };
+    expect(slideStatus(draftSlide(form), hidden).notes).toEqual(slideStatus(slide(), hidden).notes);
+  });
+
+  test("a categoria sozinha não leva produto nem segundo texto", () => {
+    const form = { ...slideFormOf(slide()), target: "category" as const };
+    expect(draftSlide(form)).toMatchObject({ productId: null, secondaryLabel: null, categoryId: "d" });
+  });
+
+  test("a prévia usa exemplos no que está vazio e a foto do produto", () => {
+    const empty = { ...slideFormOf(slide()), eyebrow: "", line1: " ", description: "", primaryLabel: "", secondaryLabel: "", categoryId: "" };
+    expect(previewSlide(empty, { products: [product()], particles: [] })).toMatchObject({
+      eyebrow: "Etiqueta",
+      title: ["Título do slide"],
+      description: "A descrição do slide aparece aqui.",
+      image: { src: photo.src },
+      primary: { label: "Botão principal", href: "#" },
+      secondary: null,
+    });
+    expect(previewSlide({ ...empty, productId: "" }, { products: [], particles: [] }).image).toBeNull();
+  });
 });

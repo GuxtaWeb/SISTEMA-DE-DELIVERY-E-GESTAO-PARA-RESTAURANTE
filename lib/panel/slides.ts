@@ -1,7 +1,10 @@
 import { resolveSlide } from "@/services/db/showcase-rows";
+import type { SlideForm } from "@/lib/validations/slide";
 import type { Picture } from "@/types/catalog";
+import type { Slide } from "@/types/showcase";
 import type { PanelCategory, PanelProduct, PanelSlide } from "@/types/panel";
 import { checkCombo, storeProducts, toStoreProduct } from "./combos";
+import { storeImage } from "./products";
 
 /* O que a loja faz com cada slide, dito ao dono. Sem navegador. */
 
@@ -19,6 +22,100 @@ type Context = {
   now: Date;
 };
 
+export const findById = <Item extends { id: string }>(
+  list: readonly Item[],
+  id: string | null,
+) => list.find((item) => item.id.toLowerCase() === id?.toLowerCase());
+
+export function slideFormOf(slide: PanelSlide): SlideForm {
+  // Só o slide de produto guarda o segundo texto: sem produto, ele foi apagado.
+  const isProduct =
+    slide.productId !== null || slide.secondaryLabel !== null;
+  const [line1, line2 = ""] = slide.title;
+
+  return {
+    target: isProduct ? "product" : "category",
+    productId: slide.productId ?? "",
+    categoryId:
+      !isProduct || slide.secondaryLabel !== null
+        ? (slide.categoryId ?? "")
+        : "",
+    eyebrow: slide.eyebrow,
+    line1,
+    line2,
+    description: slide.description,
+    sceneId: slide.sceneId,
+    photo: slide.photo,
+    primaryLabel: slide.primaryLabel,
+    secondaryLabel: slide.secondaryLabel ?? "",
+    ingredients: slide.ingredients.map(({ photo, scale, rotation }) => ({
+      ...photo,
+      scale,
+      rotation,
+    })),
+    isActive: slide.isActive,
+  };
+}
+
+/** O formulário como o slide ficaria gravado, para as mesmas contas da lista. */
+export function draftSlide(form: SlideForm): PanelSlide {
+  const isProduct = form.target === "product";
+
+  return {
+    id: "previa",
+    sceneId: form.sceneId,
+    eyebrow: form.eyebrow,
+    title: [form.line1, form.line2].filter((line) => line.trim()),
+    description: form.description,
+    photo: form.photo,
+    productId: (isProduct && form.productId) || null,
+    categoryId: form.categoryId || null,
+    primaryLabel: form.primaryLabel,
+    secondaryLabel: (isProduct && form.secondaryLabel.trim()) || null,
+    ingredients: form.ingredients.map(({ scale, rotation, ...photo }) => ({
+      photo,
+      scale,
+      rotation,
+    })),
+    particles: [],
+    isActive: form.isActive,
+  };
+}
+
+/** O slide do formulário para o Banner da loja; o que falta ganha exemplo. */
+export function previewSlide(
+  form: SlideForm,
+  {
+    products,
+    particles,
+  }: {
+    products: readonly PanelProduct[];
+    particles: PanelSlide["particles"];
+  },
+): Omit<Slide, "image"> & { image: Picture | null } {
+  const slide = draftSlide(form);
+  const product = findById(products, slide.productId);
+  const second = slide.categoryId && slide.secondaryLabel;
+
+  return {
+    id: slide.id,
+    sceneId: slide.sceneId,
+    eyebrow: form.eyebrow.trim() || "Etiqueta",
+    title: slide.title.length ? slide.title : ["Título do slide"],
+    description:
+      form.description.trim() || "A descrição do slide aparece aqui.",
+    image: storeImage(form.photo ?? product?.photo ?? null),
+    ingredients: slide.ingredients.map(({ photo, scale, rotation }) => ({
+      image: storeImage(photo)!,
+      ...(scale !== null && { scale }),
+      ...(rotation !== null && { rotation }),
+    })),
+    particles: particles.map((photo) => storeImage(photo)!),
+    primary: { label: form.primaryLabel.trim() || "Botão principal", href: "#" },
+    secondary: second ? { label: second, href: "#" } : null,
+  };
+}
+
 export function slideStatus(
   slide: PanelSlide,
   { products, categories, now }: Context,
@@ -31,8 +128,9 @@ export function slideStatus(
   );
   const { image, buttons } = resolveSlide(
     {
-      product_id: slide.productId,
-      category_id: slide.categoryId,
+      // O Postgres aceita o uuid em maiúsculas: aqui também vale.
+      product_id: slide.productId?.toLowerCase() ?? null,
+      category_id: slide.categoryId?.toLowerCase() ?? null,
       primary_label: slide.primaryLabel,
       secondary_label: slide.secondaryLabel,
     },
@@ -41,8 +139,8 @@ export function slideStatus(
     active,
   );
 
-  const product = products.find(({ id }) => id === slide.productId);
-  const category = categories.find(({ id }) => id === slide.categoryId);
+  const product = findById(products, slide.productId);
+  const category = findById(categories, slide.categoryId);
   const isGone = product !== undefined && !shown.has(product.id);
   // Só o slide de produto guarda o segundo texto: é por ele que se sabe.
   const wasDeleted = slide.productId === null && slide.secondaryLabel !== null;
