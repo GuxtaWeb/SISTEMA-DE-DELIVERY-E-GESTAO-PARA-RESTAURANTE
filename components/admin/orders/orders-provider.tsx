@@ -26,6 +26,7 @@ import { createFeed, SessionLostError } from "@/lib/orders/feed";
 import { loadOrders } from "@/lib/orders/load";
 import { unsavedStore } from "@/lib/orders/unsaved";
 import { listen } from "@/lib/supabase/browser";
+import { goToLogin, markPanel } from "@/lib/utils/panel-exit";
 import { getRealtimeToken } from "@/services/realtime-token";
 import type { AdminOrder, OrderChange, PanelOrders } from "@/types/order";
 import { OrdersSource } from "./orders-source";
@@ -110,12 +111,12 @@ export function OrdersProvider({
       return;
     }
     setIsLost(true);
-    // Se o navegador trouxer esta página de volta, ela começa de novo.
-    window.addEventListener("pageshow", (event) => {
-      if (event.persisted) window.location.reload();
-    });
-    window.location.replace("/admin/login");
+    goToLogin();
   }, []);
+
+  // A perda descoberta por uma navegação não passa por `leave`: a entrada
+  // confere esta marca.
+  useEffect(markPanel, []);
 
   useEffect(() => {
     if (lostRef.current) return;
