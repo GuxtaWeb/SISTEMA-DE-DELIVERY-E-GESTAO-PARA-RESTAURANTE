@@ -87,6 +87,20 @@ test.each(shut)("%s a última ativa sem retirada é recusado", async (_, act) =>
   expect(fake.updateTag).not.toHaveBeenCalled();
 });
 
+test("o id em maiúsculas é a mesma região", async () => {
+  const id = "abcdef00-0000-4000-8000-000000000001";
+  db.active = [id];
+
+  for (const result of [
+    await updateZone(id.toUpperCase(), form),
+    await setZoneActive(id.toUpperCase(), false),
+    await deleteZone(id.toUpperCase()),
+  ]) {
+    expect(result).toMatchObject({ ok: false, error: LAST });
+  }
+  expect(writes).toEqual([]);
+});
+
 test.each(shut)("%s passa com retirada ou com outra ativa", async (_, act) => {
   db.pickup = true;
   expect(await act()).toMatchObject({ ok: true });

@@ -34,7 +34,8 @@ export async function isLastDelivery(
     .select("id")
     .eq("is_active", true);
   if (error) throw error;
-  return data.length === 1 && data[0].id === id;
+  // O banco devolve em minúsculas e aceita o id de qualquer jeito.
+  return data.length === 1 && data[0].id === id.toLowerCase();
 }
 
 /**
