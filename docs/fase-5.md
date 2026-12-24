@@ -100,6 +100,7 @@ A primeira tela de cadastro inteira, que serve de modelo para as outras.
   - regiões que se cruzam avisam qual vale. Região sem bairro nem CEP não é salva;
   - retirada, formas de pagamento e Pix. A tela pede primeiro o **tipo** da chave (CPF, CNPJ, telefone, e-mail ou aleatória), confere o formato e mostra o copia e cola de R$ 0,01 para o dono testar no banco dele;
   - desligar entrega e retirada juntas, ou todas as formas de pagamento, não é possível.
+  - as telas de configuração, as do card 4 também, reabrem com o que está salvo agora, sem apagar o que foi digitado: guardada pelo Next, a tela mostraria o valor antigo e desfaria a mudança de outro aparelho. O modelo é o `CategoryEditor`.
 
 ### 7. Combos, destaques e banner
 
