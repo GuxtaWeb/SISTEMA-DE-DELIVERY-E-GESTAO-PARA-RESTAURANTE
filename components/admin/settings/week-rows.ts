@@ -31,7 +31,38 @@ export function addRow(rows: Row[], weekday: Weekday): Row[] {
   ]);
 }
 
-export function toShifts(rows: Row[]): Shift[] {
+/**
+ * O salvo mudou em outro lugar: o dia sem alteração recebe o novo, e o mexido
+ * fica como está. O turno que não mudou mantém a chave.
+ */
+export function mergeWeek(
+  rows: Row[],
+  saved: Shift[],
+  incoming: Shift[],
+): Row[] {
+  const next = toRows(incoming);
+  return WEEK_ORDER.flatMap((weekday) => {
+    const isOfDay = (shift: Shift) => shift.weekday === weekday;
+    const own = rows.filter(isOfDay);
+    if (!isSameWeek(toShifts(own), saved.filter(isOfDay))) return own;
+    return next
+      .filter(isOfDay)
+      .map(
+        (row) =>
+          own.find(
+            (old) =>
+              old.opensAt === row.opensAt && old.closesAt === row.closesAt,
+          ) ?? row,
+      );
+  });
+}
+
+/** Os mesmos turnos, na mesma ordem. */
+export function isSameWeek(a: Shift[], b: Shift[]): boolean {
+  return JSON.stringify(toShifts(a)) === JSON.stringify(toShifts(b));
+}
+
+export function toShifts(rows: Shift[]): Shift[] {
   return rows.map(({ weekday, opensAt, closesAt }) => ({
     weekday,
     opensAt,

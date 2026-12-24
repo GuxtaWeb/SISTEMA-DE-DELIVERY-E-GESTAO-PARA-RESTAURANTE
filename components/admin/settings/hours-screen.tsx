@@ -15,7 +15,15 @@ import { DAY_NAMES, describeShiftEnd } from "@/lib/restaurant/hours-text";
 import { announce } from "@/lib/utils/announce";
 import type { SaveResult } from "@/types/panel";
 import type { Shift, Weekday } from "@/types/restaurant";
-import { addRow, toRows, toShifts, WEEK_ORDER, type Row } from "./week-rows";
+import {
+  addRow,
+  isSameWeek,
+  mergeWeek,
+  toRows,
+  toShifts,
+  WEEK_ORDER,
+  type Row,
+} from "./week-rows";
 
 type Props = {
   initial: Shift[];
@@ -33,11 +41,21 @@ export function HoursScreen({ initial, save }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [copying, setCopying] = useState<Copying | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [known, setKnown] = useState(initial);
   const root = useRef<HTMLDivElement>(null);
   const latest = useRef(rows);
 
+  // A tela guardada pelo Next volta com outro `initial`. Enquanto salva, espera:
+  // a resposta diz antes o que ficou gravado.
+  if (!isSaving && !isSameWeek(initial, known)) {
+    const next = toShifts(toRows(initial));
+    setKnown(initial);
+    setRows(mergeWeek(rows, saved, next));
+    setSaved(next);
+  }
+
   const shifts = toShifts(rows);
-  const isDirty = JSON.stringify(shifts) !== JSON.stringify(saved);
+  const isDirty = !isSameWeek(shifts, saved);
   // Só depois de tentar salvar: antes, o turno pela metade é só o começo dele.
   const problems = hasTried ? findShiftProblems(shifts) : [];
 
@@ -62,6 +80,7 @@ export function HoursScreen({ initial, save }: Props) {
         ?.focus();
       return;
     }
+    latest.current = rows;
     setIsSaving(true);
     const result = await trySave(() => save(shifts));
     setIsSaving(false);
@@ -71,9 +90,7 @@ export function HoursScreen({ initial, save }: Props) {
     setSaved(toShifts(next));
     setHasTried(false);
     // O que se mudou enquanto salvava continua, como não salvo.
-    const isSame =
-      JSON.stringify(toShifts(latest.current)) === JSON.stringify(shifts);
-    if (isSame) change(next);
+    if (isSameWeek(latest.current, shifts)) change(next);
     notify.saved("Horários salvos");
   }
 
@@ -82,9 +99,7 @@ export function HoursScreen({ initial, save }: Props) {
     if (copying.to.length === 0) return setCopyError("Marque ao menos um dia.");
     change(toRows(copyDay(shifts, copying.from, copying.to)));
     setCopying(null);
-    announce(
-      `Horários de ${DAY_NAMES[copying.from]} copiados. Falta salvar.`,
-    );
+    announce(`Horários de ${DAY_NAMES[copying.from]} copiados. Falta salvar.`);
   }
 
   return (

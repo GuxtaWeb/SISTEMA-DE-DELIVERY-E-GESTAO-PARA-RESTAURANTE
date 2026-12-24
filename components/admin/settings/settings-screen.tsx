@@ -33,6 +33,13 @@ const shown = (values: SettingsForm): SettingsForm => ({
   whatsapp: formatPhone(values.whatsapp),
 });
 
+/** A tela guardada pelo Next reaparece com o salvo de agora, sem apagar o digitado. */
+export const formOptions = (initial: SettingsForm) => ({
+  defaultValues: shown(initial),
+  values: shown(initial),
+  resetOptions: { keepDirtyValues: true },
+});
+
 /** O que se mexeu enquanto a ação gravava o que foi mandado. */
 export function changedWhileSaving(
   now: SettingsForm,
@@ -69,7 +76,7 @@ export function SettingsScreen({ initial, save }: Props) {
   } = useForm<SettingsForm>({
     // `raw`: a ação recebe o que foi digitado e confere de novo.
     resolver: zodResolver(settingsSchema, undefined, { raw: true }),
-    defaultValues: shown(initial),
+    ...formOptions(initial),
   });
   const acceptsSchedule = useWatch({ control, name: "acceptsSchedule" });
 
@@ -90,7 +97,8 @@ export function SettingsScreen({ initial, save }: Props) {
       return;
     }
     const now = getValues();
-    reset(shown(result.data));
+    // O `reset` herda o `resetOptions`: aqui e no descarte, é preciso desligar.
+    reset(shown(result.data), { keepDirtyValues: false });
     // O que se mexeu enquanto salvava continua, como não salvo.
     for (const key of changedWhileSaving(now, sent)) {
       setValue(key, now[key], { shouldDirty: true });
@@ -106,7 +114,7 @@ export function SettingsScreen({ initial, save }: Props) {
       error={isWaiting ? "Espere a foto terminar de enviar." : error}
       onDiscard={() => {
         setError(null);
-        reset();
+        reset(undefined, { keepDirtyValues: false });
       }}
     >
       <FormCard title="Seu restaurante">
