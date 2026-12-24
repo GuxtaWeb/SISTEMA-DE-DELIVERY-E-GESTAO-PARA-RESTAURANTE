@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { FormCard } from "@/components/admin/form";
 import { ComboCardView } from "@/components/store/home/combo-card-view";
 import { buttonVariants } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import { previewLabel } from "@/lib/panel/products";
 import type { Product } from "@/types/catalog";
 
@@ -40,7 +41,11 @@ export function ComboPreview({
             products={products}
             action={
               <span
-                className={buttonVariants({ variant: "scene", size: "lg" })}
+                className={buttonVariants({
+                  variant: "scene",
+                  size: "lg",
+                  className: wrap.button,
+                })}
               >
                 Montar combo
                 <ArrowRight strokeWidth={2} />

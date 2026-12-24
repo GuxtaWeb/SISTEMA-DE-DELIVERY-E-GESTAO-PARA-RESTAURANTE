@@ -2,7 +2,8 @@
 .combo {
   position: relative;
   display: grid;
-  grid-template-rows: 13.5rem auto;
+  /* A coluna encolhe: com a letra grande, o texto quebra em vez de vazar. */
+  grid-template: 13.5rem auto / minmax(0, 1fr);
   height: 100%;
   border-radius: 1.75rem;
   background: var(--scene-stage);

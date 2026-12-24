@@ -39,8 +39,8 @@ export function ComboCardView({
           <CopperPot />
         )}
       </div>
-      <div className="relative flex flex-col p-6 sm:p-8">
-        <h3 className="font-display text-[1.75rem]/[1.1] text-balance sm:text-4xl/[1.08]">
+      <div className="relative flex flex-col p-[min(1.5rem,7.5vw)] wrap-anywhere sm:p-8">
+        <h3 className="font-display text-[min(1.75rem,11vw)]/[1.1] text-balance sm:text-4xl/[1.08]">
           {name}
         </h3>
         <ul className="mt-3 mb-6 space-y-1 text-scene-muted sm:text-lg">

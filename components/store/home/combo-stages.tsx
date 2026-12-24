@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import type { Product } from "@/types/catalog";
 import { ComboCardView } from "./combo-card-view";
 import { SectionTitle } from "./section-title";
@@ -24,7 +25,11 @@ export function ComboStages({ products }: { products: Product[] }) {
               action={
                 <Link
                   href={`/produto/${combo.slug}`}
-                  className={buttonVariants({ variant: "scene", size: "lg" })}
+                  className={buttonVariants({
+                  variant: "scene",
+                  size: "lg",
+                  className: wrap.button,
+                })}
                 >
                   Montar combo
                   <ArrowRight strokeWidth={2} />

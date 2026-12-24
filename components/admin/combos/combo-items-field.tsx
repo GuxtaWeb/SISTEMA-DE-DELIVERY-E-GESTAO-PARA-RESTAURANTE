@@ -119,7 +119,7 @@ export function ComboItemsField({
                     <Button
                       variant="outline"
                       size="icon-lg"
-                      className="aria-disabled:opacity-40"
+                      className={`${wrap.icon} aria-disabled:opacity-40`}
                       aria-label={`Diminuir a quantidade de ${name}`}
                       aria-disabled={quantity <= 1 || undefined}
                       onClick={() => setQuantity(productId, quantity - 1)}
@@ -132,7 +132,7 @@ export function ComboItemsField({
                     <Button
                       variant="outline"
                       size="icon-lg"
-                      className="aria-disabled:opacity-40"
+                      className={`${wrap.icon} aria-disabled:opacity-40`}
                       aria-label={`Aumentar a quantidade de ${name}`}
                       aria-disabled={
                         quantity >= COMBO_QUANTITY_MAX || undefined
