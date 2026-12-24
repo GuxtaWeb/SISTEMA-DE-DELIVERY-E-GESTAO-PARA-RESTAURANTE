@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildPayload, crc16, pixCode } from "./code";
+import { buildPayload, crc16, pixCode, testPixCode } from "./code";
 
 /** Chave aleatória dos exemplos do Banco Central. */
 const KEY = "123e4567-e12b-12d1-a456-426655440000";
@@ -75,4 +75,10 @@ test.each([
   ["valor quebrado", { amountCents: 10.5 }],
 ])("sem código: %s", (_, changes) => {
   expect(pixCode({ ...order, ...changes })).toBeNull();
+});
+
+test("o copia e cola de teste é o do pedido, de 1 centavo e pedido 0", () => {
+  expect(testPixCode(receiver)).toBe(pixCode({ ...order, amountCents: 1, orderNumber: 0 }));
+  expect(testPixCode(receiver)).toContain("54040.01");
+  expect(testPixCode({ ...receiver, key: "minha chave" })).toBeNull();
 });

@@ -46,7 +46,18 @@ test("no menu de hoje, as configurações ficam em Mais", () => {
   expect(bar.map(({ label }) => label)).toEqual(["Pedidos", "Produtos", "Categorias"]);
   expect(
     more.map(({ label, links }) => [label, links.map((link) => link.label)]),
-  ).toEqual([["Configurações", ["Restaurante", "Horários"]]]);
+  ).toEqual([
+    [
+      "Configurações",
+      [
+        "Restaurante",
+        "Horários",
+        "Entrega e retirada",
+        "Regiões de entrega",
+        "Pagamento",
+      ],
+    ],
+  ]);
   expect(currentHref("/admin/configuracoes/horarios", navGroups)).toBe(
     "/admin/configuracoes/horarios",
   );

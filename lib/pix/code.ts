@@ -43,16 +43,21 @@ export function buildPayload({
   return body + crc16(body);
 }
 
-/** Só ASCII, sem acento, no tamanho que o padrão permite. */
-const clean = (text: string, maxLength: number) =>
+/** O que o padrão permite em cada campo. */
+export const PIX_NAME_MAX = 25;
+export const PIX_CITY_MAX = 15;
+
+/** Só ASCII, sem acento. */
+export const pixText = (text: string) =>
   text
     .normalize("NFD")
     .replace(/\s/g, " ")
     .replace(/[^\x20-\x7e]/g, "")
     .replace(/ +/g, " ")
-    .trim()
-    .slice(0, maxLength)
-    .trimEnd();
+    .trim();
+
+const clean = (text: string, maxLength: number) =>
+  pixText(text).slice(0, maxLength).trimEnd();
 
 /** O "Pix copia e cola" de um pedido, ou null quando não dá para montar. */
 export function pixCode({
@@ -65,8 +70,8 @@ export function pixCode({
   orderNumber: number;
 }): string | null {
   const key = normalizePixKey(receiver.key);
-  const name = clean(receiver.name, 25);
-  const city = clean(receiver.city, 15);
+  const name = clean(receiver.name, PIX_NAME_MAX);
+  const city = clean(receiver.city, PIX_CITY_MAX);
   if (!key || !name || !city) return null;
   if (!Number.isInteger(amountCents) || amountCents <= 0) return null;
 
@@ -77,4 +82,9 @@ export function pixCode({
     amount: (amountCents / 100).toFixed(2),
     txid: `PEDIDO${orderNumber}`,
   });
+}
+
+/** O de 1 centavo, para o dono conferir no banco para quem vai o dinheiro. */
+export function testPixCode(receiver: PixReceiver): string | null {
+  return pixCode({ receiver, amountCents: 1, orderNumber: 0 });
 }

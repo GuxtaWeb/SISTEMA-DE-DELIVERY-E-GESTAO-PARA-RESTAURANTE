@@ -1,8 +1,11 @@
 import {
   ClipboardList,
   Clock,
+  CreditCard,
+  Map,
   Store,
   Tags,
+  Truck,
   UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
@@ -53,6 +56,21 @@ export const navGroups: NavGroup[] = [
     links: [
       { href: "/admin/configuracoes", label: "Restaurante", icon: Store },
       { href: "/admin/configuracoes/horarios", label: "Horários", icon: Clock },
+      {
+        href: "/admin/configuracoes/entrega",
+        label: "Entrega e retirada",
+        icon: Truck,
+      },
+      {
+        href: "/admin/configuracoes/regioes",
+        label: "Regiões de entrega",
+        icon: Map,
+      },
+      {
+        href: "/admin/configuracoes/pagamento",
+        label: "Pagamento",
+        icon: CreditCard,
+      },
     ],
   },
 ];
