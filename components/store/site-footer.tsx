@@ -46,8 +46,8 @@ export function SiteFooter({ restaurant, categories }: Props) {
                 </a>
               )}
               {chat && (
-                <p>
-                  <WhatsAppLink href={chat} />
+                <p className="mt-2 text-scene-ink">
+                  <WhatsAppLink href={chat} variant="sceneOutline" />
                 </p>
               )}
             </address>
