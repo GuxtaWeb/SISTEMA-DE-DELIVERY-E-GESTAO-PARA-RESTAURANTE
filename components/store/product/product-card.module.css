@@ -42,6 +42,22 @@
   align-self: end;
 }
 
+/* Letra em 200% no celular: a foto e o botão não cabem lado a lado. */
+@media (width < 20rem) {
+  .card {
+    grid-template:
+      "photo photo" auto
+      "name name" auto
+      "description description" 1fr
+      "price action" auto / minmax(0, 1fr) auto;
+  }
+
+  .photo {
+    width: min(7rem, 100%);
+    margin-bottom: 0.75rem;
+  }
+}
+
 @media (width >= 40rem) {
   .card {
     grid-template:

@@ -1,4 +1,6 @@
 import type { SceneId } from "@/lib/scenes/scenes";
+import type { OptionGroupKind } from "./catalog";
+import type { Cents } from "./order";
 
 /**
  * O que toda ação que salva no painel devolve. O erro é um texto pronto para a
@@ -26,4 +28,53 @@ export type PanelCategory = {
   productCount: number;
   /** Slides do banner que só levam a ela: sem ela, somem da loja. */
   slideCount: number;
+};
+
+/** O produto ou combo como o painel o mostra, escondido ou não. */
+export type PanelProduct = {
+  id: string;
+  slug: string;
+  kind: "simple" | "combo";
+  categoryId: string;
+  name: string;
+  description: string;
+  /** null usa o visual da categoria. */
+  sceneId: SceneId | null;
+  photo: (PhotoRef & { src: string }) | null;
+  priceCents: Cents;
+  promoPriceCents: Cents | null;
+  /** Instantes ISO; sem limite é null. */
+  promoStartsAt: string | null;
+  promoEndsAt: string | null;
+  badge: string | null;
+  isActive: boolean;
+  isAvailable: boolean;
+  isFeatured: boolean;
+  isBestSeller: boolean;
+  /** Na ordem em que aparecem. */
+  groupIds: string[];
+  /** Combos de que faz parte. */
+  comboNames: string[];
+  /** Slides do banner que levam a ele. */
+  slideCount: number;
+};
+
+export type PanelOption = {
+  id: string;
+  name: string;
+  priceCents: Cents;
+  maxQuantity: number;
+  isAvailable: boolean;
+  photo: (PhotoRef & { src: string }) | null;
+};
+
+export type PanelOptionGroup = {
+  id: string;
+  name: string;
+  kind: OptionGroupKind;
+  minSelect: number;
+  maxSelect: number;
+  options: PanelOption[];
+  /** Quem usa o grupo, combos também, na ordem da lista. */
+  products: { id: string; name: string }[];
 };
