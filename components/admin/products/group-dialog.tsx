@@ -508,7 +508,10 @@ function OptionRow({
           />
         )}
       />
-      <details open={photoError ? true : undefined}>
+      <details
+        className="wrap-anywhere"
+        open={photoError ? true : undefined}
+      >
         <summary className="flex min-h-11 cursor-pointer items-center rounded-md font-semibold focus-visible:outline-2">
           {photo ? "Foto (opcional): com foto" : "Foto (opcional)"}
         </summary>
