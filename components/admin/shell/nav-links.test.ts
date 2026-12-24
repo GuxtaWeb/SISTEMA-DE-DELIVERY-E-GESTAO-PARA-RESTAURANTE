@@ -43,11 +43,12 @@ test("a barra leva até três principais; o resto fica em Mais, por grupo", () =
 test("no menu de hoje, as configurações ficam em Mais", () => {
   const { bar, more } = splitNav(navGroups);
 
-  expect(bar.map(({ label }) => label)).toEqual(["Pedidos", "Produtos", "Categorias"]);
+  expect(bar.map(({ label }) => label)).toEqual(["Início", "Pedidos", "Produtos"]);
   expect(
     more.map(({ label, links }) => [label, links.map((link) => link.label)]),
   ).toEqual([
     [null, ["Clientes"]],
+    ["Cardápio", ["Categorias"]],
     [
       "Configurações",
       [

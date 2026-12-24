@@ -2,6 +2,7 @@ import {
   ClipboardList,
   Clock,
   CreditCard,
+  House,
   Map,
   Store,
   Tags,
@@ -27,6 +28,12 @@ export const navGroups: NavGroup[] = [
   {
     label: null,
     links: [
+      {
+        href: "/admin/dashboard",
+        label: "Início",
+        icon: House,
+        isMain: true,
+      },
       {
         href: "/admin/pedidos",
         label: "Pedidos",

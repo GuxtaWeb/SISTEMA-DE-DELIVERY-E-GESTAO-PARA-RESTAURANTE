@@ -36,8 +36,8 @@ test("o painel pode esperar o servidor para navegar", () => {
   expect([instant, unknownInstant]).toEqual([false, false]);
 });
 
-test("leva aos pedidos, depois de conferir quem é", async () => {
-  await expect(PanelPage()).rejects.toThrow("redirect /admin/pedidos");
+test("leva ao início, depois de conferir quem é", async () => {
+  await expect(PanelPage()).rejects.toThrow("redirect /admin/dashboard");
   expect(fake.requireAdmin).toHaveBeenCalledOnce();
 });
 

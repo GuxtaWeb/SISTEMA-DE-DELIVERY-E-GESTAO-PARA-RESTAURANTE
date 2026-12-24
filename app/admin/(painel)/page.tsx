@@ -6,5 +6,5 @@ export const instant = false;
 
 export default async function PanelPage() {
   await requireAdmin();
-  redirect("/admin/pedidos");
+  redirect("/admin/dashboard");
 }
