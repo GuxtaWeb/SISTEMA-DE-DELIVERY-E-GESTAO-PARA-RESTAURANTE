@@ -1,4 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
+import { SESSION_EXPIRED } from "@/lib/panel/save";
+import { INVALID_INPUT } from "@/services/panel-save";
 import { saveSettingsAction, saveWeekAction, setModeAction } from "./actions";
 
 const fake = vi.hoisted(() => ({
@@ -8,12 +10,17 @@ const fake = vi.hoisted(() => ({
   saveWeek: vi.fn(),
   saveMode: vi.fn(),
   updateTag: vi.fn(),
+  createClient: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({ updateTag: fake.updateTag }));
 vi.mock("@/services/auth", () => ({
   getAdmin: fake.getAdmin,
   requireAdmin: fake.requireAdmin,
+}));
+vi.mock("@/lib/supabase/server", () => ({ createClient: fake.createClient }));
+vi.mock("@/lib/supabase/env", () => ({
+  getSupabaseEnv: () => ({ url: "https://exemplo.supabase.co" }),
 }));
 vi.mock("@/services/settings", () => ({
   saveSettings: fake.saveSettings,
@@ -30,9 +37,10 @@ const form = {
   pickupMinutes: "",
   acceptsSchedule: false,
   scheduleDays: "2",
+  logo: null,
 };
 const shift = { weekday: 1 as const, opensAt: "18:00", closesAt: "23:00" };
-const EXPIRED = "Sua entrada venceu. Entre de novo para salvar.";
+const supabase = {};
 
 const saves = [
   ["cadastro", () => saveSettingsAction(form), fake.saveSettings],
@@ -44,6 +52,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {});
   fake.getAdmin.mockResolvedValue({ id: "1", email: "" });
+  fake.createClient.mockResolvedValue({ supabase });
   fake.saveSettings.mockResolvedValue(form);
   fake.saveWeek.mockResolvedValue("ok");
   fake.saveMode.mockResolvedValue("ok");
@@ -52,7 +61,7 @@ beforeEach(() => {
 test.each(saves)("%s: sem administrador, avisa sem desviar", async (_, act, save) => {
   fake.getAdmin.mockResolvedValue(null);
 
-  expect(await act()).toEqual({ ok: false, error: EXPIRED });
+  expect(await act()).toEqual({ ok: false, error: SESSION_EXPIRED });
   expect(save).not.toHaveBeenCalled();
   expect(fake.requireAdmin).not.toHaveBeenCalled();
   expect(fake.updateTag).not.toHaveBeenCalled();
@@ -72,7 +81,7 @@ test.each(saves)("%s: banco fora não estoura", async (_, act, save) => {
 
 test.each(saves)("%s: só renova o cache se gravou", async (_, act, save) => {
   save.mockResolvedValue("not_admin");
-  expect(await act()).toEqual({ ok: false, error: EXPIRED });
+  expect(await act()).toEqual({ ok: false, error: SESSION_EXPIRED });
   expect(fake.updateTag).not.toHaveBeenCalled();
 
   save.mockResolvedValue(save === fake.saveSettings ? form : "ok");
@@ -82,7 +91,7 @@ test.each(saves)("%s: só renova o cache se gravou", async (_, act, save) => {
 
 test("o cadastro vai convertido, e volta como ficou gravado", async () => {
   expect(await saveSettingsAction(form)).toEqual({ ok: true, data: form });
-  expect(fake.saveSettings.mock.calls[0][0]).toMatchObject({
+  expect(fake.saveSettings.mock.calls[0][2]).toMatchObject({
     phone: "1133334444",
     description: null,
   });
@@ -97,6 +106,26 @@ test("campo recusado é apontado, e nada é gravado", async () => {
   expect(fake.saveSettings).not.toHaveBeenCalled();
 });
 
+test("logotipo recusado é apontado, sem renovar o cache", async () => {
+  fake.saveSettings.mockResolvedValue({ photoError: "A foto não chegou." });
+
+  expect(await saveSettingsAction(form)).toEqual({
+    ok: false,
+    error: "A foto não chegou.",
+    field: "logo",
+  });
+  expect(fake.updateTag).not.toHaveBeenCalled();
+});
+
+test("turno sobreposto que o banco recusa tem texto próprio", async () => {
+  fake.saveWeek.mockResolvedValue("overlap");
+
+  expect(await saveWeekAction([shift])).toMatchObject({
+    ok: false,
+    error: expect.stringContaining("por cima do outro"),
+  });
+});
+
 test("entrada que não é o formulário não mostra texto do Zod", async () => {
   for (const result of [
     await saveSettingsAction(null as never),
@@ -105,7 +134,7 @@ test("entrada que não é o formulário não mostra texto do Zod", async () => {
   ]) {
     expect(result).toMatchObject({
       ok: false,
-      error: expect.stringContaining("Recarregue"),
+      error: INVALID_INPUT,
     });
   }
 });

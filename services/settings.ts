@@ -1,5 +1,7 @@
 import "server-only";
 import { getSupabaseEnv } from "@/lib/supabase/env";
+import { photoUrl } from "./db/shared-rows";
+import { confirmPhoto, removeOldPhoto } from "./photos";
 import { createClient } from "@/lib/supabase/server";
 import type { SettingsValues } from "@/lib/validations/settings";
 import type { Tables } from "@/types/database";
@@ -29,10 +31,13 @@ function report(message: string, { error, status }: Answer) {
   console.error(message, { code: error?.code, status });
 }
 
+type Client = Awaited<ReturnType<typeof createClient>>["supabase"];
+
+/** Para as leituras da tela. Quem grava recebe o cliente de `savePanel`. */
 async function connect() {
   const env = getSupabaseEnv();
   if (!env) throw new Error("A loja está sem banco.");
-  return (await createClient(env)).supabase;
+  return { url: env.url, supabase: (await createClient(env)).supabase };
 }
 
 function refusal(answer: Answer): Exclude<WriteResult, "ok"> {
@@ -46,7 +51,7 @@ function refusal(answer: Answer): Exclude<WriteResult, "ok"> {
 }
 
 const FORM_COLUMNS =
-  "name, description, phone, whatsapp, address, pickup_minutes, scheduling_enabled, scheduling_max_days";
+  "name, description, phone, whatsapp, address, pickup_minutes, scheduling_enabled, scheduling_max_days, logo_path, logo_width, logo_height";
 
 function toForm(
   row: Pick<
@@ -59,8 +64,13 @@ function toForm(
     | "pickup_minutes"
     | "scheduling_enabled"
     | "scheduling_max_days"
+    | "logo_path"
+    | "logo_width"
+    | "logo_height"
   >,
+  url: string,
 ): SettingsForm {
+  const { logo_path: path, logo_width: width, logo_height: height } = row;
   return {
     name: row.name ?? "",
     description: row.description ?? "",
@@ -70,11 +80,16 @@ function toForm(
     pickupMinutes: row.pickup_minutes?.toString() ?? "",
     acceptsSchedule: row.scheduling_enabled,
     scheduleDays: String(row.scheduling_max_days),
+    // O banco só aceita as três juntas.
+    logo:
+      path && width && height
+        ? { path, width, height, src: photoUrl(url, path) }
+        : null,
   };
 }
 
 export async function readSettingsForm(): Promise<SettingsForm> {
-  const supabase = await connect();
+  const { url, supabase } = await connect();
   const answer = await supabase
     .from("restaurant_settings")
     .select(FORM_COLUMNS)
@@ -84,11 +99,11 @@ export async function readSettingsForm(): Promise<SettingsForm> {
     throw new Error(FAILED_READ);
   }
 
-  return toForm(answer.data);
+  return toForm(answer.data, url);
 }
 
 export async function readWeek(): Promise<Shift[]> {
-  const supabase = await connect();
+  const { supabase } = await connect();
   const answer = await supabase
     .from("business_hours")
     .select("weekday, opens_at, closes_at")
@@ -108,23 +123,52 @@ export async function readWeek(): Promise<Shift[]> {
 
 // A linha é única. Nenhuma linha alcançada é a RLS escondendo: não é sucesso.
 
-/** Devolve o formulário como ficou gravado. */
+/**
+ * Devolve o formulário como ficou gravado. `photoError` é o logotipo recusado:
+ * nada é gravado.
+ */
 export async function saveSettings(
-  values: SettingsValues,
-): Promise<SettingsForm | Exclude<WriteResult, "ok">> {
-  const supabase = await connect();
+  supabase: Client,
+  url: string,
+  { logo, ...columns }: SettingsValues,
+): Promise<
+  SettingsForm | { photoError: string } | Exclude<WriteResult, "ok">
+> {
+  const current = await supabase
+    .from("restaurant_settings")
+    .select("logo_path")
+    .eq("id", true)
+    .maybeSingle();
+  if (current.error) return refusal(current);
+  if (!current.data) return "not_admin";
+  const oldPath = current.data.logo_path;
+
+  const photoError = await confirmPhoto(supabase, "marca", logo, oldPath);
+  if (photoError) return { photoError };
+
   const answer = await supabase
     .from("restaurant_settings")
-    .update(values)
+    .update({
+      ...columns,
+      logo_path: logo?.path ?? null,
+      logo_width: logo?.width ?? null,
+      logo_height: logo?.height ?? null,
+    })
     .eq("id", true)
     .select(FORM_COLUMNS);
   if (answer.error) return refusal(answer);
   const [row] = answer.data;
-  return row ? toForm(row) : "not_admin";
+  if (!row) return "not_admin";
+
+  // Só depois de gravar. Ela não apaga a que alguma linha ainda cita.
+  await removeOldPhoto(supabase, oldPath, row.logo_path);
+  return toForm(row, url);
 }
 
-export async function saveMode(mode: OperationMode): Promise<WriteResult> {
-  const supabase = await connect();
+export async function saveMode(
+  supabase: Client,
+  mode: OperationMode,
+): Promise<WriteResult> {
   const answer = await supabase
     .from("restaurant_settings")
     .update({ operation_mode: mode })
@@ -134,8 +178,10 @@ export async function saveMode(mode: OperationMode): Promise<WriteResult> {
   return answer.data.length > 0 ? "ok" : "not_admin";
 }
 
-export async function saveWeek(shifts: Shift[]): Promise<WriteResult> {
-  const supabase = await connect();
+export async function saveWeek(
+  supabase: Client,
+  shifts: Shift[],
+): Promise<WriteResult> {
   const answer = await supabase.rpc("save_business_hours", {
     shifts: shifts.map(({ weekday, opensAt, closesAt }) => ({
       weekday,

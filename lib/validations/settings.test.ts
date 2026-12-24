@@ -11,6 +11,7 @@ const form = (changes: Partial<SettingsForm> = {}): SettingsForm => ({
   pickupMinutes: "30",
   acceptsSchedule: true,
   scheduleDays: "2",
+  logo: null,
   ...changes,
 });
 
@@ -34,7 +35,15 @@ describe("settingsSchema", () => {
       pickup_minutes: 30,
       scheduling_enabled: true,
       scheduling_max_days: 2,
+      logo: null,
     });
+  });
+
+  test("o logotipo vai sem o endereço da prévia, e caminho torto não passa", () => {
+    const logo = { path: "marca/a.png", width: 320, height: 80, src: "x" };
+
+    expect(parse({ logo }).logo).toEqual({ path: "marca/a.png", width: 320, height: 80 });
+    expect(refusal({ logo: { ...logo, path: "marca/../a.png" } })?.[0][0]).toBe("logo.path");
   });
 
   test("vazio vira nulo", () => {

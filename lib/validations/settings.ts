@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { findShiftProblems, SHIFT_TIME } from "@/lib/calculations/week";
 import { Constants, type TablesUpdate } from "@/types/database";
+import type { PhotoRef } from "@/types/panel";
 import type { Shift } from "@/types/restaurant";
 import type { SettingsForm } from "@/types/settings";
 import { PHONE } from "./checkout";
+import { PHOTO_MISSING, photoSchema } from "./photo";
 
 /** O campo da tela usa o mesmo limite que o servidor. */
 export const settingsLimits = {
@@ -12,7 +14,10 @@ export const settingsLimits = {
   address: 200,
 } as const;
 
-/** As colunas de `restaurant_settings` que a tela grava. */
+/**
+ * As colunas de `restaurant_settings` que a tela grava, e o logotipo, que o
+ * serviço confere antes de abrir nas três dele.
+ */
 export type SettingsValues = Pick<
   TablesUpdate<"restaurant_settings">,
   | "name"
@@ -23,7 +28,7 @@ export type SettingsValues = Pick<
   | "pickup_minutes"
   | "scheduling_enabled"
   | "scheduling_max_days"
->;
+> & { logo: PhotoRef | null };
 
 const MAX_PICKUP_MINUTES = 240;
 const MAX_SCHEDULE_DAYS = 14;
@@ -110,9 +115,12 @@ export const settingsSchema: z.ZodType<SettingsValues, SettingsForm> = z
     }),
     acceptsSchedule: z.boolean(),
     scheduleDays: z.string(),
+    // A tela manda também o endereço da prévia, que o `photoSchema` deixa de fora.
+    logo: photoSchema.extend({ src: z.string(PHOTO_MISSING) }).nullable(),
   })
   .transform((form, context) => {
-    const { pickupMinutes, acceptsSchedule, scheduleDays, ...columns } = form;
+    const { pickupMinutes, acceptsSchedule, scheduleDays, logo, ...columns } =
+      form;
     const days = toCount(scheduleDays, MAX_SCHEDULE_DAYS);
     if (acceptsSchedule && days === null) {
       context.addIssue({
@@ -123,6 +131,11 @@ export const settingsSchema: z.ZodType<SettingsValues, SettingsForm> = z
     }
     return {
       ...columns,
+      logo: logo && {
+        path: logo.path,
+        width: logo.width,
+        height: logo.height,
+      },
       pickup_minutes: pickupMinutes,
       scheduling_enabled: acceptsSchedule,
       // Desligado e sem número que sirva, o que está guardado fica.

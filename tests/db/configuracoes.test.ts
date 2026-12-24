@@ -1,12 +1,14 @@
 // Configurações pela API: quem não é administrador não grava, e findShiftProblems concorda com o
 // que o banco aceita. Só no banco local, e no fim ele volta a ser como estava.
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { findShiftProblems } from "@/lib/calculations/week";
+import { saveSettings } from "@/services/settings";
 import type { Shift, Weekday } from "@/types/restaurant";
 import {
   createAccount,
   deleteAccounts,
+  local,
   removeRole,
   sql,
   visitorClient,
@@ -26,9 +28,9 @@ afterAll(async () => {
         select * from jsonb_populate_recordset(null::public.business_hours, $json$${original.hours}$json$);
       update public.restaurant_settings set
         (name, description, phone, whatsapp, address, pickup_minutes, scheduling_enabled,
-         scheduling_max_days, operation_mode) =
+         scheduling_max_days, operation_mode, logo_path, logo_width, logo_height) =
         (select name, description, phone, whatsapp, address, pickup_minutes, scheduling_enabled,
-          scheduling_max_days, operation_mode
+          scheduling_max_days, operation_mode, logo_path, logo_width, logo_height
           from jsonb_populate_record(null::public.restaurant_settings, $json$${original.settings}$json$));
       commit;`);
   } finally {
@@ -125,5 +127,58 @@ describe("findShiftProblems e o banco", () => {
     // Prova dos dois lados, não de um só.
     expect(accepted).toBeGreaterThan(10);
     expect(weeks.length - accepted).toBeGreaterThan(10);
+  });
+});
+
+describe("logotipo", () => {
+  let admin: Awaited<ReturnType<typeof createAccount>>;
+  const uploaded: string[] = [];
+
+  beforeAll(async () => {
+    admin = await createAccount("admin");
+    // Sem isto, gravar outro apagaria o arquivo do logotipo que já existia.
+    sql(`update public.restaurant_settings
+      set logo_path = null, logo_width = null, logo_height = null;`);
+  });
+
+  afterAll(async () => {
+    if (uploaded.length > 0) await admin.storage.from("cardapio").remove(uploaded);
+  });
+
+  /** Só o começo de um PNG: é o que o servidor confere. */
+  async function upload() {
+    const path = `marca/${randomUUID()}.png`;
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const { error } = await admin.storage
+      .from("cardapio")
+      .upload(path, png, { contentType: "image/png" });
+    expect(error).toBeNull();
+    uploaded.push(path);
+    return { path, width: 320, height: 80 };
+  }
+
+  const exists = async (path: string) =>
+    !(await admin.storage.from("cardapio").download(path)).error;
+
+  const save = (logo: Awaited<ReturnType<typeof upload>> | null) =>
+    saveSettings(admin, local.url, { logo });
+
+  test("grava as três colunas, apaga o antigo e remover anula as três", async () => {
+    const first = await upload();
+    expect(await save(first)).toMatchObject({ logo: first });
+
+    const second = await upload();
+    expect(await save(second)).toMatchObject({ logo: second });
+    expect(await exists(first.path)).toBe(false);
+    expect(await exists(second.path)).toBe(true);
+
+    // O que já foi apagado não volta a ser gravado.
+    expect(await save(first)).toHaveProperty("photoError");
+
+    expect(await save(null)).toMatchObject({ logo: null });
+    expect(await exists(second.path)).toBe(false);
+    expect(
+      sql("select num_nonnulls(logo_path, logo_width, logo_height) from public.restaurant_settings;"),
+    ).toBe("0");
   });
 });
