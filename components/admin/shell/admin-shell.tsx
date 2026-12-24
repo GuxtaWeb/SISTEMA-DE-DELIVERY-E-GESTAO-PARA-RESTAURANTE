@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { LeaveGuardDialog } from "@/components/admin/leave-guard";
 import { useOrders } from "@/components/admin/orders/orders-source";
+import { BrandImage } from "@/components/brand/brand-image";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { Logo } from "@/components/brand/logo";
 import { Notices } from "@/components/ui/notices";
@@ -68,7 +69,17 @@ export function AdminShell({
 
       <div className={styles.topBar}>
         <span className="flex shrink-0">
-          <BrandMark className="size-9" />
+          {brand.logo ? (
+            <BrandImage
+              logo={brand.logo}
+              alt=""
+              height="2.25rem"
+              maxWidth="5rem"
+              pixels={80}
+            />
+          ) : (
+            <BrandMark className="size-9" />
+          )}
           <span className="sr-only">{brand.name}</span>
         </span>
         <BarNav {...nav} />

@@ -1,3 +1,4 @@
+import type { LogoLook } from "@/lib/brand/logo-plate";
 import type { Picture } from "./catalog";
 import type { Cents } from "./order";
 
@@ -91,8 +92,13 @@ export type Restaurant = {
   address: string | null;
 };
 
+/** O logotipo já olhado: sobre que placa vai e que parte dele aparece. */
+export type BrandLogo = Picture & LogoLook;
+
 /** Como o restaurante se apresenta. */
-export type Brand = Pick<Restaurant, "name" | "description" | "logo">;
+export type Brand = Pick<Restaurant, "name" | "description"> & {
+  logo: BrandLogo | null;
+};
 
 /** O que o carrinho precisa saber para calcular a entrega. */
 export type Fulfillment = Pick<Restaurant, "delivery" | "acceptsPickup">;

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/brand/brand-mark";
 import { storeLinks } from "@/config/navigation";
 import { nameLines } from "@/lib/brand/name-lines";
 import { titleWidth } from "@/lib/scenes/title-width";
@@ -9,6 +8,7 @@ import { scenes } from "@/lib/scenes/scenes";
 import type { CSSProperties } from "react";
 import type { Category } from "@/types/catalog";
 import type { Restaurant } from "@/types/restaurant";
+import { FooterLogo, FooterSymbol } from "./footer-brand";
 import { WhatsAppLink } from "./order/whatsapp-link";
 import { PaperEdge } from "./paper-edge";
 import { StoreStatus } from "./store-status";
@@ -28,6 +28,7 @@ export function SiteFooter({ restaurant, categories }: Props) {
       <PaperEdge side="top" className="text-scene-stage" />
       <div className="section grid grid-cols-2 gap-x-6 gap-y-10 pt-16 pb-12 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div className="col-span-2 lg:col-span-1">
+          <FooterLogo />
           <p className="font-display text-2xl/tight text-balance">
             A fome não avisa. A gente entrega.
           </p>
@@ -82,7 +83,7 @@ export function SiteFooter({ restaurant, categories }: Props) {
             } as CSSProperties
           }
         >
-          <BrandMark className="size-[0.95em] shrink-0" />
+          <FooterSymbol />
           <span>
             {lines.map((line, index) => (
               <span key={index} className="block">
