@@ -19,10 +19,19 @@ import { BannerCopy } from "./banner-copy";
 import { BannerScenery, FLASH } from "./banner-scenery";
 import styles from "./banner.module.css";
 
-type Props = { slides: Slide[]; header?: ReactNode };
+type Props = {
+  slides: Slide[];
+  header?: ReactNode;
+  /** A altura do palco: na loja é a da tela; a prévia do painel usa a da caixa. */
+  heightClass?: string;
+};
 
 /** Banner da loja: um prato por cena, com explosão de ingredientes na troca. */
-export function Banner({ slides, header }: Props) {
+export function Banner({
+  slides,
+  header,
+  heightClass = "h-[calc(100svh-var(--notice))] min-h-152",
+}: Props) {
   const banner = useBanner(slides.length);
   const { stageRef, index, step } = banner;
   const isOnScreen = useOnScreen(stageRef);
@@ -74,7 +83,7 @@ export function Banner({ slides, header }: Props) {
         palette: scenes[sceneId].palette,
       }))}
       activeKey={slides[index].id}
-      className={`${styles.banner} h-[calc(100svh-var(--notice))] min-h-152`}
+      className={`${styles.banner} ${heightClass}`}
       data-intro={!banner.hasMoved || undefined}
       data-motion={banner.hasMotion ? "full" : "simple"}
       data-still={!isOnScreen || isPausedByUser || undefined}

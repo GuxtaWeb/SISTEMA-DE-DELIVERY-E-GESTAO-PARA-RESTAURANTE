@@ -33,13 +33,14 @@ const list = (slides: PanelSlide[]) =>
     }),
   );
 
-test("a linha reordena, liga, avisa e apaga, sem link ainda", () => {
+test("a linha reordena, liga, avisa e apaga e leva ao editor", () => {
   const html = list([slide]);
   expect(html).toContain('aria-label="Reordenar X-Bacon em dobro"');
   expect(html).toContain("Aparece na loja");
   expect(html).toContain("Falta a foto.");
   expect(html).toContain("Apagar");
-  expect(html).not.toContain("<a ");
+  expect(html).toContain('href="/admin/promocoes/banner/s"');
+  expect(html).toContain('href="/admin/promocoes/banner/novo"');
 });
 
 test("vazio", () => {

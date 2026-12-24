@@ -1,7 +1,8 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   startTransition,
   useId,
@@ -11,7 +12,7 @@ import {
 } from "react";
 import { ScenePot } from "@/components/admin/scene-field";
 import { SortableList } from "@/components/admin/sortable-list";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { notify } from "@/components/ui/notices";
 import { Switch } from "@/components/ui/switch";
@@ -98,6 +99,16 @@ export function SlideList({
   return (
     // O foco vem para cá quando a linha de quem apagou some.
     <div ref={top} tabIndex={-1} className="flex flex-col gap-3">
+      <Link
+        href="/admin/promocoes/banner/novo"
+        className={buttonVariants({
+          size: "lg",
+          className: `${wrap.button} w-fit`,
+        })}
+      >
+        <Plus strokeWidth={1.75} aria-hidden="true" />
+        Novo slide
+      </Link>
       {rows.length === 0 ? (
         <div className="mx-auto max-w-sm py-12 text-center">
           <p className="text-lg font-semibold text-balance">
@@ -176,7 +187,10 @@ function SlideRow({
   return (
     // O grupo diz de qual slide é a chave.
     <div role="group" aria-labelledby={nameId}>
-      <div className="flex items-start gap-3">
+      <Link
+        href={`/admin/promocoes/banner/${slide.id}`}
+        className="flex min-h-11 items-start gap-3 rounded-md focus-visible:outline-2"
+      >
         {image ? (
           <span
             style={sceneStyle(scenes[slide.sceneId].palette)}
@@ -192,13 +206,18 @@ function SlideRow({
         ) : (
           <ScenePot sceneId={slide.sceneId} className="w-16 shrink-0 rounded-md" />
         )}
-        <div className="min-w-0 wrap-anywhere">
-          <p id={nameId} className="font-semibold">
+        <span className="min-w-0 wrap-anywhere">
+          <span
+            id={nameId}
+            className="block font-semibold underline underline-offset-4"
+          >
             {nameOf(slide)}
-          </p>
-          <p className="text-sm text-muted-foreground">{slide.eyebrow}</p>
-        </div>
-      </div>
+          </span>{" "}
+          <span className="block text-sm text-muted-foreground">
+            {slide.eyebrow}
+          </span>
+        </span>
+      </Link>
       {status && status.notes.length > 0 && (
         <ul className="mt-2 flex flex-col gap-1 rounded-lg border border-input p-2 text-sm font-semibold text-pretty wrap-anywhere">
           {status.notes.map((note) => (

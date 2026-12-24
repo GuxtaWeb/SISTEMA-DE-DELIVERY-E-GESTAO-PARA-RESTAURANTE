@@ -1,20 +1,17 @@
 "use client";
 
-import { Minus, Plus, Search, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { FormCard } from "@/components/admin/form";
-import { PanelDialog } from "@/components/admin/products/panel-dialog";
+import { MenuPicker } from "@/components/admin/menu-picker";
 import { SortableList } from "@/components/admin/sortable-list";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useCloseOnHide } from "@/components/ui/use-close-on-hide";
 import wrap from "@/components/ui/wrap.module.css";
 import { formatBRL } from "@/lib/calculations/money";
 import { viewPrice } from "@/lib/catalog/price-view";
-import { matchesSearch, searchText } from "@/lib/catalog/search";
 import { toStoreProduct } from "@/lib/panel/combos";
 import { orderByIds } from "@/lib/panel/categories";
-import { foundText } from "@/lib/panel/products";
 import { announce } from "@/lib/utils/announce";
 import {
   COMBO_ITEMS_MAX,
@@ -194,7 +191,10 @@ export function ComboItemsField({
       </Button>
 
       {isPicking && (
-        <ItemPicker
+        <MenuPicker
+          title="Adicionar produto ao combo"
+          action="Adicionar"
+          emptyText="Não há outro produto para adicionar."
           products={products.filter(
             ({ id, kind }) => kind === "simple" && !chosen.has(id),
           )}
@@ -209,94 +209,5 @@ export function ComboItemsField({
         />
       )}
     </FormCard>
-  );
-}
-
-function ItemPicker({
-  products,
-  categories,
-  priceOf,
-  onPick,
-  onClose,
-}: {
-  products: PanelProduct[];
-  categories: PanelCategory[];
-  priceOf: (product: PanelProduct) => string;
-  onPick: (id: string) => void;
-  onClose: () => void;
-}) {
-  const [query, setQuery] = useState("");
-  const searchId = useId();
-  const found = products.filter((product) => {
-    const category = categories.find(({ id }) => id === product.categoryId);
-    return matchesSearch(
-      searchText([product.name, category?.name ?? ""]),
-      query,
-    );
-  });
-
-  return (
-    <PanelDialog open onClose={onClose} title="Adicionar produto ao combo">
-      <div className="flex flex-col gap-3 p-[min(1rem,4vw)]">
-        <div>
-          <label htmlFor={searchId} className="mb-1.5 block font-semibold">
-            Buscar produto
-          </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <Input
-              id={searchId}
-              type="search"
-              autoComplete="off"
-              enterKeyHint="search"
-              placeholder="Nome ou categoria"
-              className="pl-10"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
-          <p role="status" className="sr-only">
-            {query.trim() && foundText(found.length)}
-          </p>
-        </div>
-        {found.length === 0 ? (
-          <p className="text-pretty">
-            {products.length === 0
-              ? "Não há outro produto para adicionar."
-              : "Nenhum produto encontrado."}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {found.map((product) => (
-              <li
-                key={product.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
-              >
-                <div className="min-w-0 wrap-anywhere">
-                  <p className="font-semibold">{product.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {priceOf(product)}
-                    {!product.isActive && ", escondido"}
-                    {!product.isAvailable && ", esgotado hoje"}
-                  </p>
-                </div>
-                <Button
-                  size="lg"
-                  className={wrap.button}
-                  onClick={() => onPick(product.id)}
-                >
-                  Adicionar
-                  <span className="sr-only">: {product.name}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </PanelDialog>
   );
 }
