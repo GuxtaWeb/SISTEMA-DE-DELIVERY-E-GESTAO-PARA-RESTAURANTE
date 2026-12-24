@@ -26,7 +26,12 @@ import {
   updateProduct,
 } from "@/app/admin/(painel)/produtos/actions";
 import { useMinute } from "@/hooks/use-minute";
-import { toLocalInput } from "@/lib/calculations/local-time";
+import {
+  isLocalDateTime,
+  toInstant,
+  toLocalInput,
+} from "@/lib/calculations/local-time";
+import { promoState } from "@/lib/panel/products";
 import {
   inComboText,
   productFormOf,
@@ -44,7 +49,14 @@ import {
   productSchema,
   type ProductForm,
 } from "@/lib/validations/product";
-import type { PanelCategory, PanelProduct } from "@/types/panel";
+import type {
+  PanelCategory,
+  PanelOptionGroup,
+  PanelProduct,
+} from "@/types/panel";
+import { GroupDialog, type GroupTarget } from "./group-dialog";
+import { GroupPicker } from "./group-picker";
+import { OptionsCard } from "./options-card";
 
 const LIST = "/admin/produtos";
 
@@ -93,6 +105,7 @@ const ON_SCREEN = [
   "promoStartsAt",
   "promoEndsAt",
   "badge",
+  "groupIds",
 ] as const;
 
 const DATE_INCOMPLETE = "Preencha o dia e a hora, ou apague os dois.";
@@ -101,10 +114,16 @@ type Props = {
   /** Sem `product` é um novo; `null` é um endereço que não existe. */
   product?: PanelProduct | null;
   categories: PanelCategory[];
+  optionGroups: PanelOptionGroup[];
   timeZone: string;
 };
 
-export function ProductEditor({ product, categories, timeZone }: Props) {
+export function ProductEditor({
+  product,
+  categories,
+  optionGroups,
+  timeZone,
+}: Props) {
   const router = useRouter();
   const [isDone, setIsDone] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -114,6 +133,8 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const wasCreated = useRef(false);
+  const [editing, setEditing] = useState<GroupTarget | null>(null);
+  const [isPicking, setIsPicking] = useState(false);
 
   // Apagar atualiza a página antes de a tela sair: o último conhecido segura.
   const [known, setKnown] = useState(product);
@@ -150,12 +171,41 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
     control,
     name: ["hasPromo", "promoStartsAt", "promoEndsAt"],
   });
+  const groupIds = useWatch({ control, name: "groupIds" });
+  const [priceCents, promoCents] = useWatch({
+    control,
+    name: ["priceCents", "promoPriceCents"],
+  });
   const now = useMinute();
   const summary =
     now && promoSummary(starts, ends, toLocalInput(now.toISOString(), timeZone));
   const categoryScene =
     categories.find((category) => category.id === categoryId)?.sceneId ??
     sceneIds[0];
+  const isValidPrice = (cents: number | null): cents is number =>
+    cents !== null && Number.isInteger(cents) && cents > 0;
+  // O que se paga agora: com a promoção valendo, é dela que o tamanho soma.
+  const isOnSale =
+    now !== null &&
+    hasPromo &&
+    isValidPrice(promoCents) &&
+    promoSummary(starts, ends, toLocalInput(now.toISOString(), timeZone)) !==
+      null &&
+    promoState(
+      {
+        promoPriceCents: promoCents,
+        promoStartsAt: instantOf(starts, timeZone),
+        promoEndsAt: instantOf(ends, timeZone),
+      },
+      now,
+    ) === "running";
+  const basePriceCents = isOnSale
+    ? promoCents
+    : isValidPrice(priceCents)
+      ? priceCents
+      : null;
+  const linkGroup = (id: string) =>
+    setValue("groupIds", [...getValues("groupIds"), id], { shouldDirty: true });
   /** O `reset` herda o `resetOptions`: para descartar, é preciso desligar. */
   const resetAll = (values?: Draft) =>
     reset(values, { keepDirtyValues: false });
@@ -412,6 +462,27 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
           )}
         </FormCard>
 
+        <Controller
+          control={control}
+          name="groupIds"
+          render={({ field }) => (
+            <OptionsCard
+              ref={field.ref}
+              groups={optionGroups}
+              value={field.value}
+              onChange={field.onChange}
+              productId={shown?.id}
+              isUnsaved={
+                field.value.join() !== (shown?.groupIds ?? []).join()
+              }
+              error={errors.groupIds?.message}
+              onCreate={(kind) => setEditing({ kind })}
+              onEdit={(group) => setEditing({ group })}
+              onPick={() => setIsPicking(true)}
+            />
+          )}
+        />
+
         <FormCard title="Etiqueta e destaques">
           <Field
             label="Etiqueta"
@@ -498,6 +569,27 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
         )}
       </PanelForm>
 
+      {/* Fora do formulário do produto: o envio de um não dispara o outro. */}
+      {editing && (
+        <GroupDialog
+          target={editing}
+          productId={shown?.id}
+          basePriceCents={basePriceCents}
+          onClose={() => setEditing(null)}
+          onCreated={linkGroup}
+        />
+      )}
+      {isPicking && (
+        <GroupPicker
+          groups={optionGroups.filter(({ id }) => !groupIds.includes(id))}
+          onPick={(id) => {
+            linkGroup(id);
+            setIsPicking(false);
+          }}
+          onClose={() => setIsPicking(false)}
+        />
+      )}
+
       {shown && (
         <ConfirmDialog
           open={isAsking}
@@ -518,6 +610,11 @@ export function ProductEditor({ product, categories, timeZone }: Props) {
     </>
   );
 }
+
+const instantOf = (local: string, timeZone: string) =>
+  local && isLocalDateTime(local)
+    ? toInstant(local, timeZone).toISOString()
+    : null;
 
 export function BackToProducts() {
   return (

@@ -8,14 +8,23 @@ type Props = {
   min?: 0 | 1;
   max: number;
   onChange: (value: number) => void;
+  /** É um número, e não um item: chegar a zero não tira nada. */
+  isCount?: boolean;
 };
 
 const button =
   "grid size-12 cursor-pointer place-items-center rounded-full transition-[background-color,scale] duration-120 hover:bg-muted active:scale-90 disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-[1.15rem]";
 
 /** Quantidade com menos e mais. */
-export function Stepper({ value, label, min = 1, max, onChange }: Props) {
-  const willRemove = min === 0 && value === 1;
+export function Stepper({
+  value,
+  label,
+  min = 1,
+  max,
+  onChange,
+  isCount,
+}: Props) {
+  const willRemove = !isCount && min === 0 && value === 1;
 
   return (
     <div

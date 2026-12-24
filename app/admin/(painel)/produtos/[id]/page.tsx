@@ -34,7 +34,8 @@ export default async function EditProductPage({
 async function Editor({ params }: { params: Params }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const { products, categories, timeZone } = await readPanelProducts();
+  const { products, categories, optionGroups, timeZone } =
+    await readPanelProducts();
   const product = products.find((found) => found.id === id);
 
   if (product?.kind === "combo") {
@@ -55,6 +56,7 @@ async function Editor({ params }: { params: Params }) {
       key={id}
       product={product ?? null}
       categories={categories}
+      optionGroups={optionGroups}
       timeZone={timeZone}
     />
   );

@@ -26,7 +26,7 @@ export default async function NewProductPage() {
 }
 
 async function Editor() {
-  const { categories, timeZone } = await readPanelProducts();
+  const { categories, optionGroups, timeZone } = await readPanelProducts();
 
   if (categories.length === 0) {
     return (
@@ -47,5 +47,11 @@ async function Editor() {
     );
   }
 
-  return <ProductEditor categories={categories} timeZone={timeZone} />;
+  return (
+    <ProductEditor
+      categories={categories}
+      optionGroups={optionGroups}
+      timeZone={timeZone}
+    />
+  );
 }

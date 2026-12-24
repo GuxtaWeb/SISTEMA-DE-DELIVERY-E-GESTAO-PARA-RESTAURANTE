@@ -6,6 +6,7 @@ import type { PanelProduct } from "@/types/panel";
 import { ProductEditor } from "./product-editor";
 
 vi.mock("@/app/admin/(painel)/produtos/actions", () => ({}));
+vi.mock("@/app/admin/(painel)/produtos/option-group-actions", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}), notFound: vi.fn() }));
 
 const categories = [
@@ -49,6 +50,7 @@ const render = (value?: PanelProduct) =>
     createElement(ProductEditor, {
       product: value,
       categories,
+      optionGroups: [],
       timeZone: "America/Sao_Paulo",
     }),
   );
@@ -56,7 +58,8 @@ const render = (value?: PanelProduct) =>
 test("o produto novo vem com os cartões, sem apagar", () => {
   const html = render();
 
-  for (const title of ["O produto", "Preço", "No cardápio"]) {
+  expect(html).toContain("Usar um grupo que já existe");
+  for (const title of ["O produto", "Preço", "Opções", "No cardápio"]) {
     expect(html).toContain(`>${title}</h2>`);
   }
   expect(html).not.toContain("Apagar produto");
