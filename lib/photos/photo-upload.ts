@@ -1,4 +1,4 @@
-import { NotAPhotoError } from "./photo-rules";
+import { NotAPhotoError, SendRefusedError } from "./photo-rules";
 import type { ReducedPhoto } from "./reduce-photo";
 
 /** O envio de uma foto, fora do React: preparar, enviar, falhar e refazer. */
@@ -112,11 +112,12 @@ export function createPhotoUpload(options: Options) {
       if (current !== attempt) return;
       current = null;
       const isUseless = error instanceof NotAPhotoError;
+      const hasText = isUseless || error instanceof SendRefusedError;
       if (isUseless) dropPreview();
       set({
         phase: "failed",
         progress: null,
-        error: isUseless ? error.message : SEND_FAILED,
+        error: hasText ? error.message : SEND_FAILED,
         canRetry: !isUseless,
         ...(isUseless && { preview: null }),
       });

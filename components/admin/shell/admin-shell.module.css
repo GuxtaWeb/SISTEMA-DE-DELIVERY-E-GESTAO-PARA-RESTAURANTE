@@ -92,7 +92,7 @@
 /*
  * Menu que não cabe desce para uma segunda linha, inteiro. Em rem, a consulta
  * acompanha a letra do navegador: 360 px com letra em 200% são 11,25rem. Com um
- * ou dois links ele cabe até bem mais estreito.
+ * link só, ele cabe até bem mais estreito.
  */
 @media (width < 22.5rem) {
   .topBar:has([data-stacked]) {

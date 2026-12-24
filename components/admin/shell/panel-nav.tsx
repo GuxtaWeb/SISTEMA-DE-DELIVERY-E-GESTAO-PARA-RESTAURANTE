@@ -57,7 +57,7 @@ export function SideNav({ groups, current, pendingCount }: Props) {
 /** A barra do alto no celular: as principais e o resto em "Mais". */
 export function BarNav({ groups, current, pendingCount }: Props) {
   const { bar, more } = splitNav(groups);
-  const isStacked = bar.length + (more.length > 0 ? 1 : 0) > 2;
+  const isStacked = bar.length + (more.length > 0 ? 1 : 0) > 1;
 
   return (
     <nav
