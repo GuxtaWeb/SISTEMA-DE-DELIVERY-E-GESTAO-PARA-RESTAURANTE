@@ -1,3 +1,4 @@
+import { whatsappUrl } from "@/lib/utils/phone";
 import type { ReactNode } from "react";
 import { PaperEdge } from "@/components/store/paper-edge";
 import { SceneTitle } from "@/components/store/scene-title";
@@ -9,6 +10,7 @@ import { OrderProgress } from "./order-progress";
 import { OrderReceipt } from "./order-receipt";
 import { OrderStage } from "./order-stage";
 import { PhoneLink } from "./phone-link";
+import { WhatsAppLink } from "./whatsapp-link";
 import { PixPayment } from "./pix-payment";
 import { StepAnnouncer } from "./step-announcer";
 
@@ -17,6 +19,7 @@ export { UpdatingNotice } from "./updating-notice";
 type Props = {
   order: PublicOrder;
   phone: Restaurant["phone"];
+  whatsapp?: Restaurant["whatsapp"];
   timeZone: string;
   /** O relógio de quem monta a tela, para saber o que é de hoje. */
   now: number;
@@ -42,6 +45,7 @@ const TITLES: Record<OrderStatus, string[]> = {
 export function OrderScreen({
   order,
   phone,
+  whatsapp = null,
   timeZone,
   now,
   header,
@@ -49,6 +53,7 @@ export function OrderScreen({
 }: Props) {
   const { number, status, paymentStatus, scheduledFor, etaMinutes } = order;
   const isCancelled = status === "cancelled";
+  const chat = whatsappUrl(whatsapp);
   const owesPix =
     order.paymentMethod === "pix" &&
     paymentStatus === "pending" &&
@@ -88,13 +93,23 @@ export function OrderScreen({
         {notice}
         <div className="grid gap-10 pt-4 lg:grid-cols-2 lg:gap-16">
           <div className="min-w-0 space-y-8">
-            {owesPix && <PixPayment order={order} code={code} phone={phone} />}
+            {owesPix && (
+              <PixPayment
+                order={order}
+                code={code}
+                phone={phone}
+                whatsapp={whatsapp}
+              />
+            )}
             {isCancelled && (
               <div>
                 <p>
                   Se você já pagou ou tem alguma dúvida, fale com o restaurante.
                 </p>
-                {phone && <PhoneLink phone={phone} />}
+                <div className="flex flex-wrap items-center gap-x-4">
+                  {phone && <PhoneLink phone={phone} />}
+                  {chat && <WhatsAppLink href={chat} />}
+                </div>
               </div>
             )}
             {isWaiting && !scheduled && etaMinutes !== null && (

@@ -1,20 +1,24 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand/brand-mark";
-import { brand } from "@/config/brand";
 import { storeLinks } from "@/config/navigation";
+import { nameLines } from "@/lib/brand/name-lines";
 import { titleWidth } from "@/lib/scenes/title-width";
+import { whatsappUrl } from "@/lib/utils/phone";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
 import type { CSSProperties } from "react";
 import type { Category } from "@/types/catalog";
 import type { Restaurant } from "@/types/restaurant";
+import { WhatsAppLink } from "./order/whatsapp-link";
 import { PaperEdge } from "./paper-edge";
 import { StoreStatus } from "./store-status";
 
 type Props = { restaurant: Restaurant; categories: Category[] };
 
 export function SiteFooter({ restaurant, categories }: Props) {
-  const { phone, address, operation } = restaurant;
+  const { name, phone, whatsapp, address, operation } = restaurant;
+  const lines = nameLines(name, { fits: 9 });
+  const chat = whatsappUrl(whatsapp);
 
   return (
     <footer
@@ -30,7 +34,7 @@ export function SiteFooter({ restaurant, categories }: Props) {
           <div className="mt-4 text-scene-muted">
             <StoreStatus operation={operation} />
           </div>
-          {phone || address ? (
+          {phone || address || chat ? (
             <address className="mt-4 text-scene-muted not-italic">
               {address && <p>{address}</p>}
               {phone && (
@@ -40,6 +44,11 @@ export function SiteFooter({ restaurant, categories }: Props) {
                 >
                   {phone}
                 </a>
+              )}
+              {chat && (
+                <p>
+                  <WhatsAppLink href={chat} />
+                </p>
               )}
             </address>
           ) : (
@@ -65,16 +74,22 @@ export function SiteFooter({ restaurant, categories }: Props) {
         className="@container flex items-end justify-center overflow-hidden px-[4cqw]"
       >
         <p
-          className="-mb-[0.16em] flex items-center gap-[0.16em] font-display text-[calc(76cqw/var(--name))] leading-none whitespace-nowrap text-scene-backdrop"
+          className="-mb-[0.16em] flex items-center gap-[0.16em] font-display text-[calc(76cqw/var(--name))] leading-[1.05] whitespace-nowrap text-scene-backdrop"
           style={
             {
               // O nome ocupa a largura toda, seja qual for o tamanho dele.
-              "--name": (titleWidth(brand.name) + 1.1).toFixed(2),
+              "--name": (Math.max(...lines.map(titleWidth)) + 1.1).toFixed(2),
             } as CSSProperties
           }
         >
-          <BrandMark className="size-[0.95em]" />
-          {brand.name}
+          <BrandMark className="size-[0.95em] shrink-0" />
+          <span>
+            {lines.map((line, index) => (
+              <span key={index} className="block">
+                {line}
+              </span>
+            ))}
+          </span>
         </p>
       </div>
     </footer>

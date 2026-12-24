@@ -16,6 +16,7 @@ type Props = {
   token: string;
   order: PublicOrder;
   phone: Restaurant["phone"];
+  whatsapp: Restaurant["whatsapp"];
   timeZone: string;
   now: number;
   header: ReactNode;
