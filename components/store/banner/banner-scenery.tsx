@@ -66,7 +66,12 @@ const Dish = memo(function Dish({
   isWanted,
 }: PictureProps & { image: Picture; seat: Seat }) {
   return (
-    <div data-part="dish" data-seat={seat} className={styles.dish}>
+    <div
+      data-part="dish"
+      data-seat={seat}
+      className={styles.dish}
+      style={{ "--ratio": image.width / image.height } as CSSProperties}
+    >
       <div className={styles.shadow} />
       <div className={styles.body}>
         {/* Miniatura: quem está ao fundo aparece fora de foco. */}
