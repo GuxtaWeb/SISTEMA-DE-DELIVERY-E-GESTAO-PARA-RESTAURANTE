@@ -10,6 +10,7 @@ import { PeriodNumbers } from "./period-numbers";
 import { PeriodPicker } from "./period-picker";
 import { ReadFailed } from "./read-failed";
 import { RecentList } from "./recent-list";
+import { SalesChartSlot } from "./sales-chart-slot";
 
 type ReadSales = (period: {
   from: string;
@@ -87,7 +88,15 @@ async function Revenue({ reading }: { reading: Promise<SalesSummary> }) {
 
 async function PeriodBlock({ reading }: { reading: Promise<SalesSummary> }) {
   const summary = await attempt(reading);
-  return summary ? <PeriodNumbers summary={summary} /> : <ReadFailed />;
+  if (!summary) return <ReadFailed />;
+
+  const { points, step } = summary;
+  return (
+    <PeriodNumbers
+      summary={summary}
+      chart={<SalesChartSlot points={points} step={step} />}
+    />
+  );
 }
 
 async function Recent({
