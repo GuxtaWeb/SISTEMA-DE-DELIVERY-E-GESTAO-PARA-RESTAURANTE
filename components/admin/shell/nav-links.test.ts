@@ -40,6 +40,20 @@ test("a barra leva até três principais; o resto fica em Mais, por grupo", () =
   ]);
 });
 
+test("o menu de hoje vai inteiro à barra, com as configurações", () => {
+  const { bar, more } = splitNav(navGroups);
+
+  expect(bar.map(({ label }) => label)).toEqual([
+    "Pedidos",
+    "Restaurante",
+    "Horários",
+  ]);
+  expect(more).toEqual([]);
+  expect(currentHref("/admin/configuracoes/horarios", navGroups)).toBe(
+    "/admin/configuracoes/horarios",
+  );
+});
+
 test("a tela atual é o link de prefixo mais comprido", () => {
   const groups = [
     { label: null, links: [link("/admin"), link("/admin/pedidos")] },

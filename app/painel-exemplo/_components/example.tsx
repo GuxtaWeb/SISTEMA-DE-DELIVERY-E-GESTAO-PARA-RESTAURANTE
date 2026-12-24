@@ -19,6 +19,7 @@ import type {
   OrderStatus,
   PaymentStatus,
 } from "@/types/order";
+import type { Operation, OperationMode, Weekday } from "@/types/restaurant";
 import { makeOrder, sampleOrders } from "./data";
 import { Pieces } from "./pieces";
 
@@ -53,6 +54,17 @@ const CONTROLS = {
   outside: "Mudar um pedido por fora",
 };
 
+const OPERATION: Operation = {
+  mode: "schedule",
+  shifts: ([0, 1, 2, 3, 4, 5, 6] as Weekday[]).map((weekday) => ({
+    weekday,
+    opensAt: "18:00",
+    closesAt: "02:00",
+  })),
+  timeZone: "America/Sao_Paulo",
+  scheduleDays: 7,
+};
+
 const icon = navGroups[0].links[0].icon;
 const fake = (href: string, label: string, isMain?: boolean) => ({
   href,
@@ -75,13 +87,8 @@ const FULL_MENU: NavGroup[] = [
       fake("#promocoes", "Promoções"),
     ],
   },
-  {
-    label: "Restaurante",
-    links: [
-      fake("#clientes", "Clientes"),
-      fake("#configuracoes", "Configurações"),
-    ],
-  },
+  { label: "Restaurante", links: [fake("#clientes", "Clientes")] },
+  ...navGroups.slice(1),
 ];
 
 const delay = () => new Promise((resolve) => setTimeout(resolve, 400));
@@ -103,6 +110,7 @@ function Panel() {
   const [page, setPage] = useState<"orders" | "pieces">("orders");
   const [isFullMenu, setIsFullMenu] = useState(false);
   const [hash, setHash] = useState("");
+  const [operation, setOperation] = useState(OPERATION);
   const focusNumber = useRef<number | null>(null);
   const data = useRef(orders);
   const outcome = useRef<Outcome>("ok");
@@ -175,6 +183,17 @@ function Panel() {
     }
     patch(seen.id, { paymentStatus: to });
     return { result: "ok", status: to };
+  }
+
+  async function changeMode(mode: OperationMode) {
+    await delay();
+    const forced = outcome.current;
+    outcome.current = "ok";
+    if (forced !== "ok") {
+      return { ok: false as const, error: "Sem conexão (exemplo)" };
+    }
+    setOperation((current) => ({ ...current, mode }));
+    return { ok: true as const, data: mode };
   }
 
   function arrive(count: number) {
@@ -287,6 +306,8 @@ function Panel() {
         takeFocus={takeFocus}
         changeStatus={changeStatus}
         changePayment={changePayment}
+        operation={operation}
+        changeMode={changeMode}
       >
         {/* Os links de mentira do menu cheio só marcam onde se está. */}
         <div

@@ -1,4 +1,4 @@
-import { ClipboardList, type LucideIcon } from "lucide-react";
+import { ClipboardList, Clock, Store, type LucideIcon } from "lucide-react";
 
 export type NavLink = {
   href: string;
@@ -22,6 +22,13 @@ export const navGroups: NavGroup[] = [
         icon: ClipboardList,
         isMain: true,
       },
+    ],
+  },
+  {
+    label: "Configurações",
+    links: [
+      { href: "/admin/configuracoes", label: "Restaurante", icon: Store },
+      { href: "/admin/configuracoes/horarios", label: "Horários", icon: Clock },
     ],
   },
 ];

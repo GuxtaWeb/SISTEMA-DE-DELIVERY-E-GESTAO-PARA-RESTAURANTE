@@ -15,6 +15,7 @@ import styles from "./admin-shell.module.css";
 import { CONTENT_ID } from "./content-id";
 import { currentHref, navGroups, type NavGroup } from "./nav-links";
 import { BarNav, SideNav } from "./panel-nav";
+import { StoreSwitch } from "./store-switch";
 
 type Props = {
   email: string;
@@ -56,6 +57,7 @@ export function AdminShell({
         <div className="px-3">
           <Logo className="text-xl" />
         </div>
+        <StoreSwitch className="border border-input bg-card" />
         <SideNav {...nav} />
         <div className="mt-auto">
           <Account email={email} logout={signOut} />
@@ -74,6 +76,12 @@ export function AdminShell({
       </div>
 
       <div className={styles.body}>
+        <div
+          className="flex-none border-b border-border bg-card lg:hidden"
+          data-above-notices
+        >
+          <StoreSwitch />
+        </div>
         <div role="alert" data-above-notices>
           {isExpired && (
             <p className={styles.expired}>
