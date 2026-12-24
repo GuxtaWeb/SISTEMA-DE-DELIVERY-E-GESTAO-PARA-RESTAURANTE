@@ -6,12 +6,16 @@ import * as store from "./opengraph-image";
 import * as dish from "./produto/[slug]/opengraph-image";
 
 vi.mock("next/cache", () => ({ cacheLife: () => {} }));
+vi.mock("@/services/restaurant", () => ({
+  getBrand: async () => ({ name: "Açaí do João" }),
+}));
 vi.mock("@/services/catalog", () => ({
   getCatalog: vi.fn(),
   getProduct: vi.fn(),
 }));
 
 const product = demoCatalog.products[0];
+const name = "Açaí do João";
 const bytes = async (response: Response) =>
   new Uint8Array(await response.arrayBuffer());
 const shareDish = () =>
@@ -26,7 +30,7 @@ test("a imagem da loja é o tacho na Brasa", async () => {
 
   expect(response.headers.get("content-type")).toBe("image/jpeg");
   expect(await bytes(response)).toEqual(
-    await drawShareImage({ photo: null, sceneId: "brasa" }),
+    await drawShareImage({ photo: null, sceneId: "brasa", name }),
   );
 });
 
@@ -38,6 +42,7 @@ test("prato com foto: a foto na cena dele", async () => {
     await drawShareImage({
       photo: product.image!.src,
       sceneId: product.sceneId,
+      name,
     }),
   );
 });
@@ -50,7 +55,7 @@ test("prato sem foto: o tacho na cena dele, não outro prato", async () => {
   });
 
   expect(await bytes(await shareDish())).toEqual(
-    await drawShareImage({ photo: null, sceneId: "couve" }),
+    await drawShareImage({ photo: null, sceneId: "couve", name }),
   );
 });
 
@@ -72,6 +77,6 @@ test("foto que falha vira erro, para não ser guardada", async () => {
 });
 
 test.each([store.alt, dish.alt])("descrição sem prato fixo: %s", (alt) => {
-  expect(alt).toContain("Tacho");
-  expect(alt).not.toMatch(/X-Tacho|Foto/);
+  // O `alt` é fixo no build: não pode citar um nome que o painel muda.
+  expect(alt).not.toMatch(/Tacho\b(?! de cobre)|X-Tacho|Foto|Açaí/);
 });

@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { brand } from "@/config/brand";
+import { nameLines } from "@/lib/brand/name-lines";
 import { scenes, type SceneId, type ScenePalette } from "@/lib/scenes/scenes";
 import art from "./art.json";
 import { loadPhoto } from "./load-photo";
@@ -22,23 +22,32 @@ const FLOOR = 582;
  * meio, porque o WhatsApp às vezes corta a miniatura assim.
  */
 const POT = { scale: 1.1, top: -30 };
-const BRAND = { centerY: 524, fontSize: 100, maxWidth: 1040 };
+const BRAND = { centerY: 524, fontSize: 100 };
+/** O quadrado do meio, com uma folga. */
+const SQUARE = 600;
+/** Menor que isto, o nome ganha mais uma linha. */
+const SMALL = { oneLine: 64, twoLines: 40 };
+/** A altura de cada linha, em relação ao corpo. */
+const LINE_HEIGHT = 1.12;
+/** O que sobra abaixo do tacho para as linhas. */
+const TEXT_HEIGHT = 150;
 /** As proporções do Logo, em relação ao corpo da letra. */
 const MARK = { size: 1.7, gap: 0.4 };
 
 const letters = art.letters as unknown as Record<string, [number, string]>;
 const kerning = art.kerning as Record<string, number>;
 
-type Props = { photo: string | null; sceneId: SceneId };
+type Props = { photo: string | null; sceneId: SceneId; name: string };
 
 /** O prato na cena dele; sem foto, o tacho da marca. Em JPEG. */
 export async function drawShareImage({
   photo,
   sceneId,
+  name,
 }: Props): Promise<Uint8Array<ArrayBuffer>> {
   const picture = photo
     ? await placeDish(photo, scenes[sceneId].palette)
-    : sharp(Buffer.from(drawEmptyStage(sceneId)));
+    : sharp(Buffer.from(drawEmptyStage(sceneId, name)));
 
   // Foto com muito detalhe pesa mais: a qualidade cede até caber.
   for (let quality = 84; ; quality -= 8) {
@@ -102,7 +111,7 @@ function drawWall(
 }
 
 /** O palco da página inicial: parede, piso em curva, tacho e marca. */
-export function drawEmptyStage(sceneId: SceneId, name = brand.name): string {
+export function drawEmptyStage(sceneId: SceneId, name: string): string {
   const { palette } = scenes[sceneId];
   const { stage, glow, ink } = palette;
   const potWidth = 640 * POT.scale;
@@ -130,13 +139,85 @@ export function drawEmptyStage(sceneId: SceneId, name = brand.name): string {
   );
 }
 
-/** Símbolo e nome, centrados; o nome em contornos da fonte dos títulos. */
+/**
+ * Símbolo e nome, centrados; o nome em contornos da fonte dos títulos. Sem
+ * nenhuma letra que a arte desenhe, fica só o símbolo.
+ */
 function drawBrand(name: string, palette: ScenePalette): string {
+  const lines = fitName(drawable(name)).map(setLine);
+  const widest = Math.max(0, ...lines.map(({ width }) => width));
+  const ems = lines.length
+    ? MARK.size + MARK.gap + widest / art.unitsPerEm
+    : MARK.size;
+  const fontSize = Math.min(
+    BRAND.fontSize,
+    SQUARE / ems,
+    TEXT_HEIGHT / (LINE_HEIGHT * Math.max(1, lines.length)),
+  );
+  const scale = fontSize / art.unitsPerEm;
+  const left = (size.width - ems * fontSize) / 2;
+  const markSize = MARK.size * fontSize;
+  const textLeft = left + markSize + MARK.gap * fontSize;
+  const step = LINE_HEIGHT * fontSize;
+  const firstBaseline =
+    BRAND.centerY +
+    (art.capHeight * scale) / 2 -
+    (step * (lines.length - 1)) / 2;
+
+  const mark = paint(art.mark, palette).replace(
+    "<svg ",
+    `<svg x="${left}" y="${BRAND.centerY - markSize / 2}" width="${markSize}" height="${markSize}" `,
+  );
+  const text = lines
+    .flatMap(({ glyphs }, line) =>
+      glyphs.map(
+        ({ x, path }) =>
+          `<path transform="translate(${textLeft + x * scale} ${firstBaseline + step * line}) scale(${scale} ${-scale})" d="${path}"/>`,
+      ),
+    )
+    .join("");
+
+  return `${mark}<g fill="${palette.ink}">${text}</g>`;
+}
+
+/** Letra acentuada que a arte não tem perde o acento; o resto sem saída some. */
+function drawable(name: string): string {
+  const has = (character: string) => Object.hasOwn(letters, character);
+  return [...name.normalize("NFC")]
+    .map((character) => {
+      if (/\s/.test(character)) return " ";
+      if (has(character)) return character;
+      const plain = character.normalize("NFD")[0];
+      return has(plain) ? plain : "";
+    })
+    .join("")
+    .replace(/ +/g, " ")
+    .trim();
+}
+
+/** Uma linha; comprido demais, duas; muito comprido, três. */
+function fitName(name: string): string[] {
+  if (!name) return [];
+  const fontSize = (lines: string[]) =>
+    SQUARE /
+    (MARK.size +
+      MARK.gap +
+      Math.max(...lines.map((line) => setLine(line).width)) / art.unitsPerEm);
+
+  if (fontSize([name]) >= SMALL.oneLine) return [name];
+  const two = nameLines(name, { fits: 0, maxLines: 2 });
+  return fontSize(two) >= SMALL.twoLines
+    ? two
+    : nameLines(name, { fits: 0, maxLines: 3 });
+}
+
+/** Onde cai cada letra, em unidades da fonte. */
+function setLine(line: string) {
   const glyphs: { x: number; path: string }[] = [];
   let width = 0;
   let previous = "";
-  for (const character of name.normalize("NFC")) {
-    // Caractere que a fonte não tem (um emoji, por exemplo) fica de fora.
+  for (const character of line) {
+    // O hífen de uma palavra partida pode não estar na arte.
     if (!Object.hasOwn(letters, character)) continue;
     const [advance, path] = letters[character];
     width += kerning[previous + character] ?? 0;
@@ -144,27 +225,7 @@ function drawBrand(name: string, palette: ScenePalette): string {
     width += advance;
     previous = character;
   }
-
-  const ems = MARK.size + MARK.gap + width / art.unitsPerEm;
-  const fontSize = Math.min(BRAND.fontSize, BRAND.maxWidth / ems);
-  const scale = fontSize / art.unitsPerEm;
-  const left = (size.width - ems * fontSize) / 2;
-  const markSize = MARK.size * fontSize;
-  const textLeft = left + markSize + MARK.gap * fontSize;
-  const baseline = BRAND.centerY + (art.capHeight * scale) / 2;
-
-  const mark = paint(art.mark, palette).replace(
-    "<svg ",
-    `<svg x="${left}" y="${BRAND.centerY - markSize / 2}" width="${markSize}" height="${markSize}" `,
-  );
-  const text = glyphs
-    .map(
-      ({ x, path }) =>
-        `<path transform="translate(${textLeft + x * scale} ${baseline}) scale(${scale} ${-scale})" d="${path}"/>`,
-    )
-    .join("");
-
-  return `${mark}<g fill="${palette.ink}">${text}</g>`;
+  return { glyphs, width };
 }
 
 /**

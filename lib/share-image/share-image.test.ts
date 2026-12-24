@@ -8,6 +8,9 @@ import { demoCatalog } from "@/services/demo/catalog";
 import { drawEmptyStage, drawShareImage } from "./share-image";
 
 const MAX_BYTES = 60 * 1024;
+const NAME = "Tacho";
+const dish = (photo: string) =>
+  drawShareImage({ photo, sceneId: "brasa", name: NAME });
 
 /** O que o servidor local entrega como foto. */
 let served: Buffer;
@@ -44,7 +47,9 @@ async function expectShareable(image: Uint8Array) {
 
 test("sem foto, cada cena tem a sua imagem", async () => {
   const images = await Promise.all(
-    sceneIds.map((sceneId) => drawShareImage({ photo: null, sceneId })),
+    sceneIds.map((sceneId) =>
+      drawShareImage({ photo: null, sceneId, name: NAME }),
+    ),
   );
 
   for (const image of images) await expectShareable(image);
@@ -58,9 +63,7 @@ test("foto do disco e por endereço dão a mesma imagem", async () => {
   const src = "/images/products/x-bacon.webp";
   served = await readFile(`public${src}`);
 
-  expect(await drawShareImage({ photo: url, sceneId: "brasa" })).toEqual(
-    await drawShareImage({ photo: src, sceneId: "brasa" }),
-  );
+  expect(await dish(url)).toEqual(await dish(src));
 });
 
 test("foto muito detalhada perde qualidade até caber", async () => {
@@ -77,9 +80,7 @@ test("foto muito detalhada perde qualidade até caber", async () => {
   const at84 = await sharp(served).jpeg({ quality: 84, mozjpeg: true });
   expect((await at84.toBuffer()).length).toBeGreaterThan(MAX_BYTES);
 
-  await expectShareable(
-    await drawShareImage({ photo: url, sceneId: "brasa" }),
-  );
+  await expectShareable(await dish(url));
 }, 30_000);
 
 test("foto de celular sai em pé", async () => {
@@ -91,7 +92,7 @@ test("foto de celular sai em pé", async () => {
     .jpeg()
     .toBuffer();
 
-  const image = await drawShareImage({ photo: url, sceneId: "brasa" });
+  const image = await dish(url);
   const { data } = await sharp(image).raw().toBuffer({
     resolveWithObject: true,
   });
@@ -109,7 +110,7 @@ const letterLefts = (svg: string) =>
 
 // O sharp da Vercel não tem fontes nem entende CSS.
 test.each(sceneIds)("o desenho da cena %s não depende do site", (sceneId) => {
-  const svg = drawEmptyStage(sceneId);
+  const svg = drawEmptyStage(sceneId, NAME);
 
   expect(svg).not.toMatch(/<text|font-family|var\(|color-mix|currentColor/);
 });
@@ -128,22 +129,60 @@ test("as letras se aproximam como no site", () => {
   expect(a - T).toBeCloseTo(81.9);
 });
 
-test("nome comprido encolhe até caber", () => {
-  const lefts = letterLefts(
-    drawEmptyStage("brasa", "Restaurante e Lanchonete da Praça"),
-  );
+/** Onde começa cada letra: a linha é a altura dela. */
+const starts = (name: string) =>
+  [
+    ...drawEmptyStage("brasa", name).matchAll(
+      /<path transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)/g,
+    ),
+  ].map(([, x, y, scale]) => ({ x: Number(x), y: Number(y), scale }));
 
-  expect(Math.min(...lefts)).toBeGreaterThan(80);
-  expect(Math.max(...lefts)).toBeLessThan(1120);
+test.each([
+  "Restaurante e Pizzaria Dona Conceição da Serra Grande",
+  "Supercalifragilisticoexpialidoso Lanches",
+  "a".repeat(60),
+  "Churrascaria",
+  "Açaí do João",
+])("%s cabe no quadrado do meio", (name) => {
+  for (const { x, y } of starts(name)) {
+    expect(x).toBeGreaterThan(285);
+    expect(x).toBeLessThan(915);
+    expect(y).toBeLessThan(630);
+  }
+});
+
+test("nome comprido quebra em linhas em vez de sumir", () => {
+  const letters = starts("Restaurante e Lanchonete da Praça");
+
+  expect(new Set(letters.map(({ y }) => y)).size).toBe(2);
+  // Corpo acima de 40 px: a escala é o corpo sobre 1000.
+  expect(Number(letters[0].scale)).toBeGreaterThanOrEqual(0.04);
+});
+
+test("acento que a arte não tem cai; o resto sem saída some", () => {
+  expect(drawEmptyStage("brasa", "Tacho 🍲 鍋 Bar")).toBe(
+    drawEmptyStage("brasa", "Tacho Bar"),
+  );
+  expect(drawEmptyStage("brasa", "Ŵok")).toBe(drawEmptyStage("brasa", "Wok"));
+});
+
+test("sem nenhuma letra para desenhar, só o símbolo, no centro", () => {
+  const svg = drawEmptyStage("brasa", "🍲 鍋");
+
+  expect(starts("🍲 鍋")).toHaveLength(0);
+  expect(svg).toContain('<svg x="515"');
+  expect(svg).not.toMatch(/NaN|Infinity/);
 });
 
 test.each(demoCatalog.products)(
   "$slug: imagem leve, com e sem foto",
   async ({ image, sceneId }) => {
     await expectShareable(
-      await drawShareImage({ photo: image!.src, sceneId }),
+      await drawShareImage({ photo: image!.src, sceneId, name: NAME }),
     );
-    await expectShareable(await drawShareImage({ photo: null, sceneId }));
+    await expectShareable(
+      await drawShareImage({ photo: null, sceneId, name: NAME }),
+    );
   },
   30_000,
 );

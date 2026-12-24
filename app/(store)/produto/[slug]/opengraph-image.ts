@@ -1,12 +1,12 @@
 import { cacheLife } from "next/cache";
-import { brand } from "@/config/brand";
 import { contentType, drawShareImage } from "@/lib/share-image/share-image";
 import { getProduct } from "@/services/catalog";
+import { getBrand } from "@/services/restaurant";
 
 export { contentType, size } from "@/lib/share-image/share-image";
 export { generateStaticParams } from "./params";
 
-export const alt = `Prato do cardápio · ${brand.name}`;
+export const alt = "Prato do cardápio do restaurante";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,12 +19,13 @@ export default async function ShareImage({ params }: Props) {
   const image = await drawDishImage({
     photo: product.image?.src ?? null,
     sceneId: product.sceneId,
+    name: (await getBrand()).name,
   });
   return new Response(image, { headers: { "Content-Type": contentType } });
 }
 
 /**
- * Guardada pela foto e pela cena: mudou uma delas, desenha de novo. Se a foto
+ * Guardada pela foto, pela cena e pelo nome: mudou um deles, desenha de novo. Se a foto
  * falhar, o erro sai daqui e nada é guardado.
  */
 async function drawDishImage(props: Parameters<typeof drawShareImage>[0]) {
