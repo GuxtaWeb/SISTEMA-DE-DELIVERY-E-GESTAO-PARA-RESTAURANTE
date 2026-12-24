@@ -1,4 +1,5 @@
 import type { SceneId } from "@/lib/scenes/scenes";
+import type { Cents } from "./order";
 
 /**
  * O que toda ação que salva no painel devolve. O erro é um texto pronto para a
@@ -25,5 +26,34 @@ export type PanelCategory = {
   isActive: boolean;
   productCount: number;
   /** Slides do banner que só levam a ela: sem ela, somem da loja. */
+  slideCount: number;
+};
+
+/** O produto ou combo como o painel o mostra, escondido ou não. */
+export type PanelProduct = {
+  id: string;
+  slug: string;
+  kind: "simple" | "combo";
+  categoryId: string;
+  name: string;
+  description: string;
+  /** null usa o visual da categoria. */
+  sceneId: SceneId | null;
+  photo: (PhotoRef & { src: string }) | null;
+  priceCents: Cents;
+  promoPriceCents: Cents | null;
+  /** Instantes ISO; sem limite é null. */
+  promoStartsAt: string | null;
+  promoEndsAt: string | null;
+  badge: string | null;
+  isActive: boolean;
+  isAvailable: boolean;
+  isFeatured: boolean;
+  isBestSeller: boolean;
+  /** Na ordem em que aparecem. */
+  groupIds: string[];
+  /** Combos de que faz parte. */
+  comboNames: string[];
+  /** Slides do banner que levam a ele. */
   slideCount: number;
 };
