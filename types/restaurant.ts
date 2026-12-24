@@ -1,3 +1,4 @@
+import type { Picture } from "./catalog";
 import type { Cents } from "./order";
 
 /** Domingo é 0, como em Date.getDay(). */
@@ -73,6 +74,12 @@ export type PaymentMethod = "pix" | "cash" | "card";
 
 /** O que a loja precisa saber do restaurante. Null é o que ele ainda não informou. */
 export type Restaurant = {
+  /** Sem nome ou descrição no banco, valem os de config/brand.ts. */
+  name: string;
+  description: string;
+  logo: Picture | null;
+  /** Só dígitos com DDD, ou já escrito. */
+  whatsapp: string | null;
   /** Cardápio, preços e horários são de exemplo: a tela precisa dizer isso. */
   isDemo: boolean;
   operation: Operation;
@@ -83,6 +90,9 @@ export type Restaurant = {
   phone: string | null;
   address: string | null;
 };
+
+/** Como o restaurante se apresenta. */
+export type Brand = Pick<Restaurant, "name" | "description" | "logo">;
 
 /** O que o carrinho precisa saber para calcular a entrega. */
 export type Fulfillment = Pick<Restaurant, "delivery" | "acceptsPickup">;

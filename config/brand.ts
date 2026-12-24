@@ -1,7 +1,8 @@
 /**
  * Marca provisória. Quando o restaurante informar a dele, mude aqui e passe
  * isProvisional para false, o que também libera o site para os buscadores.
- * Na Fase 5 estes dados passam a vir das Configurações do painel.
+ * Nome e descrição daqui são o reserva: valem quando as Configurações do
+ * painel não têm os do restaurante.
  */
 export const brand = {
   name: "Tacho",
