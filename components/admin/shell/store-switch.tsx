@@ -9,6 +9,7 @@ import { useOrders } from "@/components/admin/orders/orders-source";
 import { FieldError } from "@/components/ui/field-frame";
 import { notify } from "@/components/ui/notices";
 import { useMinute } from "@/hooks/use-minute";
+import { NO_ANSWER } from "@/lib/panel/save";
 import { setupHref, showSetup } from "@/lib/panel/setup-spot";
 import { describeSwitch } from "@/lib/restaurant/hours-text";
 import type { OperationMode } from "@/types/restaurant";
@@ -78,7 +79,8 @@ export function StoreSwitch({ className = "" }: { className?: string }) {
       // Fechou antes da resposta: sem o aviso, a recusa passaria em branco.
       if (!isShown.current) notify.failed(result.error);
     } else {
-      notify.failed(`Não salvou: ${label}`, {
+      const lead = result.error === NO_ANSWER ? "Sem resposta" : "Não salvou";
+      notify.failed(`${lead}: ${label}`, {
         onRetry: () => void choose(mode),
       });
     }

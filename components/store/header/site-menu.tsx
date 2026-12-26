@@ -44,7 +44,7 @@ export function SiteMenu({ brand }: { brand: Brand }) {
         className={buttonVariants({
           variant: "bare",
           size: "icon-lg",
-          className: "lg:hidden",
+          className: "max-[19rem]:w-[max(44px,14vw)] lg:hidden",
         })}
       >
         <Menu strokeWidth={1.75} />
@@ -55,7 +55,7 @@ export function SiteMenu({ brand }: { brand: Brand }) {
         popover="auto"
         aria-label="Menu"
         style={sceneStyle(scenes.brasa.palette)}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none -translate-x-8 flex-col border-0 bg-scene-stage px-2 pb-8 text-scene-ink opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-240 ease-settle open:flex open:translate-x-0 open:opacity-100 sm:px-6 starting:open:-translate-x-8 starting:open:opacity-0 backdrop:bg-transparent"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none -translate-x-8 flex-col overflow-y-auto border-0 bg-scene-stage px-2 pb-8 text-scene-ink opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-240 ease-settle open:flex open:translate-x-0 open:opacity-100 sm:px-6 starting:open:-translate-x-8 starting:open:opacity-0 backdrop:bg-transparent"
       >
         <div className="flex h-(--header) shrink-0 items-center [--logo-room:calc(100vw-8.5rem)] sm:[--logo-room:20rem]">
           <button
@@ -87,7 +87,7 @@ export function SiteMenu({ brand }: { brand: Brand }) {
                 <Link
                   href={href}
                   onClick={close}
-                  className="flex min-h-14 items-center py-2 font-display text-[clamp(1.6rem,8vw,2.75rem)] leading-tight active:text-scene-accent"
+                  className="flex min-h-14 items-center py-2 font-display text-[clamp(1.6rem,8vw,2.75rem)] leading-tight max-[19rem]:min-h-[56px] max-[19rem]:text-[10vw] active:text-scene-accent"
                 >
                   {label}
                 </Link>

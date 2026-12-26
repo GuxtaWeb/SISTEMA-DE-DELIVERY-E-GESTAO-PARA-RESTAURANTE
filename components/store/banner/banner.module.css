@@ -269,6 +269,7 @@
 
 .copies {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
 }
 
@@ -380,6 +381,23 @@
 @media (width < 22.5rem) {
   .controls {
     gap: 0;
+  }
+}
+
+/* Letra em 200% no celular: os botões param de crescer, para caber na linha. */
+@media (width < 19rem) {
+  .controls {
+    width: 100%;
+  }
+
+  .arrow {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dot {
+    min-width: 24px;
+    padding: 0 4px;
   }
 }
 

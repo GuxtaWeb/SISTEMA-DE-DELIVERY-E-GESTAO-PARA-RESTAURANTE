@@ -19,11 +19,11 @@ export function PixPayment({ order, code, phone, whatsapp }: Props) {
   const { pix, totalCents } = order;
 
   return (
-    <section className="rounded-[1.75rem] border bg-secondary p-5 sm:p-6">
+    <section className="rounded-[1.75rem] border bg-secondary p-5 max-[19rem]:p-[5vw] sm:p-6">
       <h2 className="font-display text-xl/tight text-balance">
         {code ? "Pague com Pix" : "Combine o Pix com o restaurante"}
       </h2>
-      <p className="mt-2 font-display text-3xl/tight tabular-nums">
+      <p className="mt-2 font-display text-3xl/tight tabular-nums max-[19rem]:text-[8.4vw] max-[19rem]:wrap-anywhere">
         {formatBRL(totalCents)}
       </p>
       {pix && code ? (

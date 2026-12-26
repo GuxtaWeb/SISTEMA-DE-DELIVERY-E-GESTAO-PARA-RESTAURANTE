@@ -16,7 +16,7 @@ export function QuickFacts({ restaurant }: { restaurant: Restaurant }) {
       </li>
       {summary && (
         <li className="flex items-center gap-2">
-          <Bike className="size-5 text-primary" strokeWidth={1.75} />
+          <Bike className="size-5 shrink-0 text-primary" strokeWidth={1.75} />
           <span>
             Entrega{summary.time && ` em ${summary.time}`}, a partir de{" "}
             {formatBRL(summary.lowestFeeCents)}
@@ -25,7 +25,7 @@ export function QuickFacts({ restaurant }: { restaurant: Restaurant }) {
       )}
       {acceptsPickup && (
         <li className="flex items-center gap-2">
-          <ShoppingBag className="size-5 text-primary" strokeWidth={1.75} />
+          <ShoppingBag className="size-5 shrink-0 text-primary" strokeWidth={1.75} />
           Retirada{pickupMinutes && ` em ${pickupMinutes} min`}, sem taxa
         </li>
       )}

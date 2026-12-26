@@ -25,7 +25,7 @@ export function FeaturedPosters({ products }: { products: Product[] }) {
         {products.map((product) => (
           <li
             key={product.id}
-            className="reveal w-[82%] shrink-0 snap-center sm:w-[46%] lg:w-auto"
+            className="reveal w-[82%] max-[19rem]:w-[94%] shrink-0 snap-center sm:w-[46%] lg:w-auto"
           >
             <Poster product={product} />
           </li>
@@ -56,8 +56,8 @@ function Poster({ product }: { product: Product }) {
           <CopperPot />
         )}
       </div>
-      <div className="relative flex flex-col p-6 pt-7">
-        <h3 className="font-display text-[1.75rem]/[1.1] text-balance xl:text-[2.1rem]/[1.08]">
+      <div className="relative flex flex-col p-6 pt-7 max-[19rem]:px-[5vw]">
+        <h3 className="font-display text-[1.75rem]/[1.1] text-balance wrap-anywhere max-[19rem]:text-[11vw]/[1.1] xl:text-[2.1rem]/[1.08]">
           <Link
             href={`/produto/${slug}`}
             className="after:absolute after:-inset-x-0 after:-top-72 after:bottom-0 after:rounded-[1.75rem]"
@@ -66,7 +66,7 @@ function Poster({ product }: { product: Product }) {
           </Link>
         </h3>
         <p className="mt-2 mb-5 text-pretty text-scene-muted">{description}</p>
-        <div className="mt-auto flex min-h-12 items-center justify-between gap-3">
+        <div className="mt-auto flex min-h-12 flex-wrap items-center justify-between gap-3">
           <Price product={product} className="text-xl" />
           {canQuickAdd(product) ? (
             <QuickAdd
@@ -78,7 +78,7 @@ function Poster({ product }: { product: Product }) {
           ) : (
             <span
               aria-hidden="true"
-              className="grid size-12 place-items-center rounded-full bg-scene-accent text-scene-accent-ink"
+              className="grid size-12 max-[19rem]:size-[max(44px,14vw)] place-items-center rounded-full bg-scene-accent text-scene-accent-ink"
             >
               <ArrowRight className="size-5" strokeWidth={2} />
             </span>

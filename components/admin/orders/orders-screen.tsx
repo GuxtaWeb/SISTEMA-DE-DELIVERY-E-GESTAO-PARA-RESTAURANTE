@@ -218,7 +218,7 @@ function Orders() {
           <h2 ref={listTitleRef} tabIndex={-1} className="sr-only">
             Lista de pedidos
           </h2>
-          <div className="flex gap-2 p-2">
+          <div className="flex gap-2 p-2 max-[19rem]:flex-col">
             {VIEWS.map(([key, label]) => (
               <Button
                 key={key}

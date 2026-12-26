@@ -72,7 +72,7 @@ export function BannerControls({
         aria-label={
           isPausedByUser ? "Retomar a animação" : "Pausar a animação"
         }
-        className={`grid size-12 flex-none cursor-pointer place-items-center rounded-full ${autoplay === "off" ? "invisible" : ""}`}
+        className={`grid size-12 max-[19rem]:size-[44px] flex-none cursor-pointer place-items-center rounded-full ${autoplay === "off" ? "invisible" : ""}`}
         onClick={onToggleAutoplay}
       >
         {isPausedByUser ? (

@@ -2,7 +2,7 @@
 .poster {
   position: relative;
   display: grid;
-  grid-template-rows: 16.5rem auto;
+  grid-template: 16.5rem auto / minmax(0, 1fr);
   height: 100%;
   border-radius: 1.75rem;
   background: var(--scene-stage);

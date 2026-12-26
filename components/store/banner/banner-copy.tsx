@@ -2,6 +2,7 @@ import Link from "next/link";
 import { memo } from "react";
 import { SceneTitle } from "@/components/store/scene-title";
 import { buttonVariants } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
 import type { Slide } from "@/types/showcase";
@@ -45,7 +46,11 @@ export const BannerCopy = memo(function BannerCopy({
         <Link
           href={primary.href}
           data-part="action"
-          className={buttonVariants({ variant: "scene", size: "lg" })}
+          className={buttonVariants({
+            variant: "scene",
+            size: "lg",
+            className: wrap.button,
+          })}
         >
           {primary.label}
         </Link>
@@ -53,7 +58,11 @@ export const BannerCopy = memo(function BannerCopy({
           <Link
             href={secondary.href}
             data-part="action"
-            className={buttonVariants({ variant: "sceneOutline", size: "lg" })}
+            className={buttonVariants({
+              variant: "sceneOutline",
+              size: "lg",
+              className: wrap.button,
+            })}
           >
             {secondary.label}
           </Link>

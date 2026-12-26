@@ -53,9 +53,9 @@ export function OrderReceipt({ order }: { order: PublicOrder }) {
           />
         </TotalsList>
       </div>
-      <p className="mt-6 flex items-baseline justify-between border-t-2 border-foreground pt-4">
+      <p className="mt-6 flex flex-wrap items-baseline justify-between gap-x-3 border-t-2 border-foreground pt-4">
         Total
-        <span className="font-display text-2xl/tight tabular-nums">
+        <span className="ml-auto font-display text-2xl/tight tabular-nums max-[19rem]:text-[9vw]">
           {formatBRL(order.totalCents)}
         </span>
       </p>

@@ -31,7 +31,7 @@ import {
   promoNote,
   promoState,
 } from "@/lib/panel/products";
-import { trySave } from "@/lib/panel/save";
+import { failedChange, trySave } from "@/lib/panel/save";
 import type { PanelCategory, PanelProduct } from "@/types/panel";
 
 type Flag = "isAvailable" | "isActive";
@@ -85,7 +85,7 @@ export function ProductList({ products, categories, timeZone, now }: Props) {
         flag === "isAvailable" ? setProductAvailable : setProductVisible;
       const result = await trySave(() => action(id, value));
       if (!result.ok) {
-        notify.failed(`${name} não mudou. ${result.error}`, {
+        notify.failed(failedChange(`${name} não mudou.`, result.error), {
           onRetry: () => setFlag(id, name, flag, value),
         });
       }
@@ -97,7 +97,7 @@ export function ProductList({ products, categories, timeZone, now }: Props) {
       apply({ ids });
       const result = await trySave(() => sortProducts(ids));
       if (!result.ok) {
-        notify.failed(`A ordem não foi salva. ${result.error}`, {
+        notify.failed(failedChange("A ordem não foi salva.", result.error), {
           onRetry: () => reorder(ids),
         });
       }

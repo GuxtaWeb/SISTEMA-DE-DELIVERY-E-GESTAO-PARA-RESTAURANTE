@@ -28,7 +28,7 @@ export function DayPicker({ day }: { day: ClosedDay }) {
   }, [selected, today]);
 
   return (
-    <div className="flex items-center gap-2 px-2 pb-2">
+    <div className="flex items-center gap-2 px-2 pb-2 max-[19rem]:flex-wrap">
       <label htmlFor={id} className="font-semibold">
         Dia
       </label>

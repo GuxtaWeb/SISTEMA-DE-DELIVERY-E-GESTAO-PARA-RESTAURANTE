@@ -24,7 +24,7 @@ import {
   sortSlides,
 } from "@/app/admin/(painel)/promocoes/slide-actions";
 import { orderByIds } from "@/lib/panel/categories";
-import { trySave } from "@/lib/panel/save";
+import { failedChange, trySave } from "@/lib/panel/save";
 import type { SlideStatus } from "@/lib/panel/slides";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
@@ -66,7 +66,7 @@ export function SlideList({
       apply({ ids });
       const result = await trySave(() => sortSlides(ids));
       if (!result.ok) {
-        notify.failed(`A ordem não foi salva. ${result.error}`, {
+        notify.failed(failedChange("A ordem não foi salva.", result.error), {
           onRetry: () => reorder(ids),
         });
       }
@@ -78,7 +78,7 @@ export function SlideList({
       apply({ id, isActive });
       const result = await trySave(() => setSlideVisible(id, isActive));
       if (!result.ok) {
-        notify.failed(`${name} não mudou. ${result.error}`, {
+        notify.failed(failedChange(`${name} não mudou.`, result.error), {
           onRetry: () => setVisible(id, name, isActive),
         });
       }

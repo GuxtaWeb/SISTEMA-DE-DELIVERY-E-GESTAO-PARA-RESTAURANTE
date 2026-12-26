@@ -30,7 +30,7 @@ import { useMinute } from "@/hooks/use-minute";
 import { formatBRL } from "@/lib/calculations/money";
 import { viewPrice } from "@/lib/catalog/price-view";
 import { toStoreProduct } from "@/lib/panel/combos";
-import { trySave } from "@/lib/panel/save";
+import { NO_ANSWER_NEW, trySave } from "@/lib/panel/save";
 import {
   draftSlide,
   findById,
@@ -183,8 +183,9 @@ export function SlideEditor({ slide, slides, products, categories }: Props) {
     setFormError(null);
     setIsWaiting(false);
     if (isSendingPhoto || isSendingPiece) return setIsWaiting(true);
-    const result = await trySave<keyof SlideForm, unknown>(() =>
-      shown ? updateSlide(shown.id, values) : createSlide(values),
+    const result = await trySave<keyof SlideForm, unknown>(
+      () => (shown ? updateSlide(shown.id, values) : createSlide(values)),
+      shown ? undefined : NO_ANSWER_NEW,
     );
     if (!result.ok) {
       const field = ON_SCREEN.find((name) => name === result.field);
@@ -228,6 +229,7 @@ export function SlideEditor({ slide, slides, products, categories }: Props) {
         isDirty={isDirty}
         isSaving={isSubmitting || isDone}
         error={isWaiting ? "Espere a foto terminar de enviar." : formError}
+        listHref={LIST}
         saveLabel={shown ? "Salvar" : "Criar slide"}
         onDiscard={() => {
           setFormError(null);

@@ -82,7 +82,7 @@ function OrderRow({
       onClick={() => onSelect(order)}
       className={styles.row}
     >
-      <span className="flex items-start justify-between gap-3">
+      <span className="flex items-start justify-between gap-3 max-[19rem]:flex-wrap">
         <span className="font-display text-[2rem] leading-none tabular-nums">
           <span className="sr-only">Pedido </span>
           {order.number}
@@ -120,7 +120,7 @@ function OrderRow({
           .map(({ quantity, name }) => `${quantity}× ${name}`)
           .join(", ")}
       </span>
-      <span className="flex items-end justify-between gap-3 text-sm">
+      <span className="flex items-end justify-between gap-3 text-sm max-[19rem]:flex-wrap">
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />

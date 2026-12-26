@@ -14,7 +14,7 @@ import {
   sortCategories,
 } from "@/app/admin/(painel)/categorias/actions";
 import { orderByIds, productCountText } from "@/lib/panel/categories";
-import { trySave } from "@/lib/panel/save";
+import { failedChange, trySave } from "@/lib/panel/save";
 import type { PanelCategory } from "@/types/panel";
 
 type Row = PanelCategory & { isSaving?: boolean };
@@ -51,7 +51,7 @@ export function CategoryList({ categories }: { categories: PanelCategory[] }) {
       apply({ ids });
       const result = await trySave(() => sortCategories(ids));
       if (!result.ok) {
-        notify.failed(`A ordem não foi salva. ${result.error}`, {
+        notify.failed(failedChange("A ordem não foi salva.", result.error), {
           onRetry: () => reorder(ids),
         });
       }
@@ -63,7 +63,7 @@ export function CategoryList({ categories }: { categories: PanelCategory[] }) {
       apply({ id, isActive });
       const result = await trySave(() => setCategoryVisible(id, isActive));
       if (!result.ok) {
-        notify.failed(`${name} não mudou. ${result.error}`, {
+        notify.failed(failedChange(`${name} não mudou.`, result.error), {
           onRetry: () => setVisible(id, name, isActive),
         });
       }

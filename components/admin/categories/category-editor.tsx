@@ -27,7 +27,7 @@ import {
   inUseText,
   slidesGoneText,
 } from "@/lib/panel/categories";
-import { trySave } from "@/lib/panel/save";
+import { NO_ANSWER_NEW, trySave } from "@/lib/panel/save";
 import { sceneIds } from "@/lib/scenes/scenes";
 import {
   CATEGORY_DESCRIPTION_MAX,
@@ -94,8 +94,9 @@ export function CategoryEditor({
 
   async function send(values: CategoryForm) {
     setFormError(null);
-    const result = await trySave<keyof CategoryForm, unknown>(() =>
-      shown ? updateCategory(shown.id, values) : createCategory(values),
+    const result = await trySave<keyof CategoryForm, unknown>(
+      () => (shown ? updateCategory(shown.id, values) : createCategory(values)),
+      shown ? undefined : NO_ANSWER_NEW,
     );
     if (!result.ok) {
       // A chave não tem onde mostrar erro: ele vai para o pé, como os gerais.
@@ -146,6 +147,7 @@ export function CategoryEditor({
         isDirty={isDirty}
         isSaving={isSubmitting || isDone}
         error={formError}
+        listHref={LIST}
         saveLabel={shown ? "Salvar" : "Criar categoria"}
         onDiscard={() => {
           setFormError(null);
