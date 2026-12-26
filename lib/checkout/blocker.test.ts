@@ -41,6 +41,17 @@ describe("describeBlocker", () => {
     expect(describeBlocker({ ...ready, status })).toBe("Fechado no momento.");
   });
 
+  test("sem horário cadastrado, diz isso", () => {
+    const status = {
+      isOpen: false,
+      nextOpening: null,
+      isMissingHours: true,
+    } as const;
+    expect(describeBlocker({ ...ready, status })).toBe(
+      "O restaurante ainda não informou os horários.",
+    );
+  });
+
   test("fechada, mas dando para agendar, libera", () => {
     const situation = { ...ready, status: closed, canSchedule: true };
     expect(describeBlocker(situation)).toBeNull();

@@ -5,7 +5,7 @@ import { PaperEdge } from "@/components/store/paper-edge";
 import { formatBRL } from "@/lib/calculations/money";
 import { getLocalWeekday } from "@/lib/calculations/store-hours";
 import { listZones } from "@/lib/restaurant/delivery-text";
-import { listWeek } from "@/lib/restaurant/hours-text";
+import { listWeek, NO_HOURS } from "@/lib/restaurant/hours-text";
 import type { Operation, Restaurant } from "@/types/restaurant";
 import { SectionTitle } from "./section-title";
 
@@ -92,9 +92,13 @@ export function VisitInfo({ restaurant }: { restaurant: Restaurant }) {
             </Ticket>
           )}
           <Ticket title="Quando abrimos">
-            <Suspense fallback={<Week operation={operation} today={null} />}>
-              <CurrentWeek operation={operation} />
-            </Suspense>
+            {operation.shifts.length === 0 ? (
+              <p>{NO_HOURS}</p>
+            ) : (
+              <Suspense fallback={<Week operation={operation} today={null} />}>
+                <CurrentWeek operation={operation} />
+              </Suspense>
+            )}
           </Ticket>
         </div>
       </div>

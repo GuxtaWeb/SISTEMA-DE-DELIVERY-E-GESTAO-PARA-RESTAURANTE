@@ -38,6 +38,15 @@ test("sem regiões e com retirada, a comanda é só da retirada", () => {
   expect(html).toContain('id="entrega"');
 });
 
+test("sem horário cadastrado, diz isso em vez da semana toda fechada", () => {
+  const operation = { ...demoRestaurant.operation, shifts: [] };
+  const html = render({ operation });
+
+  expect(html).toContain("O restaurante ainda não informou os horários.");
+  expect(html).not.toContain("Segunda");
+  expect(html).not.toContain("Fechado");
+});
+
 test("sem regiões nem retirada, só os horários, sem coluna vazia", () => {
   const html = render({ delivery: noZones, acceptsPickup: false });
 

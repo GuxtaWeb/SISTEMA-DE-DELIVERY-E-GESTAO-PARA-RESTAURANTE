@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { getStoreStatus } from "@/lib/calculations/store-hours";
 import type { Operation, Shift, Weekday } from "@/types/restaurant";
 import {
   describeShiftEnd,
@@ -107,6 +108,25 @@ describe("describeStatus", () => {
     expect(describeStatus({ isOpen: false, nextOpening: null })).toBe(
       "Fechado no momento",
     );
+  });
+
+  test("sem horário cadastrado, só quem segue os horários fala deles", () => {
+    const describeMode = (mode: Operation["mode"]) =>
+      describeStatus(
+        getStoreStatus(
+          {
+            mode,
+            shifts: [],
+            timeZone: "America/Sao_Paulo",
+            scheduleDays: null,
+          },
+          new Date("2026-12-25T15:00:00Z"),
+        ),
+      );
+
+    expect(describeMode("schedule")).toBe("Horários ainda não informados");
+    expect(describeMode("open")).toBe("Aberto agora");
+    expect(describeMode("closed")).toBe("Fechado no momento");
   });
 });
 
