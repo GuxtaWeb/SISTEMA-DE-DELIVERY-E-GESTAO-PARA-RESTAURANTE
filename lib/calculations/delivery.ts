@@ -52,17 +52,24 @@ export function quoteDelivery(
 }
 
 /**
- * Se há endereço que a loja aceite. Região só com bairros depende dos CEPs da
+ * Se a região aceita algum endereço. Só com bairros, depende dos CEPs da
  * cidade: sem eles, todo endereço é recusado.
  */
-export function hasDelivery({ zones, cityCepRanges }: DeliveryArea): boolean {
-  return zones.some(
-    ({ isActive, cepRanges, neighborhoods }) =>
-      isActive &&
-      (cepRanges.length > 0 ||
-        (cityCepRanges.length > 0 &&
-          neighborhoods.some((name) => normalizeNeighborhood(name) !== ""))),
+export function servesZone(
+  { isActive, cepRanges, neighborhoods }: DeliveryZone,
+  { cityCepRanges }: DeliveryArea,
+): boolean {
+  return (
+    isActive &&
+    (cepRanges.length > 0 ||
+      (cityCepRanges.length > 0 &&
+        neighborhoods.some((name) => normalizeNeighborhood(name) !== "")))
   );
+}
+
+/** Se há endereço que a loja aceite. */
+export function hasDelivery(area: DeliveryArea): boolean {
+  return area.zones.some((zone) => servesZone(zone, area));
 }
 
 /** Entre faixas sobrepostas, a mais estreita é a mais específica. */

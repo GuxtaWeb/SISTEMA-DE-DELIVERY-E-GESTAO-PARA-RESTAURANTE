@@ -62,6 +62,23 @@ test("só com bairros e sem os CEPs da cidade, não promete entrega", () => {
   expect(listZones({ ...unserved, cityCepRanges: [range] })).toHaveLength(1);
 });
 
+test("a região só com bairros não aparece ao lado de uma que atende", () => {
+  const mixed = area(
+    zone("Centro", { feeCents: 900 }),
+    zone("Jardins", {
+      cepRanges: [],
+      neighborhoods: ["Jardins"],
+      feeCents: 300,
+    }),
+  );
+  const range = { from: "01000000", to: "05999999" };
+
+  expect(listZones(mixed).map(({ name }) => name)).toEqual(["Centro"]);
+  // A menor taxa também é a de quem atende.
+  expect(summarizeDelivery(mixed)?.lowestFeeCents).toBe(900);
+  expect(listZones({ ...mixed, cityCepRanges: [range] })).toHaveLength(2);
+});
+
 describe("summarizeDelivery", () => {
   test("do menor ao maior prazo e a menor taxa", () => {
     const summary = summarizeDelivery(
