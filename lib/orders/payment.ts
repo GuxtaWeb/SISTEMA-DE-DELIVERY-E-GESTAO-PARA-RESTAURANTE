@@ -7,7 +7,7 @@ import type {
 } from "@/types/order";
 import type { PaymentMethod } from "@/types/restaurant";
 
-const METHOD: Record<PaymentMethod, string> = {
+export const METHOD: Record<PaymentMethod, string> = {
   pix: "Pix",
   cash: "Dinheiro",
   card: "Cartão",

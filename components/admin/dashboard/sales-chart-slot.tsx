@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { SalesSummary } from "@/types/sales";
 import { chartHeight } from "./chart-frame";
+import type { SalesChartProps } from "./sales-chart";
 
 /** Sem rede para baixar o desenho, a tela segue com a tabela. */
 function ChartFailed() {
@@ -29,8 +29,6 @@ const SalesChart = dynamic(
   },
 );
 
-export function SalesChartSlot(
-  props: Pick<SalesSummary, "points" | "step">,
-) {
+export function SalesChartSlot(props: SalesChartProps) {
   return <SalesChart {...props} />;
 }
