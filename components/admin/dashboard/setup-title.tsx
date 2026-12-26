@@ -2,7 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { asksForSetup, enterSetup } from "@/lib/panel/setup-spot";
+import {
+  asksForSetup,
+  enterSetup,
+  withoutSetup,
+} from "@/lib/panel/setup-spot";
 
 /** O título da lista do que falta, aonde o "Ver o que falta" leva. */
 export function SetupTitle({
@@ -24,7 +28,14 @@ export function SetupTitle({
     const leave = enterSetup(show);
     let isGone = false;
     // Depois do Next, que ao trocar de tela sobe a página até o topo.
-    if (isAsked) queueMicrotask(() => !isGone && show());
+    if (isAsked)
+      queueMicrotask(() => {
+        if (isGone) return;
+        show();
+        // O pedido vale uma vez: voltar ou recarregar não puxa para a lista.
+        const url = withoutSetup(window.location.href);
+        if (url) window.history.replaceState(null, "", url);
+      });
 
     return () => {
       isGone = true;
