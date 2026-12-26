@@ -51,6 +51,20 @@ export function quoteDelivery(
   return zoneByName ? toQuote(zoneByName, area) : { status: "not_served" };
 }
 
+/**
+ * Se há endereço que a loja aceite. Região só com bairros depende dos CEPs da
+ * cidade: sem eles, todo endereço é recusado.
+ */
+export function hasDelivery({ zones, cityCepRanges }: DeliveryArea): boolean {
+  return zones.some(
+    ({ isActive, cepRanges, neighborhoods }) =>
+      isActive &&
+      (cepRanges.length > 0 ||
+        (cityCepRanges.length > 0 &&
+          neighborhoods.some((name) => normalizeNeighborhood(name) !== ""))),
+  );
+}
+
 /** Entre faixas sobrepostas, a mais estreita é a mais específica. */
 function findByCep(
   zones: DeliveryZone[],

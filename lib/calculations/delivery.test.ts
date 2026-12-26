@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
 import type { DeliveryArea, DeliveryZone } from "@/types/restaurant";
-import { normalizeCep, normalizeNeighborhood, quoteDelivery } from "./delivery";
+import {
+  hasDelivery,
+  normalizeCep,
+  normalizeNeighborhood,
+  quoteDelivery,
+} from "./delivery";
 
 const zone = (changes: Partial<DeliveryZone>): DeliveryZone => ({
   id: "zona",
@@ -176,5 +181,24 @@ describe("valores da região", () => {
       feeCents: 0,
       minOrderCents: 0,
     });
+  });
+});
+
+describe("se a loja entrega", () => {
+  const range = [{ from: "13480000", to: "13480999" }];
+
+  test.each<[string, DeliveryArea, boolean]>([
+    ["sem região", area([]), false],
+    ["região com CEP", area([zone({ cepRanges: range })]), true],
+    ["região desligada", area([zone({ cepRanges: range, isActive: false })]), false],
+    ["bairro dentro da cidade", area([zone({ neighborhoods: ["Centro"] })]), true],
+    [
+      "bairro sem os CEPs da cidade",
+      area([zone({ neighborhoods: ["Centro"] })], { cityCepRanges: [] }),
+      false,
+    ],
+    ["região vazia", area([zone({})]), false],
+  ])("%s", (_, deliveryArea, expected) => {
+    expect(hasDelivery(deliveryArea)).toBe(expected);
   });
 });
