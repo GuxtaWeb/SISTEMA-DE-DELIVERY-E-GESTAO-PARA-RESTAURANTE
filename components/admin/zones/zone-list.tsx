@@ -49,7 +49,13 @@ export function NewZoneLink({ label }: { label: string }) {
   );
 }
 
-export function ZoneList({ area }: { area: DeliveryArea }) {
+export function ZoneList({
+  area,
+  acceptsPickup,
+}: {
+  area: DeliveryArea;
+  acceptsPickup: boolean;
+}) {
   // Muda na hora; quando a ação termina, vale o que veio do servidor.
   const [rows, apply] = useOptimistic<Row[], Change>(area.zones, change);
 
@@ -84,8 +90,10 @@ export function ZoneList({ area }: { area: DeliveryArea }) {
           Nenhuma região ainda.
         </p>
         <p className="mt-1 mb-5 text-pretty text-muted-foreground">
-          Sem região ativa, a loja só aceita retirada. Crie a primeira com os
-          bairros ou CEPs que você atende.
+          {acceptsPickup
+            ? "Sem região ativa, a loja só aceita retirada."
+            : "Sem região ativa e com a retirada desligada, a loja não recebe pedidos."}{" "}
+          Crie a primeira com os bairros ou CEPs que você atende.
         </p>
         <NewZoneLink label="Criar a primeira região" />
       </div>
@@ -111,7 +119,9 @@ export function ZoneList({ area }: { area: DeliveryArea }) {
       )}
       {!rows.some((zone) => zone.isActive) && (
         <p className="rounded-lg border border-input bg-card p-4 font-semibold text-pretty">
-          Nenhuma região está ativa: a loja só aceita retirada.
+          {acceptsPickup
+            ? "Nenhuma região está ativa: a loja só aceita retirada."
+            : "Nenhuma região está ativa e a retirada está desligada: a loja não recebe pedidos."}
         </p>
       )}
       <CepTester area={{ ...area, zones: rows }} />
