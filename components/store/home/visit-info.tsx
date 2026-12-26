@@ -67,10 +67,14 @@ export function VisitInfo({ restaurant }: { restaurant: Restaurant }) {
                       <p className="mt-0.5 text-muted-foreground">
                         {zone.neighborhoods.join(", ")}
                       </p>
-                      <p className="text-muted-foreground">
-                        {zone.etaMinutes && `Cerca de ${zone.etaMinutes} min. `}
-                        Pedido mínimo de {formatBRL(zone.minOrderCents)}.
-                      </p>
+                      {(zone.etaMinutes || zone.minOrderCents > 0) && (
+                        <p className="text-muted-foreground">
+                          {zone.etaMinutes &&
+                            `Cerca de ${zone.etaMinutes} min. `}
+                          {zone.minOrderCents > 0 &&
+                            `Pedido mínimo de ${formatBRL(zone.minOrderCents)}.`}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>
