@@ -150,11 +150,11 @@ function nowText(
       }
       if (!owesPix) return "O restaurante ainda vai confirmar.";
       return hasCode
-        ? "Pague o Pix abaixo. O restaurante confirma o recebimento e o preparo começa."
-        : "Combine o Pix com o restaurante. O preparo começa quando ele confirmar o recebimento.";
+        ? "Pague o Pix abaixo. O restaurante ainda vai confirmar o pedido."
+        : "Combine o Pix com o restaurante. Ele ainda vai confirmar o pedido.";
     case "confirmed":
       return owesPix
-        ? "Falta o restaurante confirmar o recebimento do Pix."
+        ? "O preparo vem a seguir. O restaurante ainda não confirmou o Pix."
         : "O preparo vem a seguir.";
     case "preparing":
       return "A cozinha está preparando tudo.";

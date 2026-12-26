@@ -1,8 +1,10 @@
+import type { Ref } from "react";
 import { CircleAlert, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   actionText,
   backText,
+  needsPixWarning,
   nextStatus,
   previousStatus,
 } from "@/lib/orders/status";
@@ -15,6 +17,8 @@ type Props = {
   savingTo: OrderStatus | null;
   isBusy: boolean;
   notice: string | null;
+  /** O botão que avança, para o foco voltar a ele. */
+  nextRef?: Ref<HTMLButtonElement>;
   onChange: (to: OrderStatus) => void;
 };
 
@@ -27,6 +31,7 @@ export function ActionBar({
   savingTo,
   isBusy,
   notice,
+  nextRef,
   onChange,
 }: Props) {
   const next = nextStatus(order);
@@ -62,6 +67,8 @@ export function ActionBar({
         {next && (
           <Button
             key="next"
+            ref={nextRef}
+            aria-haspopup={needsPixWarning(order, next) ? "dialog" : undefined}
             className={`${styles.next} aria-disabled:opacity-60`}
             aria-disabled={isBusy || undefined}
             onClick={() => onChange(next)}

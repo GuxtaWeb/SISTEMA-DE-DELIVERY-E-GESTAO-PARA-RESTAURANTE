@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useMinute } from "@/hooks/use-minute";
 import { localDay } from "@/lib/orders/day";
 import { viewOf, type OrderView } from "@/lib/orders/list";
-import { canCancel } from "@/lib/orders/status";
+import { canCancel, needsPixWarning, nextStatus } from "@/lib/orders/status";
 import type { AdminOrder, OrderStatus } from "@/types/order";
 import { ActionBar } from "./action-bar";
 import { CancelOrder } from "./cancel-order";
@@ -23,6 +23,7 @@ import { OrderList } from "./order-list";
 import { useOrders } from "./orders-source";
 import styles from "./orders.module.css";
 import { OrdersSkeleton } from "./orders-states";
+import { PixWarning } from "./pix-warning";
 import { useSelectedNumber } from "./use-selected-number";
 
 /** O próximo passo nasce sob o dedo: o segundo toque de um toque duplo não vale. */
@@ -64,6 +65,18 @@ function Orders() {
     if (selected) setView(viewOf(selected.status));
   }
 
+  // A pergunta vale para um pedido e uma etapa: o que mudar em outro aparelho a fecha.
+  const [asked, setAsked] = useState<{ id: string; to: OrderStatus } | null>(
+    null,
+  );
+  const isAsking =
+    asked !== null &&
+    selected?.id === asked.id &&
+    nextStatus(selected) === asked.to &&
+    needsPixWarning(selected, asked.to);
+  if (asked && !isAsking) setAsked(null);
+
+  const nextRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const listTitleRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -164,6 +177,12 @@ function Orders() {
 
   function move(order: AdminOrder, to: OrderStatus) {
     if (!isSettling()) void source.move(order, to);
+  }
+
+  /** Com o Pix sem confirmação, pergunta antes. Não impede: só avisa. */
+  function change(order: AdminOrder, to: OrderStatus) {
+    if (!needsPixWarning(order, to)) return move(order, to);
+    if (!saving[order.id] && !isSettling()) setAsked({ id: order.id, to });
   }
 
   function togglePayment(order: AdminOrder) {
@@ -276,7 +295,19 @@ function Orders() {
                 savingTo={savingSelected === "payment" ? null : savingSelected}
                 isBusy={savingSelected !== null}
                 notice={barNotice?.text ?? null}
-                onChange={(to) => move(selected, to)}
+                nextRef={nextRef}
+                onChange={(to) => change(selected, to)}
+              />
+              <PixWarning
+                order={selected}
+                to={isAsking ? asked.to : null}
+                onClose={() => setAsked(null)}
+                // Sem próxima etapa, o botão sumiu.
+                finalFocus={() => nextRef.current ?? titleRef.current}
+                onConfirm={(to) => {
+                  setAsked(null);
+                  move(selected, to);
+                }}
               />
             </div>
           ) : (

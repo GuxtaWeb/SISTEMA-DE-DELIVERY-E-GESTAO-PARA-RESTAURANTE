@@ -42,6 +42,23 @@ export function nextStatus(
   return steps[steps.indexOf(order.status) + 1] ?? null;
 }
 
+/**
+ * Se levar o pedido a `to` pede o aviso do Pix: é avanço, do preparo em diante,
+ * e o recebimento não foi confirmado. Só avisa: nunca impede.
+ */
+export function needsPixWarning(order: AdminOrder, to: OrderStatus): boolean {
+  if (order.paymentMethod !== "pix" || order.paymentStatus !== "pending") {
+    return false;
+  }
+  // Reabrir o cancelado é voltar: ele não está em nenhuma etapa.
+  if (order.status === "cancelled") return false;
+  const steps = orderSteps(order);
+  const target = steps.indexOf(to);
+  return (
+    target >= steps.indexOf("preparing") && target > steps.indexOf(order.status)
+  );
+}
+
 export function previousStatus(order: AdminOrder): OrderStatus | null {
   if (order.status === "cancelled") return lastStep(order);
   const steps = orderSteps(order);

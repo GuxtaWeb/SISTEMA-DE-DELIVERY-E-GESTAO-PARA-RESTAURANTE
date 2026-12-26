@@ -36,7 +36,7 @@ export function PaymentStep({ payments, receiving, totalCents }: Props) {
 
   const place = receiving === "delivery" ? "na entrega" : "no balcão";
   const descriptions: Record<PaymentMethod, string> = {
-    pix: "O preparo começa quando o pagamento for confirmado",
+    pix: "Você paga depois de enviar o pedido",
     cash: `Você paga ${place}`,
     card: `Crédito ou débito, ${place}`,
   };

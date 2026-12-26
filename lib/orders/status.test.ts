@@ -1,9 +1,10 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { orderWith } from "./fixtures";
 import {
   actionText,
   backText,
   canCancel,
+  needsPixWarning,
   nextStatus,
   previousStatus,
   statusText,
@@ -59,6 +60,46 @@ test("só não se cancela o concluído e o já cancelado", () => {
   expect(canCancel("out")).toBe(true);
   expect(canCancel("completed")).toBe(false);
   expect(canCancel("cancelled")).toBe(false);
+});
+
+describe("aviso do Pix sem confirmação", () => {
+  test("em todo avanço do preparo em diante", () => {
+    const warns = (changes: Parameters<typeof orderWith>[0]) => {
+      const order = orderWith(changes);
+      return needsPixWarning(order, nextStatus(order)!);
+    };
+
+    expect(warns({ status: "pending" })).toBe(false);
+    for (const status of ["confirmed", "preparing", "out"] as const) {
+      expect(warns({ status })).toBe(true);
+    }
+    for (const status of ["confirmed", "preparing", "ready"] as const) {
+      expect(warns({ status, fulfillment: "pickup" })).toBe(true);
+    }
+  });
+
+  test("nem pago, nem dinheiro, nem cartão", () => {
+    for (const changes of [
+      { paymentStatus: "paid" },
+      { paymentMethod: "cash" },
+      { paymentMethod: "card" },
+    ] as const) {
+      const order = orderWith({ status: "confirmed", ...changes });
+      expect(needsPixWarning(order, "preparing")).toBe(false);
+    }
+  });
+
+  test("nem ao voltar, cancelar ou reabrir", () => {
+    const at = "2026-12-23T23:00:00Z";
+    for (const status of ["completed", "out", "preparing"] as const) {
+      const order = orderWith({ status });
+      expect(needsPixWarning(order, previousStatus(order)!)).toBe(false);
+      expect(needsPixWarning(order, "cancelled")).toBe(false);
+    }
+    const cancelled = orderWith({ status: "cancelled", preparingAt: at });
+    expect(previousStatus(cancelled)).toBe("preparing");
+    expect(needsPixWarning(cancelled, "preparing")).toBe(false);
+  });
 });
 
 test("textos de situação, ação e volta", () => {
