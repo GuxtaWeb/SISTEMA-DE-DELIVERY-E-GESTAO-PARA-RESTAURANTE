@@ -25,7 +25,7 @@ import {
 } from "@/app/admin/(painel)/configuracoes/regioes/actions";
 import { formatBRL } from "@/lib/calculations/money";
 import { findZoneOverlaps } from "@/lib/calculations/zone-overlaps";
-import { trySave } from "@/lib/panel/save";
+import { NO_ANSWER_NEW, trySave } from "@/lib/panel/save";
 import { zoneFormOf } from "@/lib/panel/zones";
 import { zoneSchema } from "@/lib/validations/delivery";
 import type { DeliveryArea, DeliveryZone } from "@/types/restaurant";
@@ -98,8 +98,9 @@ export function ZoneEditor({
 
   async function send(sent: ZoneForm) {
     setFormError(null);
-    const result = await trySave<keyof ZoneForm, unknown>(() =>
-      shown ? updateZone(shown.id, sent) : createZone(sent),
+    const result = await trySave<keyof ZoneForm, unknown>(
+      () => (shown ? updateZone(shown.id, sent) : createZone(sent)),
+      shown ? undefined : NO_ANSWER_NEW,
     );
     if (!result.ok) {
       // A chave não tem onde mostrar erro: ele vai para o pé, como os gerais.
@@ -151,6 +152,7 @@ export function ZoneEditor({
         isDirty={isDirty}
         isSaving={isSubmitting || isDone}
         error={formError}
+        listHref={LIST}
         saveLabel={shown ? "Salvar" : "Criar região"}
         onDiscard={() => {
           setFormError(null);

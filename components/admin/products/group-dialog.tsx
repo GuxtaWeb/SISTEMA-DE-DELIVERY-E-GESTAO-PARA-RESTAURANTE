@@ -12,6 +12,7 @@ import {
   type FieldErrors,
   type UseFormRegister,
 } from "react-hook-form";
+import { CheckLink } from "@/components/admin/form";
 import { useLeaveGuard } from "@/components/admin/leave-guard";
 import { PhotoField } from "@/components/admin/photo-field";
 import { SortableList } from "@/components/admin/sortable-list";
@@ -38,7 +39,7 @@ import {
   showsSem,
   usedByText,
 } from "@/lib/panel/option-groups";
-import { trySave } from "@/lib/panel/save";
+import { NO_ANSWER_NEW_GROUP, trySave } from "@/lib/panel/save";
 import { createUploadGroup } from "@/lib/photos/upload-group";
 import { sendPhotoTo } from "@/lib/photos/send-photo";
 import { PHOTO_MISSING } from "@/lib/validations/photo";
@@ -125,8 +126,9 @@ export function GroupDialog({
 
   async function send(values: OptionGroupForm) {
     setIsSaving(true);
-    const result = await trySave<keyof OptionGroupForm, { id: string }>(() =>
-      saveOptionGroup(group?.id ?? null, values),
+    const result = await trySave<keyof OptionGroupForm, { id: string }>(
+      () => saveOptionGroup(group?.id ?? null, values),
+      group ? undefined : NO_ANSWER_NEW_GROUP,
     );
     setIsSaving(false);
     setToConfirm(null);
@@ -303,6 +305,11 @@ export function GroupDialog({
             {formError && (
               <div className="mb-2">
                 <FieldError>{formError}</FieldError>
+                {formError === NO_ANSWER_NEW_GROUP && (
+                  <CheckLink href="/admin/produtos/novo">
+                    Abrir um produto em outra aba
+                  </CheckLink>
+                )}
               </div>
             )}
           </div>

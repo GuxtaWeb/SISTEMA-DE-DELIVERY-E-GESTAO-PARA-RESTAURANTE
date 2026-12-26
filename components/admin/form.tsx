@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-frame";
 import { useCloseOnHide } from "@/components/ui/use-close-on-hide";
 import wrap from "@/components/ui/wrap.module.css";
+import { NO_ANSWER, NO_ANSWER_NEW } from "@/lib/panel/save";
 import { createUploadGroup } from "@/lib/photos/upload-group";
 import styles from "./form.module.css";
 import { leaveGuard, useLeaveGuard } from "./leave-guard";
@@ -40,11 +41,32 @@ export function FormCard({
   );
 }
 
+/** Outra aba: carrega de novo o que está salvo, e o digitado continua nesta. */
+export function CheckLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold underline underline-offset-4 focus-visible:outline-2"
+    >
+      {children}
+    </a>
+  );
+}
+
 type Props = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   isDirty: boolean;
   isSaving: boolean;
   error?: string | null;
+  /** Onde conferir se o cadastro novo já foi criado. */
+  listHref?: string;
   saveLabel?: string;
   /** Volta ao que estava salvo: em "Descartar" e em "Sair sem salvar". */
   onDiscard?: () => void;
@@ -57,6 +79,7 @@ export function PanelForm({
   isDirty,
   isSaving,
   error,
+  listHref,
   saveLabel = "Salvar",
   onDiscard,
   children,
@@ -67,6 +90,8 @@ export function PanelForm({
   const [uploads] = useState(() => createUploadGroup(setIsUploading));
   // Foto a caminho também é mudança, mesmo antes de o formulário saber dela.
   const isChanged = isDirty || isUploading;
+  // Sem resposta, "Não salvo" afirmaria o que não se sabe.
+  const isUnsure = error === NO_ANSWER || error === NO_ANSWER_NEW;
   useLeaveGuard(isChanged);
 
   function discard() {
@@ -120,11 +145,16 @@ export function PanelForm({
           {error && (
             <div className="mx-auto mb-2 max-w-[40.5rem]">
               <FieldError>{error}</FieldError>
+              {listHref && error === NO_ANSWER_NEW && (
+                <CheckLink href={listHref}>Abrir a lista em outra aba</CheckLink>
+              )}
             </div>
           )}
         </div>
         <div className={styles.row}>
-          {isChanged && <p className={styles.status}>Não salvo</p>}
+          {isChanged && !isUnsure && (
+            <p className={styles.status}>Não salvo</p>
+          )}
           {isChanged && onDiscard && (
             <Button
               variant="ghost"

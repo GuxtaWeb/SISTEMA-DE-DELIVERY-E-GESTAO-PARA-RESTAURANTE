@@ -28,7 +28,7 @@ import {
   productFormOf,
   productSlidesGoneText,
 } from "@/lib/panel/products";
-import { trySave } from "@/lib/panel/save";
+import { NO_ANSWER_NEW, trySave } from "@/lib/panel/save";
 import { productSchema, type ProductForm } from "@/lib/validations/product";
 import type {
   PanelCategory,
@@ -169,8 +169,9 @@ export function ProductEditor({
       );
       return;
     }
-    const result = await trySave<keyof ProductForm, unknown>(() =>
-      shown ? updateProduct(shown.id, values) : createProduct(values),
+    const result = await trySave<keyof ProductForm, unknown>(
+      () => (shown ? updateProduct(shown.id, values) : createProduct(values)),
+      shown ? undefined : NO_ANSWER_NEW,
     );
     if (!result.ok) {
       const field = ON_SCREEN.find((name) => name === result.field);
@@ -216,8 +217,9 @@ export function ProductEditor({
     if (isDirty || isSending || isDuplicating) return;
     setIsDuplicating(true);
     setFormError(null);
-    const result = await trySave<never, { id: string }>(() =>
-      duplicateProduct(id),
+    const result = await trySave<never, { id: string }>(
+      () => duplicateProduct(id),
+      NO_ANSWER_NEW,
     );
     if (!result.ok) {
       setIsDuplicating(false);
@@ -239,6 +241,7 @@ export function ProductEditor({
         isDirty={isDirty}
         isSaving={isSubmitting || isDone}
         error={isWaiting ? "Espere a foto terminar de enviar." : formError}
+        listHref={LIST}
         saveLabel={shown ? "Salvar" : "Criar produto"}
         onDiscard={() => {
           setFormError(null);

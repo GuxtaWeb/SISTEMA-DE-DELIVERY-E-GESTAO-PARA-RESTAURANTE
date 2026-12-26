@@ -42,7 +42,7 @@ import {
   storeProducts,
 } from "@/lib/panel/combos";
 import { productSlidesGoneText } from "@/lib/panel/products";
-import { trySave } from "@/lib/panel/save";
+import { NO_ANSWER_NEW, trySave } from "@/lib/panel/save";
 import { comboSchema, type ComboForm } from "@/lib/validations/combo";
 import type { PanelCategory, PanelProduct } from "@/types/panel";
 import { ComboItemsField } from "./combo-items-field";
@@ -130,8 +130,9 @@ export function ComboEditor({ combo, products, categories, timeZone }: Props) {
     }
     // O schema já conferiu; o servidor confere de novo.
     const input = values as ComboForm;
-    const result = await trySave<keyof ComboForm, unknown>(() =>
-      shown ? updateCombo(shown.id, input) : createCombo(input),
+    const result = await trySave<keyof ComboForm, unknown>(
+      () => (shown ? updateCombo(shown.id, input) : createCombo(input)),
+      shown ? undefined : NO_ANSWER_NEW,
     );
     if (!result.ok) {
       const field = ON_SCREEN.find((name) => name === result.field);
@@ -181,6 +182,7 @@ export function ComboEditor({ combo, products, categories, timeZone }: Props) {
         isDirty={isDirty}
         isSaving={isSubmitting || isDone}
         error={isWaiting ? "Espere a foto terminar de enviar." : formError}
+        listHref={LIST}
         saveLabel={shown ? "Salvar" : "Criar combo"}
         onDiscard={() => {
           setFormError(null);
