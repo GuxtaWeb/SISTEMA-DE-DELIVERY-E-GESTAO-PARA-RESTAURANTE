@@ -25,7 +25,7 @@ export function SearchLink() {
       className={buttonVariants({
         variant: "bare",
         size: "icon-lg",
-        className: "max-[19rem]:w-[14vw]",
+        className: "max-[19rem]:w-[max(44px,14vw)]",
       })}
     >
       <Search strokeWidth={1.75} />

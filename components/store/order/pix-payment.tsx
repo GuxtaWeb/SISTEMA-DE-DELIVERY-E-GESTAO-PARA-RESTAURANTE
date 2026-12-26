@@ -23,7 +23,7 @@ export function PixPayment({ order, code, phone, whatsapp }: Props) {
       <h2 className="font-display text-xl/tight text-balance">
         {code ? "Pague com Pix" : "Combine o Pix com o restaurante"}
       </h2>
-      <p className="mt-2 font-display text-3xl/tight tabular-nums max-[19rem]:text-[8vw] max-[19rem]:wrap-anywhere">
+      <p className="mt-2 font-display text-3xl/tight tabular-nums max-[19rem]:text-[8.4vw] max-[19rem]:wrap-anywhere">
         {formatBRL(totalCents)}
       </p>
       {pix && code ? (

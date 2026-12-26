@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { NO_ANSWER, NO_ANSWER_NEW, trySave } from "./save";
+import { failedChange, NO_ANSWER, NO_ANSWER_NEW, SAVE_FAILED, trySave } from "./save";
 
 test("a resposta da ação passa como veio", async () => {
   const answer = { ok: false as const, error: "Dê um nome.", field: "name" };
@@ -18,4 +18,9 @@ test("chamada que lança vira aviso, sem afirmar que não salvou", async () => {
     error: NO_ANSWER_NEW,
   });
   expect(NO_ANSWER + NO_ANSWER_NEW).not.toContain("Não deu para salvar");
+});
+
+test("sem resposta, a lista não afirma que não mudou", () => {
+  expect(failedChange("X não mudou.", SAVE_FAILED)).toBe(`X não mudou. ${SAVE_FAILED}`);
+  expect(failedChange("X não mudou.", NO_ANSWER)).toBe(NO_ANSWER);
 });

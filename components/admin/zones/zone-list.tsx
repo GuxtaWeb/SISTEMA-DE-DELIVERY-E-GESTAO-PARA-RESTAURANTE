@@ -15,7 +15,7 @@ import {
 } from "@/app/admin/(painel)/configuracoes/regioes/actions";
 import { findZoneOverlaps } from "@/lib/calculations/zone-overlaps";
 import { orderByIds } from "@/lib/panel/categories";
-import { trySave } from "@/lib/panel/save";
+import { failedChange, trySave } from "@/lib/panel/save";
 import { applyMask } from "@/lib/utils/apply-mask";
 import { maskCep } from "@/lib/utils/masks";
 import type { DeliveryArea, DeliveryZone } from "@/types/restaurant";
@@ -64,7 +64,7 @@ export function ZoneList({
       apply({ ids });
       const result = await trySave(() => sortZones(ids));
       if (!result.ok) {
-        notify.failed(`A ordem não foi salva. ${result.error}`, {
+        notify.failed(failedChange("A ordem não foi salva.", result.error), {
           onRetry: () => reorder(ids),
         });
       }
@@ -76,7 +76,7 @@ export function ZoneList({
       apply({ id, isActive });
       const result = await trySave(() => setZoneActive(id, isActive));
       if (!result.ok) {
-        notify.failed(`${name} não mudou. ${result.error}`, {
+        notify.failed(failedChange(`${name} não mudou.`, result.error), {
           onRetry: () => setActive(id, name, isActive),
         });
       }

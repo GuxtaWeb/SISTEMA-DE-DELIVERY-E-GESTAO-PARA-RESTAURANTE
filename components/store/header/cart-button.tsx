@@ -24,7 +24,7 @@ export function CartButton() {
       className={buttonVariants({
         variant: "bare",
         size: "icon-lg",
-        className: "relative max-[19rem]:w-[14vw]",
+        className: "relative max-[19rem]:w-[max(44px,14vw)]",
       })}
     >
       <ShoppingBag strokeWidth={1.75} />

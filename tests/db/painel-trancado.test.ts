@@ -1,5 +1,5 @@
 // Toda ação, rota e página do painel, chamada por quem não é administrador. A
-// lista vem dos arquivos: a que for criada depois entra sozinha.
+// lista vem dos arquivos: rota, página e `*actions.ts` novos entram sozinhos.
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { SESSION_EXPIRED } from "@/lib/panel/save";
 import { createClient } from "@/lib/supabase/server";

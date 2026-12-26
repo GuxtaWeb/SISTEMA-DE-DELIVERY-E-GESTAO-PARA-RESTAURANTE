@@ -18,6 +18,11 @@ export const NO_ANSWER_NEW =
 export const NO_ANSWER_NEW_GROUP =
   "A resposta não chegou, e o grupo pode já ter sido criado. Antes de tentar de novo, abra um produto em outra aba e confira em “Usar um grupo que já existe”.";
 
+/** O aviso de uma lista: sem resposta, não dá para afirmar que não mudou. */
+export function failedChange(what: string, error: string) {
+  return error === NO_ANSWER ? error : `${what} ${error}`;
+}
+
 const REFUSED_VALUE = "Não deu para salvar. Confira o que foi digitado.";
 
 /** A gravação de configuração que o banco não fez. */
