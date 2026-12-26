@@ -22,7 +22,11 @@ export function SearchLink() {
       href={searchHref}
       onClick={focusField}
       aria-label="Buscar no cardápio"
-      className={buttonVariants({ variant: "bare", size: "icon-lg" })}
+      className={buttonVariants({
+        variant: "bare",
+        size: "icon-lg",
+        className: "max-[19rem]:w-[14vw]",
+      })}
     >
       <Search strokeWidth={1.75} />
     </Link>

@@ -2,6 +2,7 @@ import { CalendarClock, ChevronLeft, Phone } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import tape from "@/components/admin/admin-screen.module.css";
 import { Button } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import { formatBRL } from "@/lib/calculations/money";
 import { describeAddress } from "@/lib/checkout/address-text";
 import { viewOf } from "@/lib/orders/list";
@@ -145,7 +146,7 @@ export function OrderDetail({
             <Button
               variant={isPaid ? "ghost" : "outline"}
               size="lg"
-              className="aria-disabled:opacity-50"
+              className={`aria-disabled:opacity-50 ${wrap.button}`}
               aria-disabled={isBusy || undefined}
               aria-label={
                 isPaid && !isSavingPayment ? "Desfazer pagamento" : undefined
@@ -166,7 +167,7 @@ export function OrderDetail({
             <strong>levar {formatBRL(change)}</strong>
           </p>
         )}
-        <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 tabular-nums">
+        <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 max-[19rem]:grid-cols-1 tabular-nums">
           <Value label="Subtotal" value={formatBRL(order.subtotalCents)} />
           {order.discountCents > 0 && (
             <Value

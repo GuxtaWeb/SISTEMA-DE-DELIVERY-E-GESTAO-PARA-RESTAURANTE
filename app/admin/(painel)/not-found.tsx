@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminPage } from "@/components/admin/shell/admin-page";
 import { buttonVariants } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 
 export const metadata: Metadata = { title: "Página não encontrada" };
 
@@ -14,7 +15,10 @@ export default function PanelNotFound() {
         </p>
         <Link
           href="/admin"
-          className={buttonVariants({ size: "lg", className: "mt-5" })}
+          className={buttonVariants({
+            size: "lg",
+            className: `mt-5 ${wrap.button}`,
+          })}
         >
           Voltar ao painel
         </Link>

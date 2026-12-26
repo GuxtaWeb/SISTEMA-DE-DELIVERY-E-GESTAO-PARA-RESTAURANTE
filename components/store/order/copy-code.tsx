@@ -3,6 +3,7 @@
 import { Copy } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import { announce } from "@/lib/utils/announce";
 
 /** O código à vista e o botão que o copia. */
@@ -32,7 +33,7 @@ export function CopyCode({ code }: { code: string }) {
       >
         {code}
       </p>
-      <Button size="lg" onClick={copy} className="mt-3 w-full">
+      <Button size="lg" onClick={copy} className={`mt-3 w-full ${wrap.button}`}>
         <Copy aria-hidden="true" strokeWidth={1.75} />
         Copiar código
       </Button>

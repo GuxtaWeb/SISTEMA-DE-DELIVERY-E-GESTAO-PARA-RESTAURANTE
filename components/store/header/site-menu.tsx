@@ -44,7 +44,7 @@ export function SiteMenu({ brand }: { brand: Brand }) {
         className={buttonVariants({
           variant: "bare",
           size: "icon-lg",
-          className: "lg:hidden",
+          className: "max-[19rem]:w-[14vw] lg:hidden",
         })}
       >
         <Menu strokeWidth={1.75} />

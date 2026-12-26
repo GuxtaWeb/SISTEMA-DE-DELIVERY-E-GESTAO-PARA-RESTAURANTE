@@ -23,7 +23,7 @@ export function StoreHeader() {
         href="/"
         aria-label={`${brand.name}, página inicial`}
         // O que sobra entre o menu e os botões, menos o símbolo.
-        className="flex h-12 min-w-0 items-center rounded-full px-1 [--logo-room:calc(100vw-13.5rem)] sm:[--logo-room:18rem] lg:px-0 lg:[--logo-room:11rem] xl:[--logo-room:18rem]"
+        className="flex h-12 min-w-0 items-center rounded-full px-1 [--logo-room:calc(100vw-13.5rem)] max-[19rem]:[--logo-room:calc(58vw-4.4rem)] sm:[--logo-room:18rem] lg:px-0 lg:[--logo-room:11rem] xl:[--logo-room:18rem]"
       >
         <Logo brand={brand} className="text-[1.35rem] sm:text-2xl" />
       </Link>
