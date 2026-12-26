@@ -62,7 +62,7 @@ export function DeliveryEstimate({ served, fulfillment }: Props) {
           <label htmlFor={id} className="text-sm font-semibold">
             CEP da entrega
           </label>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1 flex gap-2 max-[19rem]:flex-wrap">
             <Input
               id={id}
               autoFocus
@@ -91,7 +91,7 @@ export function DeliveryEstimate({ served, fulfillment }: Props) {
           </p>
         </form>
       ) : (
-        <p className="-mt-1 flex items-center justify-between text-sm text-muted-foreground">
+        <p className="-mt-1 flex items-center justify-between text-sm text-muted-foreground max-[19rem]:flex-wrap">
           {served
             ? `${served.zoneName}${served.etaMinutes ? `, cerca de ${served.etaMinutes} min` : ""}`
             : acceptsPickup

@@ -28,9 +28,9 @@ export function CartBar() {
           href="/carrinho"
           prefetch={false}
           onClick={openCart}
-          className="flex h-14 animate-rise items-center gap-3 rounded-full bg-primary pr-6 pl-5 font-semibold text-primary-foreground shadow-[0_8px_28px_-6px_rgb(42_26_18/0.55)]"
+          className="flex h-14 animate-rise items-center gap-3 rounded-full bg-primary pr-6 pl-5 font-semibold max-[19rem]:flex-wrap max-[19rem]:content-center max-[19rem]:justify-center max-[19rem]:gap-y-0 max-[19rem]:px-2 max-[19rem]:gap-x-2 max-[19rem]:leading-tight text-primary-foreground shadow-[0_8px_28px_-6px_rgb(42_26_18/0.55)]"
         >
-          <ShoppingBag className="size-5" strokeWidth={1.75} />
+          <ShoppingBag className="size-5 max-[19rem]:hidden" strokeWidth={1.75} />
           Ver carrinho
           <span
             key={count}
@@ -38,7 +38,7 @@ export function CartBar() {
           >
             {count}
           </span>
-          <span className="ml-auto tabular-nums">
+          <span className="ml-auto tabular-nums max-[19rem]:ml-0 max-[19rem]:w-full max-[19rem]:text-center">
             {lines && formatBRL(priceCart(lines, 0).totalCents)}
           </span>
         </Link>

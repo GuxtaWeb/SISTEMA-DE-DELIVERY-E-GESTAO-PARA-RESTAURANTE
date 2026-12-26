@@ -15,6 +15,7 @@ export type Registered = "none" | "hidden" | "visible";
 export type StoreSetup = {
   name: string | null;
   phone: string | null;
+  address: string | null;
   categories: Registered;
   /** Combo conta: a loja o mostra pela mesma regra. */
   products: Registered;
@@ -146,8 +147,21 @@ function missingMenu({ categories, products }: StoreSetup): Missing | null {
   };
 }
 
-function missingDelivery({ acceptsPickup, area }: StoreSetup): Missing | null {
-  if (acceptsPickup || hasDelivery(area)) return null;
+function missingDelivery({
+  acceptsPickup,
+  address,
+  area,
+}: StoreSetup): Missing | null {
+  if (hasDelivery(area)) return null;
+  if (acceptsPickup) {
+    if (address?.trim()) return null;
+    return {
+      what: "o endereço",
+      text: "Sua loja só tem retirada. Falta o endereço, para o cliente saber aonde ir.",
+      href: "/admin/configuracoes",
+      label: "Informar endereço",
+    };
+  }
   const link = { href: "/admin/configuracoes/entrega" };
   // Os bairros já estão lá: o que falta é dizer de que cidade são.
   const needsCity = area.zones.some(

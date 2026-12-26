@@ -74,7 +74,7 @@ function Coupon({ product }: { product: Product }) {
         {/* Em 320 px o botão não cabe ao lado do preço e desce. */}
         <div className="mt-auto flex items-end justify-between gap-2 max-[22.5rem]:flex-wrap">
           <div>
-            <p className="font-display text-[clamp(1.3rem,5.6vw,1.7rem)]/tight whitespace-nowrap text-primary tabular-nums xl:text-2xl/tight">
+            <p className="font-display text-[clamp(1.3rem,5.6vw,1.7rem)]/tight whitespace-nowrap text-primary tabular-nums max-[19rem]:text-[1.15rem]/tight xl:text-2xl/tight">
               {formatBRL(cents)}
             </p>
             <p className="text-sm font-semibold">

@@ -37,18 +37,18 @@ export function OrderBar(props: Props) {
 
 function Order({ mode, name, quantity, totalCents, onQuantity }: Props) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3 max-[19rem]:flex-wrap">
       <Stepper
         value={quantity}
         label={name}
         max={MAX_QUANTITY}
         onChange={onQuantity}
       />
-      <Button type="submit" size="lg" className="min-w-0 flex-1">
+      <Button type="submit" size="lg" className="min-w-0 flex-1 max-[19rem]:h-auto max-[19rem]:min-h-12 max-[19rem]:basis-full max-[19rem]:flex-wrap max-[19rem]:gap-y-0 max-[19rem]:px-4 max-[19rem]:py-1">
         {mode === "edit" ? "Salvar" : "Adicionar"}
         <span
           key={totalCents}
-          className="ml-auto animate-roll tabular-nums sm:ml-3"
+          className="ml-auto animate-roll tabular-nums max-[19rem]:ml-0 sm:ml-3"
         >
           {formatBRL(totalCents)}
         </span>
@@ -72,13 +72,13 @@ function NextStep({ name }: { name: string }) {
         <Check className="size-5 text-primary" strokeWidth={2.5} />
         {name} no carrinho
       </p>
-      <div className="flex gap-2">
+      <div className="flex gap-2 max-[19rem]:flex-col">
         <Link
           href="/cardapio"
           className={buttonVariants({
             variant: "outline",
             size: "nav",
-            className: "flex-1",
+            className: "flex-1 max-[19rem]:flex-none",
           })}
         >
           Escolher mais
@@ -88,7 +88,7 @@ function NextStep({ name }: { name: string }) {
           prefetch={false}
           onClick={openCart}
           data-cart-target
-          className={buttonVariants({ size: "nav", className: "flex-1" })}
+          className={buttonVariants({ size: "nav", className: "flex-1 max-[19rem]:flex-none" })}
         >
           Ver carrinho
           <span className="grid h-6 min-w-6 place-items-center rounded-full bg-primary-foreground px-1.5 text-sm font-bold text-primary tabular-nums">

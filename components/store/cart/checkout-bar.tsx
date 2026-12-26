@@ -16,7 +16,7 @@ type Props = {
 };
 
 /** Se não couber ao lado do total, desce e ocupa a linha no celular. */
-const buttonLayout = "grow sm:ml-auto sm:grow-0";
+const buttonLayout = "grow max-[19rem]:px-4 sm:ml-auto sm:grow-0";
 
 /** Total e o próximo passo, sempre à vista no fim do carrinho. */
 export function CheckoutBar({ lines, fulfillment, onLeave }: Props) {
@@ -44,7 +44,7 @@ export function CheckoutBar({ lines, fulfillment, onLeave }: Props) {
           </p>
           <p
             key={totals.totalCents}
-            className="animate-roll font-display text-2xl/tight tabular-nums"
+            className="animate-roll font-display text-2xl/tight tabular-nums max-[19rem]:text-xl/tight"
           >
             {formatBRL(totals.totalCents)}
           </p>

@@ -28,6 +28,6 @@ export default async function ZonesPage() {
 }
 
 async function Zones() {
-  const { area } = await readPanelZones();
-  return <ZoneList area={area} />;
+  const { area, acceptsPickup } = await readPanelZones();
+  return <ZoneList area={area} acceptsPickup={acceptsPickup} />;
 }

@@ -51,6 +51,7 @@ beforeEach(() => {
       id: true,
       name: "Cantina",
       phone: "1133334444",
+      address: "Rua das Flores, 10",
       accepts_pickup: true,
       payments: ["cash", "card"],
       city_cep_ranges: [],
@@ -71,8 +72,12 @@ test("cadastro completo", async () => {
   expect(await missing()).toEqual([]);
 });
 
-test("banco recém-criado: retirada e pagamento já nascem prontos", async () => {
-  Object.assign(tables.restaurant_settings[0], { name: null, phone: null });
+test("banco recém-criado: só o pagamento já nasce pronto", async () => {
+  Object.assign(tables.restaurant_settings[0], {
+    name: null,
+    phone: null,
+    address: null,
+  });
   tables.categories = [];
   tables.products = [];
   tables.business_hours = [];
@@ -81,6 +86,7 @@ test("banco recém-criado: retirada e pagamento já nascem prontos", async () =>
     "o nome e o telefone",
     "uma categoria e um produto",
     "os horários de funcionamento",
+    "o endereço",
   ]);
 });
 

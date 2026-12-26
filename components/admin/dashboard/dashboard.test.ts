@@ -4,6 +4,7 @@ import { expect, test, vi } from "vitest";
 import { OrdersSource } from "@/components/admin/orders/orders-source";
 import { listSetup, type StoreSetup } from "@/lib/panel/setup";
 import type { AdminOrder } from "@/types/order";
+import type { OperationMode } from "@/types/restaurant";
 import type { SalesSummary } from "@/types/sales";
 import { MoneyValue } from "./money-value";
 import { PendingCard } from "./pending-card";
@@ -178,6 +179,7 @@ test("aguardando confirmação vem da escuta que o painel já tem", () => {
 const complete: StoreSetup = {
   name: "Cantina",
   phone: "1133334444",
+  address: "Rua das Flores, 10",
   categories: "visible",
   products: "visible",
   hasHours: true,
@@ -190,11 +192,15 @@ const complete: StoreSetup = {
   },
   payments: ["cash"],
 };
-const setup = (changes: Partial<StoreSetup>) =>
+const setup = (
+  changes: Partial<StoreSetup>,
+  mode: OperationMode = "schedule",
+) =>
   render(
     createElement(SetupList, {
       steps: listSetup({ ...complete, ...changes }),
       text: "Sua loja está fechada.",
+      mode,
     }),
   );
 
@@ -213,8 +219,18 @@ test("a lista do que falta: cinco passos, os prontos por escrito", () => {
   );
 });
 
-test("com tudo pronto, a lista some", () => {
+test("com tudo pronto e a loja aberta, a lista some", () => {
   expect(setup({})).toBe("");
+  expect(setup({}, "open")).toBe("");
+});
+
+test("com tudo pronto e a loja fechada, diz que falta abrir e como", () => {
+  const html = setup({}, "closed");
+
+  expect(html).toMatch(/<h2[^>]*tabindex="-1"[^>]*>Falta abrir a loja/);
+  expect(html).toContain("Seguir os horários");
+  expect(html).toContain("Abrir agora");
+  expect(html).not.toContain("<li");
 });
 
 test("a falha diz o que não deu para ler", () => {

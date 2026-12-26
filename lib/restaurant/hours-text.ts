@@ -78,8 +78,9 @@ export function describeSwitch(
   if (operation.mode === "closed") {
     return {
       isOpen: false,
-      title: "Fechado por você",
-      detail: "Só volta quando você abrir",
+      // Sem "por você": a loja nova já nasce assim.
+      title: "Fechado",
+      detail: "Só abre quando você abrir",
     };
   }
   if (operation.mode === "open") {

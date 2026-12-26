@@ -31,6 +31,25 @@
   }
 }
 
+/*
+ * Letra do navegador muito grande: o canhoto passa para cima. Em rem, a medida
+ * cresce com a letra; com ela normal, nenhum celular é tão estreito.
+ */
+@media (width < 19rem) {
+  .coupon {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    mask: none;
+  }
+
+  .coupon > .stub {
+    height: 7rem;
+    border-right: 0;
+    border-bottom: 2px dashed
+      color-mix(in oklab, currentColor 28%, transparent);
+  }
+}
+
 .stub {
   border-right: 2px dashed color-mix(in oklab, currentColor 28%, transparent);
   background: radial-gradient(

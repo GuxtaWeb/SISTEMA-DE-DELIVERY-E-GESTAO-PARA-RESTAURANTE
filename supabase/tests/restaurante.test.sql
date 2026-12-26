@@ -1,7 +1,7 @@
 -- Restaurante: aceite do card, linha única, permissões por coluna e limites de cada campo.
 begin;
 
-select plan(356);
+select plan(362);
 
 -- Atalho: recusa por um check, conferindo o nome dele.
 create function pg_temp.refuses(stmt text, tbl text, constraint_name text, description text) returns text
@@ -67,7 +67,6 @@ select results_eq(
 
 -- Logo depois da migration, antes de qualquer dado de teste.
 select is((select count(*) from public.restaurant_settings), 1::bigint, 'existe uma linha de configurações');
--- Com `schedule` e sem turno, a loja está fechada: quem calcula isso é getStoreStatus (lib/calculations).
 -- A carga da demonstração (seed.sql) traz os dela: aí não há o que provar.
 select is(
   (select count(*) from public.business_hours, public.restaurant_settings where not is_demo),
@@ -88,13 +87,42 @@ insert into public.restaurant_settings default values on conflict do nothing;
 select is(
   (select to_jsonb(s) - 'created_at' from public.restaurant_settings as s),
   '{"id": true, "is_demo": false, "phone": null, "whatsapp": null, "address": null, "pickup_minutes": null,
-    "time_zone": "America/Sao_Paulo", "operation_mode": "schedule", "city_cep_ranges": [],
+    "time_zone": "America/Sao_Paulo", "operation_mode": "closed", "city_cep_ranges": [],
     "default_fee_cents": 0, "default_min_order_cents": 0, "accepts_pickup": true, "payments": ["cash", "card"],
     "pix_key": null, "pix_name": null, "pix_city": null, "scheduling_enabled": false, "scheduling_max_days": 2,
     "name": null, "description": null, "logo_path": null, "logo_width": null, "logo_height": null, "pix_key_type": null}'::jsonb,
   'cada configuração nasce com o padrão do plano'
 );
 select col_default_is('public', 'restaurant_settings', 'created_at', 'now()', 'a linha nasce com a data de criação');
+
+-- A loja nasce fechada. O que roda abaixo é a própria migration, como ficou registrada no banco.
+create function pg_temp.mode_after_migration(changes text) returns text language plpgsql as $$
+declare stmt text; result text;
+begin
+  execute 'update public.restaurant_settings set ' || changes;
+  for stmt in
+    select unnest(statements) from supabase_migrations.schema_migrations where version = '20261226120000'
+  loop
+    execute stmt;
+  end loop;
+  select operation_mode into strict result from public.restaurant_settings;
+  update public.restaurant_settings
+    set is_demo = false, name = null, phone = null, operation_mode = default;
+  return result;
+end $$;
+
+select is(pg_temp.mode_after_migration($$ operation_mode = 'schedule' $$), 'closed',
+  'loja sem cadastro passa a fechada');
+select is(pg_temp.mode_after_migration($$ operation_mode = 'schedule', name = 'Cantina', phone = '1133334444' $$), 'schedule',
+  'restaurante cadastrado não é fechado');
+select is(pg_temp.mode_after_migration($$ operation_mode = 'schedule', name = 'Cantina' $$), 'schedule',
+  'restaurante só com nome não é fechado');
+select is(pg_temp.mode_after_migration($$ operation_mode = 'schedule', phone = '1133334444' $$), 'schedule',
+  'restaurante só com telefone não é fechado');
+select is(pg_temp.mode_after_migration($$ operation_mode = 'open', name = 'Cantina', phone = '1133334444' $$), 'open',
+  'restaurante aberto pelo botão continua aberto');
+select is(pg_temp.mode_after_migration($$ operation_mode = 'schedule', is_demo = true $$), 'schedule',
+  'a demonstração segue os horários');
 
 -- Linha única.
 select throws_ok('insert into public.restaurant_settings default values', '23505', null, 'segunda linha é recusada');

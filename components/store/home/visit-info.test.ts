@@ -12,7 +12,8 @@ const render = (changes: Partial<Restaurant> = {}) =>
     createElement(VisitInfo, {
       restaurant: { ...demoRestaurant, ...changes },
     }),
-  );
+    // O React separa texto e valor com um comentário.
+  ).replaceAll("<!-- -->", "");
 
 const noZones = { ...demoRestaurant.delivery, zones: [] };
 
@@ -22,6 +23,26 @@ test("com regiões, as duas comandas", () => {
   expect(html).toContain("Até a sua porta");
   expect(html).toContain("Onde entregamos");
   expect(html).toContain("Bairros, taxas e prazos de exemplo.");
+});
+
+test("sem pedido mínimo, nada de R$ 0,00", () => {
+  const zoneWith = (minOrderCents: number, etaMinutes: number | null) => ({
+    delivery: {
+      ...demoRestaurant.delivery,
+      zones: [
+        { ...demoRestaurant.delivery.zones[0], minOrderCents, etaMinutes },
+      ],
+    },
+  });
+
+  expect(render(zoneWith(2000, 40))).toMatch(
+    /Cerca de 40 min\. Pedido mínimo de R\$\s20,00\./,
+  );
+  const free = render(zoneWith(0, 40));
+  expect(free).toContain("Cerca de 40 min.");
+  expect(free).not.toContain("Pedido mínimo");
+  // Sem prazo nem mínimo, não sobra parágrafo vazio.
+  expect(render(zoneWith(0, null))).not.toMatch(/<p[^>]*><\/p>/);
 });
 
 test("sem regiões e com retirada, a comanda é só da retirada", () => {
