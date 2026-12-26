@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CopperPot } from "@/components/brand/copper-pot";
 import { Button, buttonVariants } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import type { CartView } from "@/hooks/use-cart";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
@@ -24,7 +25,7 @@ export function CartNotice({ status, retry, onLeave }: Props) {
       <Link
         href="/cardapio"
         onClick={onLeave}
-        className={buttonVariants({ size: "lg" })}
+        className={buttonVariants({ size: "lg", className: wrap.button })}
       >
         Ver o cardápio
       </Link>
@@ -34,7 +35,7 @@ export function CartNotice({ status, retry, onLeave }: Props) {
       title="Não deu para buscar os preços"
       text="Seus itens continuam guardados. Confira a internet e tente de novo."
     >
-      <Button size="lg" onClick={retry}>
+      <Button size="lg" className={wrap.button} onClick={retry}>
         Tentar de novo
       </Button>
     </PotNotice>
@@ -52,10 +53,10 @@ export function PotNotice({
   children: ReactNode;
 }) {
   return (
-    <div className="m-auto grid max-w-sm justify-items-center px-6 py-10 text-center">
+    <div className="m-auto grid max-w-sm grid-cols-[minmax(0,1fr)] justify-items-center px-[min(1.5rem,7.5vw)] py-10 text-center wrap-anywhere">
       <div
         style={sceneStyle(scenes.brasa.palette)}
-        className="mb-6 grid aspect-square w-52 place-items-center rounded-full bg-radial from-scene-glow to-scene-backdrop to-75%"
+        className="mb-6 grid aspect-square w-52 max-w-full place-items-center rounded-full bg-radial from-scene-glow to-scene-backdrop to-75%"
       >
         <CopperPot className="mt-6 w-[84%]" />
       </div>

@@ -23,7 +23,7 @@ export function CartScreen({ fulfillment }: { fulfillment: Fulfillment }) {
       {/* Fora da troca abaixo: o aviso continua quando o carrinho esvazia. */}
       <MissingItemsNotice />
       {status !== "ready" ? (
-        <div className="grid min-h-[60svh] pb-16">
+        <div className="grid min-h-[60svh] grid-cols-[minmax(0,1fr)] pb-16">
           <CartNotice status={status} retry={retry} />
         </div>
       ) : (

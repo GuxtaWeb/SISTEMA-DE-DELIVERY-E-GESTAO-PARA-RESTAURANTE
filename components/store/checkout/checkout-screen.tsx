@@ -147,7 +147,7 @@ export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
         ) : cart.status === "loading" ? (
           <CheckoutSkeleton restaurant={restaurant} />
         ) : (
-          <div className="grid min-h-[60svh] pb-16">
+          <div className="grid min-h-[60svh] grid-cols-[minmax(0,1fr)] pb-16">
             <CartNotice status={cart.status} retry={cart.retry} />
           </div>
         )}

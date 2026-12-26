@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent } from "react";
 import { PotNotice } from "@/components/store/cart/cart-notice";
 import { PhoneLink } from "@/components/store/order/phone-link";
 import { buttonVariants } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import { NO_DELIVERY } from "@/lib/checkout/blocker";
 import type { CartLine } from "@/types/cart";
 import type { PlaceOrder } from "./use-place-order";
@@ -24,12 +25,15 @@ export function NoReceiving({ phone, lines, findSent }: Props) {
   useEffect(() => search(), [isReady]);
 
   return (
-    <div className="grid min-h-[60svh] pb-16">
+    <div className="grid min-h-[60svh] grid-cols-[minmax(0,1fr)] pb-16">
       <PotNotice
         title={NO_DELIVERY}
         text="Por enquanto não dá para fechar o pedido. Seus itens continuam guardados no carrinho."
       >
-        <Link href="/carrinho" className={buttonVariants({ size: "lg" })}>
+        <Link
+          href="/carrinho"
+          className={buttonVariants({ size: "lg", className: wrap.button })}
+        >
           Voltar ao carrinho
         </Link>
         {phone && (
