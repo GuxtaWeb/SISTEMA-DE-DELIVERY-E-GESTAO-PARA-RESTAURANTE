@@ -76,7 +76,7 @@ function PotLink({ href, name, sceneId, images }: Pot) {
           ))}
         </span>
       </span>
-      <span className="text-sm/tight font-semibold text-balance sm:text-base/tight">
+      <span className="max-w-full text-sm/tight font-semibold text-balance wrap-anywhere sm:text-base/tight">
         {name}
       </span>
     </Link>

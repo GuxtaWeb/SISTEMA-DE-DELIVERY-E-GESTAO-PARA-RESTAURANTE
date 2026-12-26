@@ -10,6 +10,7 @@
 
 .link {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 0.75rem;
   border-radius: 1.25rem;
@@ -109,6 +110,13 @@
   inset: auto auto 0 19%;
   width: 62%;
   height: 62%;
+}
+
+/* Letra em 200% no celular: dois por linha, para o nome caber. */
+@media (width < 19rem) {
+  .pots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (width >= 48rem) {

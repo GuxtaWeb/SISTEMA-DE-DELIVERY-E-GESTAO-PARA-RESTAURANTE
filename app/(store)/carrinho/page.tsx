@@ -22,7 +22,7 @@ export default async function CartPage() {
       <StoreHeader />
       {/* Com esta altura, o rodapé não aparece para depois ser empurrado. */}
       <main className="section min-h-svh lg:pb-24">
-        <h1 className="pt-6 pb-2 font-display text-[clamp(2rem,8vw,3.25rem)]/[1.05] tracking-[-0.012em] lg:pt-10 lg:pb-4">
+        <h1 className="pt-6 pb-2 font-display text-[clamp(2rem,8vw,3.25rem)]/[1.05] tracking-[-0.012em] max-[19rem]:text-[14vw]/[1.05] lg:pt-10 lg:pb-4">
           Seu carrinho
         </h1>
         <CartScreen fulfillment={{ delivery, acceptsPickup }} />

@@ -66,7 +66,7 @@ function Row({ product, position }: { product: Product; position: number }) {
         <Link
           href={`/produto/${slug}`}
           aria-label={`Escolher as opções de ${name}`}
-          className="flex h-12 items-center rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-muted"
+          className="flex h-12 w-fit items-center rounded-full border border-input px-4 text-sm font-semibold transition-colors hover:bg-muted"
         >
           Escolher
         </Link>

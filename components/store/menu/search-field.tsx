@@ -50,7 +50,7 @@ export function SearchField({ query, onSearch }: Props) {
     >
       <Search
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 left-5 size-5 max-[19rem]:left-[16px] max-[19rem]:size-[28px] -translate-y-1/2 text-muted-foreground"
         strokeWidth={1.75}
       />
       <input
@@ -63,14 +63,14 @@ export function SearchField({ query, onSearch }: Props) {
         onChange={(event) => searchSoon(event.target.value)}
         autoComplete="off"
         enterKeyHint="search"
-        className="h-14 w-full rounded-full border border-[color-mix(in_oklab,var(--scene-ink)_65%,transparent)] bg-background bg-clip-padding pr-14 pl-13 text-base outline-scene-ink placeholder:text-muted-foreground focus-visible:outline-3 focus-visible:outline-offset-2 [&::-webkit-search-cancel-button]:hidden"
+        className="h-14 w-full rounded-full border border-[color-mix(in_oklab,var(--scene-ink)_65%,transparent)] bg-background bg-clip-padding pr-14 pl-13 text-base text-ellipsis max-[19rem]:pr-[52px] max-[19rem]:pl-[52px] outline-scene-ink placeholder:text-muted-foreground focus-visible:outline-3 focus-visible:outline-offset-2 [&::-webkit-search-cancel-button]:hidden"
       />
       {query && (
         <button
           type="button"
           aria-label="Limpar a busca"
           onClick={clear}
-          className="absolute top-1 right-1 grid size-12 cursor-pointer place-items-center rounded-full hover:bg-muted"
+          className="absolute top-1 right-1 grid size-12 max-[19rem]:w-[48px] cursor-pointer place-items-center rounded-full hover:bg-muted"
         >
           <X className="size-5" strokeWidth={1.75} />
         </button>
