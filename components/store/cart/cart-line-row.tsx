@@ -28,14 +28,14 @@ export function CartLineRow({ line, onLeave }: Props) {
   }
 
   return (
-    <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-x-4 pt-6 pb-4">
+    <div className="grid grid-cols-[4.75rem_minmax(0,1fr)] gap-x-4 pt-6 pb-4 max-[19rem]:grid-cols-[minmax(0,1fr)] max-[19rem]:gap-y-3">
       <DishFrame
         product={{ ...product, isAvailable: problem !== "unavailable" }}
         sizes="76px"
-        className="aspect-square self-start [--dish-inset:-14%_3%_7%] [--frame-radius:1.15rem]"
+        className="aspect-square self-start max-[19rem]:w-[4.75rem] [--dish-inset:-14%_3%_7%] [--frame-radius:1.15rem]"
       />
       <div className="min-w-0">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline justify-between gap-3 max-[19rem]:flex-wrap">
           <h3 className="leading-snug font-bold wrap-anywhere">
             {product.name}
           </h3>
@@ -63,7 +63,7 @@ export function CartLineRow({ line, onLeave }: Props) {
             {problemText[problem]}
           </p>
         )}
-        <div className="mt-2 -ml-3 flex items-center justify-between">
+        <div className="mt-2 -ml-3 flex items-center justify-between max-[19rem]:flex-wrap">
           {problem === "unavailable" ? (
             <span />
           ) : (

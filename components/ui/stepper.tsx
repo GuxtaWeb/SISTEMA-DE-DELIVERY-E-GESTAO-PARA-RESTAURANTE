@@ -13,9 +13,9 @@ type Props = {
 };
 
 const button =
-  "grid size-12 cursor-pointer place-items-center rounded-full transition-[background-color,scale] duration-120 hover:bg-muted active:scale-90 disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-[1.15rem]";
+  "grid size-12 max-[19rem]:size-[max(44px,14vw)] cursor-pointer place-items-center rounded-full transition-[background-color,scale] duration-120 hover:bg-muted active:scale-90 disabled:pointer-events-none disabled:opacity-35 [&_svg]:size-[1.15rem]";
 
-/** Quantidade com menos e mais. */
+/** Quantidade com menos e mais. Com a letra muito grande, os botões param de crescer. */
 export function Stepper({
   value,
   label,

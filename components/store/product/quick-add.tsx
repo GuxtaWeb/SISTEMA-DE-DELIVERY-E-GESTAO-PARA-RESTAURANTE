@@ -46,7 +46,7 @@ export function QuickAdd({
       type="button"
       aria-label={`Adicionar ${name} ao carrinho`}
       onClick={add}
-      className={`grid size-12 shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color,scale] duration-120 active:scale-90 ${colors} ${className}`}
+      className={`grid size-12 shrink-0 max-[19rem]:size-[max(44px,14vw)] cursor-pointer place-items-center rounded-full transition-[background-color,scale] duration-120 active:scale-90 ${colors} ${className}`}
     >
       <Icon
         key={justAdded}

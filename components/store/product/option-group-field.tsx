@@ -39,7 +39,7 @@ export function OptionGroupField(props: Props) {
       // Desconta a folga das barras: aqui o grupo para a 1,5rem do topo.
       className="scroll-mt-[calc(1.5rem-var(--clear-top))] pt-7 outline-none"
     >
-      <div className="mb-3 flex items-baseline justify-between gap-4">
+      <div className="mb-3 flex items-baseline justify-between gap-4 max-[19rem]:flex-wrap max-[19rem]:gap-y-1">
         <h2 id={id} className="text-lg/snug font-bold">
           {group.name}
         </h2>
@@ -193,9 +193,9 @@ function CounterRows({ group, chosen, onChoose }: Props) {
           <li
             key={id}
             data-on={quantity > 0 || undefined}
-            className="flex min-h-15 items-center gap-3 border-b border-dashed border-foreground/25 last:border-0 data-on:font-semibold"
+            className="flex min-h-15 items-center gap-3 max-[19rem]:flex-wrap max-[19rem]:justify-end max-[19rem]:gap-y-1 max-[19rem]:py-2 border-b border-dashed border-foreground/25 last:border-0 data-on:font-semibold"
           >
-            <span className={`flex-1 ${isAvailable ? "" : "opacity-50"}`}>
+            <span className={`flex-1 max-[19rem]:basis-full ${isAvailable ? "" : "opacity-50"}`}>
               <OptionLine option={option} />
             </span>
             {quantity > 0 ? (
@@ -213,7 +213,7 @@ function CounterRows({ group, chosen, onChoose }: Props) {
                   aria-label={`Pôr ${name}`}
                   disabled={room === 0}
                   onClick={() => onChoose(option, 1)}
-                  className="grid size-12.5 shrink-0 cursor-pointer place-items-center rounded-full border border-input transition-[background-color,scale] duration-120 hover:bg-muted active:scale-90 disabled:pointer-events-none disabled:opacity-35"
+                  className="grid size-12.5 shrink-0 max-[19rem]:size-[max(44px,14vw)] cursor-pointer place-items-center rounded-full border border-input transition-[background-color,scale] duration-120 hover:bg-muted active:scale-90 disabled:pointer-events-none disabled:opacity-35"
                 >
                   <Plus className="size-[1.15rem]" strokeWidth={2} />
                 </button>
@@ -233,7 +233,7 @@ function RemovalChips({ group, chosen, onChoose }: Props) {
       {group.options.map((option) => (
         <label
           key={option.id}
-          className="group flex h-12 cursor-pointer items-center gap-2 rounded-full border border-input px-4.5 text-[0.95rem] font-semibold transition-[background-color,border-color,color,scale] duration-240 hover:bg-muted active:scale-97 has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:pointer-events-none has-disabled:opacity-45"
+          className="group flex h-12 max-[19rem]:h-auto max-[19rem]:min-h-12 max-[19rem]:py-2 cursor-pointer items-center gap-2 rounded-full border border-input px-4.5 text-[0.95rem] font-semibold transition-[background-color,border-color,color,scale] duration-240 hover:bg-muted active:scale-97 has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-disabled:pointer-events-none has-disabled:opacity-45"
         >
           <input
             type="checkbox"

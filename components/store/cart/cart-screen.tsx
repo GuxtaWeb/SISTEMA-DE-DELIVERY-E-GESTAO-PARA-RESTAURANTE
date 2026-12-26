@@ -36,7 +36,7 @@ export function CartScreen({ fulfillment }: { fulfillment: Fulfillment }) {
               className={buttonVariants({
                 variant: "outline",
                 size: "lg",
-                className: "mt-2 mb-10",
+                className: "mt-2 mb-10 max-[19rem]:px-4",
               })}
             >
               Escolher mais
