@@ -27,6 +27,7 @@ const area = {
 const ready: StoreSetup = {
   name: "Cantina",
   phone: "1133334444",
+  address: "Rua das Flores, 10",
   categories: "visible",
   products: "visible",
   hasHours: true,
@@ -93,6 +94,28 @@ test("sem retirada, a entrega precisa atender alguém", () => {
   ]);
   expect(delivery({ zones: [{ ...zone, isActive: false }] })).toHaveLength(1);
   expect(delivery({ zones: [{ ...zone, neighborhoods: [] }] })).toHaveLength(1);
+});
+
+test("só com retirada, o cliente precisa saber aonde ir", () => {
+  const pickupOnly = { area: { ...area, zones: [] } };
+  const address = {
+    id: "delivery",
+    href: "/admin/configuracoes",
+    what: "o endereço",
+  };
+
+  expect(missing(pickupOnly)).toEqual([]);
+  expect(missing({ ...pickupOnly, address: null })).toEqual([address]);
+  expect(missing({ ...pickupOnly, address: "  " })).toEqual([address]);
+  // Região que não atende ninguém é o mesmo que não ter entrega.
+  expect(
+    missing({ address: null, area: { ...area, cityCepRanges: [] } }),
+  ).toEqual([address]);
+});
+
+test("com entrega, o endereço não faz falta", () => {
+  expect(missing({ address: null })).toEqual([]);
+  expect(missing({ address: null, acceptsPickup: false })).toEqual([]);
 });
 
 test("região só com bairros, sem os CEPs da cidade, não conta", () => {

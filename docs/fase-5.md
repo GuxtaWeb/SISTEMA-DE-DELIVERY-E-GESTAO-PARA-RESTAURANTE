@@ -78,7 +78,7 @@ A primeira tela de cadastro inteira, que serve de modelo para as outras.
   - nome, logotipo e descrição passam a vir do banco em toda a loja, no painel, no título das páginas e na imagem de compartilhamento. Sem eles, vale `config/brand.ts`;
   - nome comprido e nome com acento cabem no cabeçalho, no rodapé e na imagem de compartilhamento;
   - vários turnos por dia, com "copiar para os outros dias". O turno que termina no dia seguinte é dito com todas as letras: "fecha às 2h de sábado";
-  - o botão de abrir e fechar fica à vista em todo o painel e diz até quando vale: "Fechado por você. Só volta quando você abrir";
+  - o botão de abrir e fechar fica à vista em todo o painel e diz até quando vale: "Fechado. Só abre quando você abrir";
   - agendamento liga e desliga, de 1 a 14 dias;
   - telefone e WhatsApp são conferidos. O WhatsApp vira um botão na loja.
 
@@ -174,6 +174,6 @@ O resto (categoria, região, slide, configurações) é gravado direto na tabela
 | Salvar por função no banco quando há mais de uma tabela | A internet do restaurante cai no meio, e meio produto salvo confunde a loja | Mais cinco funções para manter |
 | Reduzir a foto no aparelho | Rápido no 4G, e a Vercel limita o tamanho do que passa por ela | O aparelho muito antigo demora alguns segundos |
 | Tempo de preparo é o tempo de retirada | É a mesma informação, e já aparece na loja | Um valor só, para qualquer produto |
-| Abrir exige o essencial, conferido no servidor do painel | Loja aberta sem telefone ou sem entrega só gera pedido perdido | O banco não confere: sem horário, produto ou região ele já recusa o pedido por conta própria |
+| A loja nova nasce fechada, e abrir ou seguir os horários exige o essencial, conferido no servidor do painel. Só com retirada, o endereço entra na conta | Loja aberta sem telefone, sem entrega ou sem endereço para retirar só gera pedido perdido | O banco não confere o cadastro. Depois de aberta, apagar o telefone não a fecha: o início avisa |
 | Clientes sem apagar | O pedido guarda histórico | Pedido de exclusão de dados é atendido à mão até a Fase 7, que decide isso com a política de privacidade |
 | A última gravação vale quando duas pessoas editam o mesmo cadastro | É raro em um restaurante só | A segunda sobrescreve a primeira; o card 10 confere que nada fica pela metade |

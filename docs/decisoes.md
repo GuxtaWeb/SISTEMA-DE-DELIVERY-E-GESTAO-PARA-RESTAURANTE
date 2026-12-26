@@ -248,3 +248,17 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Decisão.** A chave vence 4 horas depois do último envio ou do horário marcado. Antes disso, abrir o checkout procura o pedido e leva a pessoa até ele.
 - **Descartado.** Vencer em minutos, que abriria espaço para pedido duplicado.
 - **Preço.** Quem só volta depois das 4 horas faz um pedido novo, sem aviso do antigo.
+
+## 36. O Pix sem confirmação avisa, e não trava
+
+- **Problema.** O painel deixava preparar e concluir um pedido com o Pix ainda não confirmado, sem dizer nada, e a página do cliente prometia o contrário.
+- **Decisão.** Do preparo em diante, avançar um pedido assim mostra "O Pix deste pedido ainda não foi confirmado" e pergunta se continua. Continuar não marca o Pix como pago: só o administrador confirma. A página do cliente diz se o Pix foi confirmado, sem prometer que o preparo espera por ele.
+- **Descartado.** Impedir o avanço: travaria a cozinha quando o dinheiro já caiu e ninguém marcou.
+- **Preço.** A pergunta volta a cada etapa até alguém marcar como pago. O banco não confere: a regra é da tela.
+
+## 37. A loja nova nasce fechada
+
+- **Problema.** A loja nascia seguindo os horários. Bastava ter horário, produto e entrega ou retirada para abrir sozinha, mesmo sem nome ou telefone.
+- **Decisão.** Ela nasce fechada e só abre quando alguém escolhe "Abrir agora" ou "Seguir os horários", o que o painel recusa com o cadastro incompleto. Com tudo pronto, o início diz que falta abrir e como. A migration muda só a loja ainda sem nome e sem telefone.
+- **Descartado.** Abrir sozinha assim que o cadastro ficasse completo.
+- **Preço.** Um toque a mais na estreia. O botão diz só "Fechado", sem contar se foi alguém que fechou.

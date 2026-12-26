@@ -58,11 +58,11 @@ test("a situação é dita por escrito, e não só pelo ponto", () => {
   const html = renderToString(
     createElement(SwitchStatus, {
       isOpen: false,
-      title: "Fechado por você",
-      detail: "Só volta quando você abrir",
+      title: "Fechado",
+      detail: "Só abre quando você abrir",
     }),
   );
 
-  expect(html).toContain("Fechado por você");
-  expect(html).toContain("Só volta quando você abrir");
+  expect(html).toContain("Fechado");
+  expect(html).toContain("Só abre quando você abrir");
 });

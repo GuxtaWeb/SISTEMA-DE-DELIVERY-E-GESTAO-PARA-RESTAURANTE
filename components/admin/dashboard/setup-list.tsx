@@ -3,22 +3,41 @@ import Link from "next/link";
 import { useId } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import wrap from "@/components/ui/wrap.module.css";
+import type { OperationMode } from "@/types/restaurant";
 import type { SetupStep } from "@/lib/panel/setup";
 import { cardStyle } from "./figure-card";
 import { SetupTitle } from "./setup-title";
 
-/** O que falta para abrir a loja. Some quando está tudo pronto. */
+/** O que falta para abrir a loja, até alguém abri-la. */
 export function SetupList({
   steps,
   text,
+  mode,
 }: {
   steps: SetupStep[];
   /** Como a loja está agora: pode já aparecer aberta. */
   text: string;
+  mode: OperationMode;
 }) {
   const id = useId();
   const next = steps.find(({ missing }) => missing);
-  if (!next) return null;
+  if (!next) {
+    if (mode !== "closed") return null;
+    // Vale também para quem abriu antes e fechou pelo botão.
+    return (
+      <section
+        aria-labelledby={id}
+        className={`${cardStyle} flex flex-col gap-1`}
+      >
+        <SetupTitle id={id}>Falta abrir a loja</SetupTitle>
+        <p className="text-pretty">
+          O cadastro está pronto, mas a loja está fechada e ninguém consegue
+          pedir. Toque em <strong>Fechado</strong>, no alto da tela, e escolha{" "}
+          <strong>Seguir os horários</strong> ou <strong>Abrir agora</strong>.
+        </p>
+      </section>
+    );
+  }
   const readyCount = steps.filter(({ missing }) => !missing).length;
 
   return (

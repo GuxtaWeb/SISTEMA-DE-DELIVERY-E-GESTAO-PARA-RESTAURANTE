@@ -249,7 +249,7 @@ restaurant_settings    linha única (id boolean)
                        is_demo            nasce false
                        phone?, whatsapp?, address?, pickup_minutes?
                        time_zone          America/Sao_Paulo; recusa fuso que não existe
-                       operation_mode     schedule|open|closed, nasce schedule
+                       operation_mode     schedule|open|closed, nasce closed (Fase 5; antes, schedule)
                        city_cep_ranges    jsonb {from, to}, 8 dígitos, from <= to
                        default_fee_cents, default_min_order_cents   nascem 0
                        accepts_pickup     nasce true

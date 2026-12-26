@@ -21,7 +21,7 @@ export async function readStoreSetup(supabase: Client): Promise<SetupStep[]> {
       supabase
         .from("restaurant_settings")
         .select(
-          "id, name, phone, accepts_pickup, payments, city_cep_ranges, default_fee_cents, default_min_order_cents",
+          "id, name, phone, address, accepts_pickup, payments, city_cep_ranges, default_fee_cents, default_min_order_cents",
         )
         .single(),
       supabase
@@ -55,6 +55,7 @@ export async function readStoreSetup(supabase: Client): Promise<SetupStep[]> {
   return listSetup({
     name: row.name,
     phone: row.phone,
+    address: row.address,
     categories: registered(category !== undefined, category?.is_active),
     products: registered(products.data!.length > 0, visible.data!.length > 0),
     hasHours: hours.data!.length > 0,

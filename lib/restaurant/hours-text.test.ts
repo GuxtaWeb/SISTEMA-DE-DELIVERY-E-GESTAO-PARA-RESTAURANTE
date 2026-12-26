@@ -49,7 +49,7 @@ describe("describeSwitch", () => {
   });
 
   const cases: [Partial<Operation>, boolean, string, string][] = [
-    [{ mode: "closed" }, false, "Fechado por você", "Só volta quando você abrir"],
+    [{ mode: "closed" }, false, "Fechado", "Só abre quando você abrir"],
     [{ mode: "open" }, true, "Aberto por você", "Só fecha quando você fechar"],
     [{}, false, "Fechado", "Abre hoje às 18h, pelo horário"],
     [{ shifts: friday("11:00") }, true, "Aberto", "Fecha às 23h, pelo horário"],
@@ -229,7 +229,7 @@ describe("describeSwitch", () => {
   });
 
   test.each([
-    [{ mode: "closed" }, false, "Fechado por você", "Só volta quando você abrir"],
+    [{ mode: "closed" }, false, "Fechado", "Só abre quando você abrir"],
     [{ mode: "open" }, true, "Aberto por você", "Só fecha quando você fechar"],
     [{}, false, "Fechado", "Abre hoje às 18h, pelo horário"],
     [{ shifts: [{ weekday: 5, opensAt: "11:00", closesAt: "23:00" }] }, true, "Aberto", "Fecha às 23h, pelo horário"],

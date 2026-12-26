@@ -55,7 +55,11 @@ async function Home({ searchParams }: { searchParams: SearchParams }) {
       now={now.getTime()}
       setup={
         steps ? (
-          <SetupList steps={steps} text={describeSetup(operation, now)} />
+          <SetupList
+            steps={steps}
+            text={describeSetup(operation, now)}
+            mode={operation.mode}
+          />
         ) : (
           <ReadFailed text="Não deu para conferir o que falta no cadastro" />
         )
