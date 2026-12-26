@@ -145,3 +145,8 @@ export function compare(current: Cents, previous: Cents): Comparison {
     percent: differenceCents < 0 && tenths > 0 ? -percent : percent,
   };
 }
+
+/** Quanto a parte é do total, em porcentagem com uma casa. Null sem total. */
+export function share(part: Cents, total: Cents): number | null {
+  return total > 0 ? Math.round((part * 1000) / total) / 10 : null;
+}

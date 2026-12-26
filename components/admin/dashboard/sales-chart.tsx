@@ -11,18 +11,23 @@ import {
   type TooltipContentProps,
 } from "recharts";
 import { formatBRL } from "@/lib/calculations/money";
-import { chartData, shortBRL } from "@/lib/panel/dashboard-text";
+import {
+  chartData,
+  shortBRL,
+  type ChartStep,
+} from "@/lib/panel/dashboard-text";
 import { orderCountText } from "@/lib/panel/customer-text";
 import type { SalesSummary } from "@/types/sales";
 import { chartHeight } from "./chart-frame";
 
 const tick = { fill: "var(--muted-foreground)", fontSize: "0.75rem" };
 
+export type SalesChartProps = Pick<SalesSummary, "points"> & {
+  step: ChartStep;
+};
+
 /** Enfeite para quem vê: o mesmo conteúdo está na tabela. */
-export function SalesChart({
-  points,
-  step,
-}: Pick<SalesSummary, "points" | "step">) {
+export function SalesChart({ points, step }: SalesChartProps) {
   // Só é montado no navegador.
   const isAnimated = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 

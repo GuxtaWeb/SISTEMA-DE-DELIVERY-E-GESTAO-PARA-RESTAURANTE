@@ -4,6 +4,7 @@ import {
   financeReport,
   previousDays,
   previousMonth,
+  share,
   sumFinance,
   type DayRange,
   type FinanceExpense,
@@ -242,4 +243,16 @@ describe("comparação", () => {
       });
     },
   );
+});
+
+test.each([
+  [1, 3, 33.3],
+  [2, 3, 66.7],
+  [5000, 5000, 100],
+  [0, 5000, 0],
+  [1, 1_000_000, 0],
+  [0, 0, null],
+  [10, -5, null],
+])("a parte %i de %i é %s por cento", (part, total, percent) => {
+  expect(share(part, total)).toBe(percent);
 });
