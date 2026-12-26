@@ -37,7 +37,8 @@ export function PixWarning({
     >
       <p>
         Quer continuar com o pedido {order.number} mesmo assim? O Pix continua a
-        receber, até você marcar como pago.
+        receber, até o administrador marcar como
+        pago.
       </p>
     </ConfirmDialog>
   );
