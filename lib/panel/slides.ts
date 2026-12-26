@@ -123,8 +123,12 @@ export function slideStatus(
   const shown = new Map(
     storeProducts(products, categories, now).map((item) => [item.id, item]),
   );
+  // A loja só tem a categoria com produto à vista: sem ele, o slide não leva a nada.
+  const used = new Set([...shown.values()].map(({ categoryId }) => categoryId));
   const active = new Map(
-    categories.filter((item) => item.isActive).map((item) => [item.id, item]),
+    categories
+      .filter(({ id, isActive }) => isActive && used.has(id))
+      .map((item) => [item.id, item]),
   );
   const { image, buttons } = resolveSlide(
     {
@@ -165,6 +169,10 @@ export function slideStatus(
     } else if (category && !category.isActive) {
       notes.push(
         `A categoria ${category.name} está escondida. Este slide não aparece na loja: mostre a categoria ou escolha outro destino.`,
+      );
+    } else if (category) {
+      notes.push(
+        `A categoria ${category.name} não tem produto que apareça na loja. Este slide também não aparece: ponha um produto nela ou escolha outro destino.`,
       );
     } else {
       notes.push(

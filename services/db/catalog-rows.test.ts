@@ -243,8 +243,22 @@ describe("forma", () => {
   });
 });
 
-test("sem nenhum produto, as categorias também não aparecem", () => {
-  expect(convert()).toEqual({ categories: [], products: [] });
+describe("categoria sem produto não aparece", () => {
+  test("quando nenhuma tem", () => {
+    expect(convert()).toEqual({ categories: [], products: [] });
+  });
+
+  test("ao lado de outra que tem, mesmo que só esgotado", () => {
+    const { categories } = convert({
+      categories: [category("c1"), category("c2"), category("c3")],
+      products: [
+        product("p1", { category_id: "c3" }),
+        product("p2", { is_available: false }),
+      ],
+    });
+
+    expect(ids(categories)).toEqual(["c1", "c3"]);
+  });
 });
 
 describe("ordem", () => {

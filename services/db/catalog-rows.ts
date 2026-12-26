@@ -112,12 +112,13 @@ export function toCatalog(
       };
     });
 
+  const used = new Set(products.map(({ categoryId }) => categoryId));
+
   return {
-    // Sem nenhum produto, toda categoria só levaria a uma lista vazia.
-    categories:
-      products.length === 0
-        ? []
-        : [...categories.values()].map(({ category }) => category),
+    // Categoria sem produto só levaria a uma lista vazia.
+    categories: [...categories.values()]
+      .map(({ category }) => category)
+      .filter(({ id }) => used.has(id)),
     products,
   };
 }
