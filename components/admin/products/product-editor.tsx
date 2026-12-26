@@ -8,16 +8,9 @@ import { useRef, useState, type FormEvent } from "react";
 import { Controller, useForm, useWatch, type Resolver } from "react-hook-form";
 import { FormCard, PanelForm } from "@/components/admin/form";
 import { leaveGuard } from "@/components/admin/leave-guard";
-import { PhotoField } from "@/components/admin/photo-field";
-import { SceneField } from "@/components/admin/scene-field";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Field } from "@/components/ui/field";
-import { MoneyField } from "@/components/ui/money-field";
 import { notify } from "@/components/ui/notices";
-import { SelectField } from "@/components/ui/select-field";
-import { Switch } from "@/components/ui/switch";
-import { TextAreaField } from "@/components/ui/textarea-field";
 import { useCloseOnHide } from "@/components/ui/use-close-on-hide";
 import wrap from "@/components/ui/wrap.module.css";
 import {
@@ -34,19 +27,9 @@ import {
   previewProduct,
   productFormOf,
   productSlidesGoneText,
-  promoSummary,
 } from "@/lib/panel/products";
 import { trySave } from "@/lib/panel/save";
-import { sendPhotoTo } from "@/lib/photos/send-photo";
-import { sceneIds } from "@/lib/scenes/scenes";
-import { PHOTO_MISSING } from "@/lib/validations/photo";
-import {
-  PRODUCT_BADGE_MAX,
-  PRODUCT_DESCRIPTION_MAX,
-  PRODUCT_NAME_MAX,
-  productSchema,
-  type ProductForm,
-} from "@/lib/validations/product";
+import { productSchema, type ProductForm } from "@/lib/validations/product";
 import type {
   PanelCategory,
   PanelOptionGroup,
@@ -54,60 +37,35 @@ import type {
 } from "@/types/panel";
 import { GroupDialog, type GroupTarget } from "./group-dialog";
 import { GroupPicker } from "./group-picker";
+import {
+  EMPTY_MENU,
+  HighlightsCard,
+  IdentityCard,
+  isOffScreen,
+  MENU_FIELDS,
+  MenuCard,
+  PriceCard,
+  PROMO_MISSING,
+  refuseHalfDate,
+  type MenuDraft,
+  type MenuForm,
+} from "./menu-item-fields";
 import { OptionsCard } from "./options-card";
 import { ProductPreview } from "./product-preview";
 
 const LIST = "/admin/produtos";
 
-/**
- * O que a tela segura: o produto novo ainda não tem preço, e a chave da
- * promoção existe antes de o preço promocional ser escrito.
- */
-type Draft = Omit<ProductForm, "priceCents"> & {
-  priceCents: number | null;
-  hasPromo: boolean;
-};
+type Draft = MenuDraft & Pick<ProductForm, "groupIds">;
 
 const draftOf = (form: ProductForm): Draft => ({
   ...form,
   hasPromo: form.promoPriceCents !== null,
 });
 
-const EMPTY: Draft = {
-  name: "",
-  description: "",
-  categoryId: "",
-  photo: null,
-  priceCents: null,
-  hasPromo: false,
-  promoPriceCents: null,
-  promoStartsAt: "",
-  promoEndsAt: "",
-  badge: "",
-  sceneId: null,
-  isActive: true,
-  isAvailable: true,
-  isFeatured: false,
-  isBestSeller: false,
-  groupIds: [],
-};
+const EMPTY: Draft = { ...EMPTY_MENU, groupIds: [] };
 
 /** Onde há lugar para o erro do servidor; o resto vai para o pé. */
-const ON_SCREEN = [
-  "name",
-  "description",
-  "categoryId",
-  "photo",
-  "sceneId",
-  "priceCents",
-  "promoPriceCents",
-  "promoStartsAt",
-  "promoEndsAt",
-  "badge",
-  "groupIds",
-] as const;
-
-const DATE_INCOMPLETE = "Preencha o dia e a hora, ou apague os dois.";
+const ON_SCREEN = [...MENU_FIELDS, "groupIds"] as const;
 
 type Props = {
   /** Sem `product` é um novo; `null` é um endereço que não existe. */
@@ -145,8 +103,20 @@ export function ProductEditor({
   const shown = product === null && isDeleting ? known : product;
 
   const saved = shown ? draftOf(productFormOf(shown, timeZone)) : undefined;
+  const form = useForm<Draft, unknown, ProductForm>({
+    // O preço vazio (null) é recusado pelo schema, com o texto dele.
+    resolver: zodResolver(productSchema) as unknown as Resolver<
+      Draft,
+      unknown,
+      ProductForm
+    >,
+    defaultValues: saved ?? EMPTY,
+    // A tela guardada pelo Next reaparece com o que está salvo agora, sem
+    // passar por cima do que foi digitado e ainda não foi salvo.
+    values: saved,
+    resetOptions: { keepDirtyValues: true },
+  });
   const {
-    register,
     control,
     handleSubmit,
     reset,
@@ -154,33 +124,11 @@ export function ProductEditor({
     setValue,
     setError,
     formState,
-  } = useForm<Draft, unknown, ProductForm>({
-      // O preço vazio (null) é recusado pelo schema, com o texto dele.
-      resolver: zodResolver(productSchema) as unknown as Resolver<
-        Draft,
-        unknown,
-        ProductForm
-      >,
-      defaultValues: saved ?? EMPTY,
-      // A tela guardada pelo Next reaparece com o que está salvo agora, sem
-      // passar por cima do que foi digitado e ainda não foi salvo.
-      values: saved,
-      resetOptions: { keepDirtyValues: true },
-  });
+  } = form;
+  const menu = form as unknown as MenuForm;
   const { errors, isDirty, isSubmitting } = formState;
-  const categoryId = useWatch({ control, name: "categoryId" });
-  const sceneId = useWatch({ control, name: "sceneId" });
-  const [hasPromo, starts, ends] = useWatch({
-    control,
-    name: ["hasPromo", "promoStartsAt", "promoEndsAt"],
-  });
   const groupIds = useWatch({ control, name: "groupIds" });
   const now = useMinute();
-  const summary =
-    now && promoSummary(starts, ends, toLocalInput(now.toISOString(), timeZone));
-  const categoryScene =
-    categories.find((category) => category.id === categoryId)?.sceneId ??
-    sceneIds[0];
   const draft = useWatch({ control }) as Draft;
   const preview = previewProduct(draft, {
     categories,
@@ -216,7 +164,7 @@ export function ProductEditor({
     if (getValues("hasPromo") && values.promoPriceCents === null) {
       setError(
         "promoPriceCents",
-        { message: "Escreva o preço promocional ou desligue a promoção" },
+        { message: PROMO_MISSING },
         { shouldFocus: true },
       );
       return;
@@ -226,11 +174,7 @@ export function ProductEditor({
     );
     if (!result.ok) {
       const field = ON_SCREEN.find((name) => name === result.field);
-      // Campo que não está na tela não mostra erro: ele vai para o pé.
-      const isHidden =
-        (field === "sceneId" && values.sceneId === null) ||
-        (field?.startsWith("promo") && values.promoPriceCents === null);
-      if (field && !isHidden) {
+      if (field && !isOffScreen(field, values)) {
         setError(field, { message: result.error }, { shouldFocus: true });
       } else {
         setFormError(result.error);
@@ -247,29 +191,8 @@ export function ProductEditor({
 
   // Montado no envio, e não no desenho: `send` mexe num ref.
   function save(event: FormEvent<HTMLFormElement>) {
-    // Data pela metade chega vazia: sem isto, a promoção ficaria sem fim.
-    const half = Array.from(
-      event.currentTarget.querySelectorAll<HTMLInputElement>(
-        'input[type="datetime-local"]',
-      ),
-    ).find((input) => input.validity.badInput);
-    if (half) {
-      setError(half.name as "promoStartsAt" | "promoEndsAt", {
-        message: DATE_INCOMPLETE,
-      });
-      half.focus();
-      return;
-    }
+    if (refuseHalfDate(event, menu)) return;
     handleSubmit(send)(event);
-  }
-
-  function togglePromo(isOn: boolean) {
-    const dirty = { shouldDirty: true };
-    setValue("hasPromo", isOn, dirty);
-    if (isOn) return;
-    setValue("promoPriceCents", null, dirty);
-    setValue("promoStartsAt", "", dirty);
-    setValue("promoEndsAt", "", dirty);
   }
 
   async function remove(id: string) {
@@ -332,147 +255,17 @@ export function ProductEditor({
           </p>
         )}
 
-        <FormCard title="O produto">
-          <Field
-            label="Nome"
-            hint="Como X-Salada ou Suco de laranja."
-            maxLength={PRODUCT_NAME_MAX}
-            autoComplete="off"
-            error={errors.name?.message}
-            {...register("name")}
-          />
-          <TextAreaField
-            label="Descrição"
-            hint="O que vem no prato. Aparece no cardápio."
-            maxLength={PRODUCT_DESCRIPTION_MAX}
-            error={errors.description?.message}
-            {...register("description")}
-          />
-          <Controller
-            control={control}
-            name="categoryId"
-            render={({ field }) => (
-              <SelectField
-                ref={field.ref}
-                label="Categoria"
-                options={categories.map((category) => ({
-                  value: category.id,
-                  label: category.name,
-                  hint: category.isActive ? undefined : "Categoria escondida",
-                }))}
-                value={field.value || null}
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                error={errors.categoryId?.message}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="photo"
-            render={({ field }) => (
-              <PhotoField
-                ref={field.ref}
-                label="Foto"
-                hint="Sem foto, aparece o tacho com as cores do visual."
-                error={errors.photo && (errors.photo.message ?? PHOTO_MISSING)}
-                value={field.value}
-                onChange={field.onChange}
-                upload={sendPhotoTo("produtos")}
-                onBusyChange={setIsSending}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="sceneId"
-            render={({ field }) => (
-              <Switch
-                label="O mesmo visual da categoria"
-                hint="As cores que o produto usa na loja."
-                checked={field.value === null}
-                onCheckedChange={(isSame) =>
-                  field.onChange(isSame ? null : categoryScene)
-                }
-              />
-            )}
-          />
-          {sceneId !== null && (
-            <Controller
-              control={control}
-              name="sceneId"
-              render={({ field }) => (
-                <SceneField
-                  ref={field.ref}
-                  label="Visual"
-                  value={field.value ?? categoryScene}
-                  onValueChange={field.onChange}
-                  onBlur={field.onBlur}
-                  error={errors.sceneId?.message}
-                />
-              )}
-            />
-          )}
-        </FormCard>
+        <IdentityCard
+          form={menu}
+          categories={categories}
+          title="O produto"
+          nameHint="Como X-Salada ou Suco de laranja."
+          descriptionHint="O que vem no prato. Aparece no cardápio."
+          noun="produto"
+          onBusyChange={setIsSending}
+        />
 
-        <FormCard title="Preço">
-          <Controller
-            control={control}
-            name="priceCents"
-            render={({ field }) => (
-              <MoneyField
-                ref={field.ref}
-                name={field.name}
-                label="Preço"
-                value={field.value}
-                onValueChange={field.onChange}
-                onBlur={field.onBlur}
-                error={errors.priceCents?.message}
-              />
-            )}
-          />
-          <Switch
-            label="Em promoção"
-            checked={hasPromo}
-            onCheckedChange={togglePromo}
-          />
-          {hasPromo && (
-            <>
-              <Controller
-                control={control}
-                name="promoPriceCents"
-                render={({ field }) => (
-                  <MoneyField
-                    ref={field.ref}
-                    name={field.name}
-                    label="Preço promocional"
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    onBlur={field.onBlur}
-                    error={errors.promoPriceCents?.message}
-                  />
-                )}
-              />
-              <Field
-                label="Começa em (opcional)"
-                type="datetime-local"
-                hint="No horário do restaurante. Vazio, começa agora."
-                error={errors.promoStartsAt?.message}
-                {...register("promoStartsAt")}
-              />
-              <Field
-                label="Termina em (opcional)"
-                type="datetime-local"
-                hint="No horário do restaurante. Vazio, não acaba sozinha."
-                error={errors.promoEndsAt?.message}
-                {...register("promoEndsAt")}
-              />
-              <p role="status" className="font-semibold text-pretty">
-                {summary}
-              </p>
-            </>
-          )}
-        </FormCard>
+        <PriceCard form={menu} timeZone={timeZone} />
 
         <Controller
           control={control}
@@ -495,67 +288,8 @@ export function ProductEditor({
           )}
         />
 
-        <FormCard title="Etiqueta e destaques">
-          <Field
-            label="Etiqueta"
-            hint="Como Novo, Vegetariano ou Da casa."
-            maxLength={PRODUCT_BADGE_MAX}
-            autoComplete="off"
-            error={errors.badge?.message}
-            {...register("badge")}
-          />
-          <Controller
-            control={control}
-            name="isBestSeller"
-            render={({ field }) => (
-              <Switch
-                label="Mais vendido"
-                hint="Aparece em “Mais pedidos”, na página inicial da loja."
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="isFeatured"
-            render={({ field }) => (
-              <Switch
-                label="Destaque"
-                hint="Aparece em “Para sair do de sempre”, na página inicial da loja."
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            )}
-          />
-        </FormCard>
-
-        <FormCard title="No cardápio">
-          <Controller
-            control={control}
-            name="isActive"
-            render={({ field }) => (
-              <Switch
-                label="Aparece no cardápio"
-                hint="Desligada, os clientes não veem o produto."
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="isAvailable"
-            render={({ field }) => (
-              <Switch
-                label="Esgotado hoje"
-                hint="Só volta quando você desligar: não volta sozinho no dia seguinte."
-                checked={!field.value}
-                onCheckedChange={(isSoldOut) => field.onChange(!isSoldOut)}
-              />
-            )}
-          />
-        </FormCard>
+        <HighlightsCard form={menu} />
+        <MenuCard form={menu} noun="produto" />
 
         <ProductPreview product={preview} isHidden={!draft.isActive} />
 

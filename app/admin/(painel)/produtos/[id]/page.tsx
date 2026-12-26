@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
-import {
-  BackToProducts,
-  ProductEditor,
-} from "@/components/admin/products/product-editor";
+import { ProductEditor } from "@/components/admin/products/product-editor";
 import { ProductFormSkeleton } from "@/components/admin/products/product-skeletons";
 import { AdminPage } from "@/components/admin/shell/admin-page";
 import { requireAdmin } from "@/services/auth";
@@ -46,16 +43,7 @@ async function Editor({
     await readPanelProducts();
   const product = products.find((found) => found.id === id);
 
-  if (product?.kind === "combo") {
-    return (
-      <div className="mx-auto flex max-w-2xl flex-col gap-4 p-[min(0.75rem,4vw)]">
-        <BackToProducts />
-        <p className="text-pretty">
-          Combos ainda não são editados nesta tela.
-        </p>
-      </div>
-    );
-  }
+  if (product?.kind === "combo") redirect(`/admin/promocoes/combos/${id}`);
 
   // Quem não está na lista é decidido no editor: a página que volta junto da
   // resposta de apagar não pode trocar a tela por "não achamos".

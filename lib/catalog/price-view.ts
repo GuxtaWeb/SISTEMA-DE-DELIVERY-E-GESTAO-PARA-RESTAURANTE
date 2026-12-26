@@ -26,14 +26,25 @@ export function viewPrice(
   };
 }
 
-/** Quanto se economiza em relação a pedir os itens separados. */
-export function comboSavingsCents(combo: Product, products: Product[]): Cents {
-  let separatelyCents = 0;
+/** Quanto custam os itens pedidos um a um; null quando falta algum. */
+export function separatelyCents(
+  combo: Pick<Product, "comboItems">,
+  products: Product[],
+): Cents | null {
+  let total = 0;
 
   for (const { productId, quantity } of combo.comboItems) {
     const product = products.find(({ id }) => id === productId);
-    if (!product) return 0;
-    separatelyCents += viewPrice(product).cents * quantity;
+    if (!product) return null;
+    total += viewPrice(product).cents * quantity;
   }
-  return Math.max(0, separatelyCents - viewPrice(combo).cents);
+  return total;
+}
+
+/** Quanto se economiza em relação a pedir os itens separados. */
+export function comboSavingsCents(combo: Product, products: Product[]): Cents {
+  const separately = separatelyCents(combo, products);
+  return separately === null
+    ? 0
+    : Math.max(0, separately - viewPrice(combo).cents);
 }

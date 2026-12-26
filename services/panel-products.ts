@@ -27,7 +27,7 @@ export async function readPanelProducts(): Promise<{
       supabase
         .from("products")
         .select(
-          "*, product_option_group_links(group_id, sort_order, created_at), combo_items!combo_items_product_id_fkey(combo_id), featured_slides(count)",
+          "*, product_option_group_links(group_id, sort_order, created_at), combo_items!combo_items_product_id_fkey(combo_id), items:combo_items!combo_items_combo_id_fkey(product_id, quantity, sort_order, created_at), featured_slides(count)",
           { count: "exact" },
         )
         .order("id"),

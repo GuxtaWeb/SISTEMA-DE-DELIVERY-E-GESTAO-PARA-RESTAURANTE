@@ -37,6 +37,7 @@ const product: PanelProduct = {
   isFeatured: false,
   isBestSeller: false,
   groupIds: [],
+  comboItems: [],
   comboNames: [],
   slideCount: 0,
 };
@@ -64,6 +65,7 @@ test("lista por categoria, com preço riscado e as duas chaves", () => {
   expect(html).toContain("Da casa");
   expect(html).toContain('href="/admin/produtos/p"');
   expect(html).not.toContain('href="/admin/produtos/k"');
+  expect(html).toContain('href="/admin/promocoes/combos/k"');
 });
 
 test("cada categoria vem em uma lista que dá para reordenar", () => {

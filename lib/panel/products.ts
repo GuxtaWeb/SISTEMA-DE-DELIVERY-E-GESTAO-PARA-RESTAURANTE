@@ -20,6 +20,14 @@ export function productFormOf(
   product: PanelProduct,
   timeZone: string,
 ): ProductForm {
+  return { ...menuFormOf(product, timeZone), groupIds: product.groupIds };
+}
+
+/** Os campos que produto e combo têm no formulário. */
+export function menuFormOf(
+  product: PanelProduct,
+  timeZone: string,
+): Omit<ProductForm, "groupIds"> {
   const local = (iso: string | null) =>
     iso === null ? "" : toLocalInput(iso, timeZone);
 
@@ -38,7 +46,6 @@ export function productFormOf(
     isAvailable: product.isAvailable,
     isFeatured: product.isFeatured,
     isBestSeller: product.isBestSeller,
-    groupIds: product.groupIds,
   };
 }
 
@@ -178,6 +185,28 @@ export type PreviewDraft = Omit<ProductForm, "priceCents"> & {
 const isPrice = (cents: number | null): cents is number =>
   cents !== null && Number.isInteger(cents) && cents > 0;
 
+/** A foto do painel sem o caminho no bucket, como a loja a recebe. */
+export const storeImage = (photo: PanelProduct["photo"]): Product["image"] =>
+  photo && { src: photo.src, width: photo.width, height: photo.height };
+
+export const storeOptionGroups = (
+  ids: readonly string[],
+  groups: readonly PanelOptionGroup[],
+): Product["optionGroups"] =>
+  ids
+    .flatMap((id) => groups.find((group) => group.id === id) ?? [])
+    .map(({ id, kind, name, minSelect, maxSelect, options }) => ({
+      id,
+      kind,
+      name,
+      minSelect,
+      maxSelect,
+      options: options.map(({ photo, ...option }) => ({
+        ...option,
+        image: photo,
+      })),
+    }));
+
 /**
  * O produto como a loja o mostraria agora. Campo vazio ganha texto de exemplo,
  * valor que não é preço vira zero. `nowLocal` é o relógio do restaurante, ou
@@ -214,30 +243,14 @@ export function previewProduct(
     description:
       draft.description.trim() || "A descrição do produto aparece aqui.",
     sceneId: draft.sceneId ?? category?.sceneId ?? sceneIds[0],
-    image: draft.photo && {
-      src: draft.photo.src,
-      width: draft.photo.width,
-      height: draft.photo.height,
-    },
+    image: storeImage(draft.photo),
     priceCents: price,
     promoPriceCents: isOnSale ? promoPriceCents : null,
     badge: draft.badge.trim() || null,
     isAvailable: draft.isAvailable,
     isFeatured: draft.isFeatured,
     isBestSeller: draft.isBestSeller,
-    optionGroups: draft.groupIds
-      .flatMap((id) => groups.find((group) => group.id === id) ?? [])
-      .map(({ id, kind, name, minSelect, maxSelect, options }) => ({
-        id,
-        kind,
-        name,
-        minSelect,
-        maxSelect,
-        options: options.map(({ photo, ...option }) => ({
-          ...option,
-          image: photo,
-        })),
-      })),
+    optionGroups: storeOptionGroups(draft.groupIds, groups),
     comboItems: [],
   };
 }

@@ -313,7 +313,7 @@ function ProductRow({
       <span className="min-w-0 wrap-anywhere">
         <span
           id={nameId}
-          className={`block font-semibold ${kind === "simple" ? "underline underline-offset-4" : ""}`}
+          className="block font-semibold underline underline-offset-4"
         >
           {name}
         </span>{" "}
@@ -351,16 +351,16 @@ function ProductRow({
         isBare ? undefined : "rounded-lg border bg-card p-3 text-card-foreground"
       }
     >
-      {kind === "simple" ? (
-        <Link
-          href={`/admin/produtos/${id}`}
-          className="flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-2"
-        >
-          {summary}
-        </Link>
-      ) : (
-        <div className="flex min-h-11 items-center gap-3">{summary}</div>
-      )}
+      <Link
+        href={
+          kind === "simple"
+            ? `/admin/produtos/${id}`
+            : `/admin/promocoes/combos/${id}`
+        }
+        className="flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-2"
+      >
+        {summary}
+      </Link>
       <Switch
         label="Esgotado hoje"
         checked={!product.isAvailable}

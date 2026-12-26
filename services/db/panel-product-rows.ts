@@ -11,6 +11,13 @@ export type PanelProductRow = Tables<"products"> & {
   /** As linhas em que o produto é item de um combo. */
   combo_items: { combo_id: string }[];
   featured_slides: { count: number }[];
+  /** As linhas em que o produto é o combo. */
+  items: {
+    product_id: string;
+    quantity: number;
+    sort_order: number;
+    created_at: string;
+  }[];
 };
 
 /** O Postgres tem data sem fim; a tela trata como sem data. */
@@ -49,6 +56,10 @@ export function toPanelProducts(
       groupIds: sortRows(row.product_option_group_links).map(
         ({ group_id }) => group_id,
       ),
+      comboItems: sortRows(row.items).map(({ product_id, quantity }) => ({
+        productId: product_id,
+        quantity,
+      })),
       comboNames: sorted
         .filter(({ id }) => combos.has(id))
         .map(({ name }) => name),
