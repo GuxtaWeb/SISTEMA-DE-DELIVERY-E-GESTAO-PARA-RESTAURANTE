@@ -50,6 +50,7 @@ Migration `financeiro`: a tabela `expenses` e a função `financial_summary`, co
   - o banco recusa nome vazio ou longo, valor zero, negativo ou quebrado, categoria que não existe e data fora de 2000 a 2099;
   - `financial_summary` só responde ao administrador e reaproveita `private.require_admin` e `private.require_period`;
   - os mesmos casos rodam na função do banco e em `sumFinance`, e o teste falha se divergirem ([decisão 4](decisoes.md#4-centavos-inteiros-conta-em-dois-lugares)). Entre eles, o exemplo da arquitetura, pedido concluído às 23h59 e à 0h, pedido cancelado e pedido pendente;
+  - `sumFinance` só cobre os totais. O resto é provado pela soma: a dos `points` é igual aos totais em dia, semana e mês, inclusive com semana e mês cortados pelo período, e a das categorias é igual às despesas. Um caso de cada um é conferido à mão;
   - no mesmo período, bruto menos descontos é igual ao `sales_cents` de `sales_summary`, e a soma das formas de pagamento é igual à receita mais as taxas;
   - índices: despesas por data e pedidos cancelados por data de cancelamento;
   - com um ano de 100 pedidos por dia, a função responde em menos de 1 segundo no banco local.
@@ -61,7 +62,7 @@ As peças em `components/admin/finance`, com dados por parâmetro, em `/painel-e
 - **Aceite:**
   - faturamento por dia, por semana e por mês, a partir do `SalesChart` da Fase 5, que passa a aceitar a semana. A barra é a receita de vendas; a tabela ao lado mostra também o bruto e os descontos;
   - comparação entre dois períodos, com receita, taxas, despesas e resultado lado a lado. O resultado negativo desce do zero e é dito também em palavras, não só pela cor;
-  - produtos mais vendidos e formas de pagamento em barras deitadas, com nome, valor e porcentagem escritos;
+  - produtos mais vendidos, formas de pagamento e despesas por categoria em barras deitadas, com nome, valor e porcentagem escritos;
   - todo gráfico tem o mesmo conteúdo em tabela, respeita o pedido de menos movimento e só é baixado na tela que o usa;
   - período sem venda mostra uma frase, e não um gráfico vazio.
 
@@ -85,7 +86,7 @@ As peças em `components/admin/finance`, com dados por parâmetro, em `/painel-e
   - a tela mostra a conta como se faz no papel: bruto − descontos = receita; receita + taxas − despesas = resultado. Junto do resultado, uma frase diz que ele não inclui impostos nem outros custos que não foram lançados;
   - períodos: os do início do painel, mais "mês passado";
   - comparação com o período anterior por padrão, ou com outras datas à escolha. A tela diz as datas dos dois e avisa quando têm quantidades de dias diferentes;
-  - sem base de comparação, aparece "antes era zero", e nunca "infinito" ou "100%". Aumento de despesa não é pintado de verde;
+  - sem base de comparação não há porcentagem, e a tela diz por quê: "antes era zero" ou "antes era negativo". Nunca "infinito" ou "100%". Aumento de despesa não é pintado de verde;
   - gráfico por dia, semana ou mês. "Por dia" só até 62 dias, para caber no celular;
   - no início do painel, "Faturamento" passa a se chamar "Receita de vendas", que é a conta que já está lá.
 
@@ -95,7 +96,7 @@ As peças em `components/admin/finance`, com dados por parâmetro, em `/painel-e
 
 - **Aceite:**
   - vendas do período, com número, data, forma de entrega, pagamento e valores, de 50 em 50, e o número leva ao pedido. As despesas são a mesma lista do card 4;
-  - três arquivos, no formato do [contrato](#csv): vendas, despesas e resumo, este com a comparação;
+  - três arquivos, no formato do [contrato](#csv): vendas, despesas e resumo, este com a comparação. As datas são escritas aqui, no fuso do restaurante, com teste na virada da meia-noite: o gerador do card 1 recebe texto pronto;
   - o arquivo tem o período inteiro, e não só a página. O PostgREST devolve no máximo 1.000 linhas por vez: a leitura continua da última linha recebida e a rota envia aos poucos, porque a Vercel limita o tamanho da resposta;
   - se uma leitura falhar no meio, o download falha. Nunca entrega um arquivo incompleto como se estivesse certo;
   - sem administrador, a rota desvia para a entrada, como as outras do painel, e nenhum dado sai. A resposta não é guardada por ninguém (`no-store`);
