@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { cacheTags } from "@/config/cache-tags";
 import { SAVE_FAILED, SESSION_EXPIRED } from "@/lib/panel/save";
+import { describeMissing } from "@/lib/panel/setup";
 import {
   modeSchema,
   settingsSchema,
@@ -15,7 +16,8 @@ import {
   saveWeek,
   type WriteResult,
 } from "@/services/settings";
-import type { SaveResult } from "@/types/panel";
+import { readStoreSetup } from "@/services/store-setup";
+import type { ModeResult, SaveResult } from "@/types/panel";
 import type { OperationMode, Shift } from "@/types/restaurant";
 import type { SettingsForm } from "@/types/settings";
 
@@ -66,11 +68,16 @@ export async function saveWeekAction(
   });
 }
 
-export async function setModeAction(
-  mode: OperationMode,
-): Promise<SaveResult<never, OperationMode>> {
+export async function setModeAction(mode: OperationMode): Promise<ModeResult> {
   return savePanel(modeSchema, mode, async (wanted, supabase) => {
-    // Card 9: "não abre com cadastro faltando" entra aqui, e só aqui.
+    // Seguir os horários também abre, sozinho. Fechar pode sempre.
+    if (wanted !== "closed") {
+      const missing = describeMissing(await readStoreSetup(supabase));
+      if (missing) {
+        // O modo não é formulário: a marca só existe em `ModeResult`.
+        return { ok: false, error: missing, field: "setup" as never };
+      }
+    }
     const result = await saveMode(supabase, wanted);
     if (result !== "ok") return refused(result);
     updateTag(cacheTags.settings);

@@ -4,7 +4,7 @@ import { createContext, use, type ReactNode } from "react";
 import { countPending } from "@/lib/orders/list";
 import type { unsavedStore } from "@/lib/orders/unsaved";
 import type { AdminOrder } from "@/types/order";
-import type { SaveResult } from "@/types/panel";
+import type { ModeResult } from "@/types/panel";
 import type { Operation, OperationMode } from "@/types/restaurant";
 import type { ClosedDay } from "./day-picker";
 import { useArrivals } from "./use-arrivals";
@@ -34,9 +34,7 @@ type Input = ChangeSenders & {
   takeFocus?: (number: number) => boolean;
   /** Horários e botão de abrir e fechar. Null: ainda não se sabe. */
   operation?: Operation | null;
-  changeMode?: (
-    mode: OperationMode,
-  ) => Promise<SaveResult<never, OperationMode>>;
+  changeMode?: (mode: OperationMode) => Promise<ModeResult>;
 };
 
 export type OrdersValue = ReturnType<typeof useOrdersValue>;

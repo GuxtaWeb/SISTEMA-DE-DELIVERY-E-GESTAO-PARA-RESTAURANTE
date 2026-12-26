@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { SESSION_EXPIRED } from "@/lib/panel/save";
+import { SAVE_FAILED, SESSION_EXPIRED } from "@/lib/panel/save";
+import type { SetupStep } from "@/lib/panel/setup";
 import { INVALID_INPUT } from "@/services/panel-save";
 import { saveSettingsAction, saveWeekAction, setModeAction } from "./actions";
 
@@ -9,6 +10,7 @@ const fake = vi.hoisted(() => ({
   saveSettings: vi.fn(),
   saveWeek: vi.fn(),
   saveMode: vi.fn(),
+  readStoreSetup: vi.fn(),
   updateTag: vi.fn(),
   createClient: vi.fn(),
 }));
@@ -28,6 +30,10 @@ vi.mock("@/services/settings", () => ({
   saveMode: fake.saveMode,
 }));
 
+vi.mock("@/services/store-setup", () => ({
+  readStoreSetup: fake.readStoreSetup,
+}));
+
 const form = {
   name: "Cantina",
   description: "",
@@ -41,6 +47,14 @@ const form = {
 };
 const shift = { weekday: 1 as const, opensAt: "18:00", closesAt: "23:00" };
 const supabase = {};
+
+const hours = (isMissing: boolean): SetupStep => ({
+  id: "hours",
+  title: "Horários",
+  missing: isMissing
+    ? { what: "os horários", text: "", href: "", label: "" }
+    : null,
+});
 
 const saves = [
   ["cadastro", () => saveSettingsAction(form), fake.saveSettings],
@@ -56,6 +70,7 @@ beforeEach(() => {
   fake.saveSettings.mockResolvedValue(form);
   fake.saveWeek.mockResolvedValue("ok");
   fake.saveMode.mockResolvedValue("ok");
+  fake.readStoreSetup.mockResolvedValue([hours(false)]);
 });
 
 test.each(saves)("%s: sem administrador, avisa sem desviar", async (_, act, save) => {
@@ -137,4 +152,52 @@ test("entrada que não é o formulário não mostra texto do Zod", async () => {
       error: INVALID_INPUT,
     });
   }
+});
+
+const opening = ["open", "schedule"] as const;
+
+test.each(opening)("%s: com cadastro faltando, recusa e não grava", async (mode) => {
+  fake.readStoreSetup.mockResolvedValue([hours(true)]);
+
+  expect(await setModeAction(mode)).toEqual({
+    ok: false,
+    error: "A loja ainda não pode abrir. Falta cadastrar: os horários.",
+    field: "setup",
+  });
+  // Lê com a sessão de quem entrou.
+  expect(fake.readStoreSetup).toHaveBeenCalledExactlyOnceWith(supabase);
+  expect(fake.saveMode).not.toHaveBeenCalled();
+  expect(fake.updateTag).not.toHaveBeenCalled();
+});
+
+test.each(opening)("%s: com tudo pronto, grava", async (mode) => {
+  expect(await setModeAction(mode)).toEqual({ ok: true, data: mode });
+  expect(fake.saveMode).toHaveBeenCalledExactlyOnceWith(supabase, mode);
+  expect(fake.updateTag).toHaveBeenCalledOnce();
+});
+
+test.each(opening)("%s: sem conseguir ler, não abre na dúvida", async (mode) => {
+  fake.readStoreSetup.mockRejectedValue(new Error("fora"));
+
+  // Sem a marca: aqui tentar de novo adianta.
+  expect(await setModeAction(mode)).toEqual({ ok: false, error: SAVE_FAILED });
+  expect(fake.saveMode).not.toHaveBeenCalled();
+  expect(fake.updateTag).not.toHaveBeenCalled();
+});
+
+test("fechar pode sempre, sem nem ler o cadastro", async () => {
+  fake.readStoreSetup.mockRejectedValue(new Error("fora"));
+
+  expect(await setModeAction("closed")).toEqual({ ok: true, data: "closed" });
+  expect(fake.readStoreSetup).not.toHaveBeenCalled();
+});
+
+test("sem administrador, o cadastro nem é lido", async () => {
+  fake.getAdmin.mockResolvedValue(null);
+
+  expect(await setModeAction("open")).toEqual({
+    ok: false,
+    error: SESSION_EXPIRED,
+  });
+  expect(fake.readStoreSetup).not.toHaveBeenCalled();
 });
