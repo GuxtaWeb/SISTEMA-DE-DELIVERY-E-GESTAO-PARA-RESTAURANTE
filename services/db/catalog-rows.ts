@@ -113,7 +113,11 @@ export function toCatalog(
     });
 
   return {
-    categories: [...categories.values()].map(({ category }) => category),
+    // Sem nenhum produto, toda categoria só levaria a uma lista vazia.
+    categories:
+      products.length === 0
+        ? []
+        : [...categories.values()].map(({ category }) => category),
     products,
   };
 }

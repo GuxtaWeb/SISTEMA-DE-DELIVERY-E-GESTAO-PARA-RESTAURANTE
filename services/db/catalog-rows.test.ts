@@ -243,6 +243,10 @@ describe("forma", () => {
   });
 });
 
+test("sem nenhum produto, as categorias também não aparecem", () => {
+  expect(convert()).toEqual({ categories: [], products: [] });
+});
+
 describe("ordem", () => {
   const received = rows({
     categories: [

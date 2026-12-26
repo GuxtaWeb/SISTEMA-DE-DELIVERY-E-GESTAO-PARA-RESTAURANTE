@@ -167,13 +167,7 @@ export function MenuBrowser({ topics, items, header, status }: Props) {
             </ul>
           </section>
         ))}
-        {/* Sem prato cadastrado não há filtro que desfazer. */}
-        {items.length === 0 && (
-          <p className="mx-auto max-w-md py-20 text-center font-display text-2xl/tight text-balance">
-            O cardápio ainda está sendo montado
-          </p>
-        )}
-        {items.length > 0 && sections.length === 0 && (
+        {sections.length === 0 && (
           <NothingFound
             query={filters.query}
             elsewhere={

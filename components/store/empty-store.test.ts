@@ -33,21 +33,6 @@ test("sem categorias, não há seção de tachos", () => {
   expect(html).toBe("");
 });
 
-test("cardápio sem nenhum produto avisa que está sendo montado", () => {
-  const html = renderToString(
-    createElement(MenuBrowser, {
-      topics: listTopics(emptyCatalog),
-      items: [],
-      header: null,
-      status: null,
-    }),
-  );
-
-  expect(html).toContain("O cardápio ainda está sendo montado");
-  expect(html).not.toContain("Nada com esses filtros agora");
-  expect(html).not.toContain("Ver o cardápio inteiro");
-});
-
 test("categoria sem descrição não deixa parágrafo vazio", () => {
   const [category] = demoCatalog.categories;
   const topics = listTopics({

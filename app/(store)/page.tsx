@@ -10,7 +10,7 @@ import { FeaturedPosters } from "@/components/store/home/featured-posters";
 import { OffersBand } from "@/components/store/home/offers-band";
 import { QuickFacts } from "@/components/store/home/quick-facts";
 import { VisitInfo } from "@/components/store/home/visit-info";
-import { INVITE } from "@/components/store/menu/menu-topics";
+import { INVITE, NO_MENU } from "@/components/store/menu/menu-topics";
 import { PaperEdge } from "@/components/store/paper-edge";
 import { SiteFooter } from "@/components/store/site-footer";
 import { StageMessage } from "@/components/store/stage-message";
@@ -24,11 +24,14 @@ import { getShowcase } from "@/services/showcase";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [slides, catalog, restaurant] = await Promise.all([
+  const [showcase, catalog, restaurant] = await Promise.all([
     getShowcase(),
     getCatalog(),
     getRestaurant(),
   ]);
+  // Sem produto, o slide levaria a um cardápio vazio.
+  const hasMenu = catalog.products.length > 0;
+  const slides = hasMenu ? showcase : [];
   const available = catalog.products.filter((product) => product.isAvailable);
 
   return (
@@ -52,14 +55,16 @@ export default async function HomePage() {
             <StageMessage
               scene="brasa"
               title={nameLines(restaurant.name, { fits: 9 })}
-              text={INVITE}
+              text={hasMenu ? INVITE : NO_MENU}
               action={
-                <Link
-                  href="/cardapio"
-                  className={buttonVariants({ variant: "scene", size: "lg" })}
-                >
-                  Ver o cardápio
-                </Link>
+                hasMenu && (
+                  <Link
+                    href="/cardapio"
+                    className={buttonVariants({ variant: "scene", size: "lg" })}
+                  >
+                    Ver o cardápio
+                  </Link>
+                )
               }
             />
           )}
