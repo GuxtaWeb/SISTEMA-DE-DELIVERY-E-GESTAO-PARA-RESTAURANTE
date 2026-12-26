@@ -85,7 +85,7 @@ describe("pelo horário cadastrado", () => {
   test("sem turnos cadastrados, fica fechado e não promete horário", () => {
     expect(
       getStoreStatus(operation({ shifts: [] }), inSaoPaulo(22, "20:00")),
-    ).toEqual({ isOpen: false, nextOpening: null });
+    ).toEqual({ isOpen: false, nextOpening: null, isMissingHours: true });
   });
 });
 

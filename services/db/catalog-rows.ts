@@ -112,8 +112,13 @@ export function toCatalog(
       };
     });
 
+  const used = new Set(products.map(({ categoryId }) => categoryId));
+
   return {
-    categories: [...categories.values()].map(({ category }) => category),
+    // Categoria sem produto só levaria a uma lista vazia.
+    categories: [...categories.values()]
+      .map(({ category }) => category)
+      .filter(({ id }) => used.has(id)),
     products,
   };
 }

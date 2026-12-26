@@ -68,9 +68,12 @@ const slide = (changes: Partial<PanelSlide> = {}): PanelSlide => ({
 
 const other = category({ id: "d", slug: "doces", name: "Doces" });
 
+/** Sem ele, a categoria Doces não existe na loja. */
+const sweet = product({ id: "q", categoryId: "d", name: "Pudim" });
+
 const status = (
   value: PanelSlide,
-  products = [product()],
+  products = [product(), sweet],
   categories = [category(), other],
 ) => slideStatus(value, { products, categories, now: NOW });
 
@@ -79,8 +82,8 @@ test("aparece, com a foto do produto quando não tem a sua", () => {
 });
 
 test.each([
-  ["produto escondido", [product({ isActive: false })], [category(), other], "X-Bacon está escondido no cardápio."],
-  ["categoria do produto escondida", [product()], [category({ isActive: false }), other], "X-Bacon está na categoria Lanches, que está escondida."],
+  ["produto escondido", [product({ isActive: false }), sweet], [category(), other], "X-Bacon está escondido no cardápio."],
+  ["categoria do produto escondida", [product(), sweet], [category({ isActive: false }), other], "X-Bacon está na categoria Lanches, que está escondida."],
 ])("%s: leva à categoria do slide", (_, products, categories, cause) => {
   expect(status(slide({ photo }), products, categories)).toMatchObject({
     state: "to-category",
@@ -119,6 +122,19 @@ test("destino que é só categoria", () => {
   });
 });
 
+test.each([
+  ["sem produto", []],
+  ["só com produto escondido", [{ ...sweet, isActive: false }]],
+])("destino é uma categoria %s: não aparece", (_, products) => {
+  const only = slide({ productId: null, secondaryLabel: null, photo });
+  expect(status(only, [product(), ...products])).toMatchObject({
+    state: "no-destination",
+    notes: ["A categoria Doces não tem produto que apareça na loja. Este slide também não aparece: ponha um produto nela ou escolha outro destino."],
+  });
+  // Esgotado ainda aparece na loja, e a categoria com ele.
+  expect(status(only, [{ ...sweet, isAvailable: false }])).toMatchObject({ state: "shown", notes: [] });
+});
+
 test("sem foto não aparece", () => {
   expect(status(slide(), [product({ photo: null })])).toMatchObject({
     state: "no-photo",
@@ -148,7 +164,7 @@ test("conta quem aparece e quem pede atenção, só entre os ligados", () => {
     slide({ id: "c", productId: null, categoryId: null }),
     slide({ id: "d", isActive: false, categoryId: null, productId: null }),
   ];
-  const statuses = slideStatuses(slides, { products: [product()], categories: [category(), other], now: NOW });
+  const statuses = slideStatuses(slides, { products: [product(), sweet], categories: [category(), other], now: NOW });
   expect(slideCountsText(slides, statuses)).toEqual({
     shown: "2 slides aparecem na loja",
     attention: "2 pedem atenção",

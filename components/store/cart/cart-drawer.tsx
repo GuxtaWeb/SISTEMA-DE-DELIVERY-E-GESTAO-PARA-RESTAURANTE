@@ -56,7 +56,7 @@ export default function CartDrawer({ open, onOpenChange, fulfillment }: Props) {
         <footer className="shrink-0 border-t border-foreground/12 bg-card px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
           <CheckoutBar
             lines={lines}
-            delivery={fulfillment.delivery}
+            fulfillment={fulfillment}
             onLeave={close}
           />
         </footer>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { storeLinks } from "@/config/navigation";
 import { nameLines } from "@/lib/brand/name-lines";
+import { hasDelivery } from "@/lib/calculations/delivery";
 import { titleWidth } from "@/lib/scenes/title-width";
 import { whatsappUrl } from "@/lib/utils/phone";
 import { sceneStyle } from "@/lib/scenes/scene-style";
@@ -16,7 +17,7 @@ import { StoreStatus } from "./store-status";
 type Props = { restaurant: Restaurant; categories: Category[] };
 
 export function SiteFooter({ restaurant, categories }: Props) {
-  const { name, phone, whatsapp, address, operation } = restaurant;
+  const { name, phone, whatsapp, address, operation, delivery } = restaurant;
   const lines = nameLines(name, { fits: 9 });
   const chat = whatsappUrl(whatsapp);
 
@@ -30,7 +31,8 @@ export function SiteFooter({ restaurant, categories }: Props) {
         <div className="col-span-2 lg:col-span-1">
           <FooterLogo />
           <p className="font-display text-2xl/tight text-balance">
-            A fome não avisa. A gente entrega.
+            A fome não avisa.{" "}
+            {hasDelivery(delivery) ? "A gente entrega." : "A gente cozinha."}
           </p>
           <div className="mt-4 text-scene-muted">
             <StoreStatus operation={operation} />

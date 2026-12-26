@@ -41,6 +41,17 @@ describe("describeBlocker", () => {
     expect(describeBlocker({ ...ready, status })).toBe("Fechado no momento.");
   });
 
+  test("sem horário cadastrado, diz isso", () => {
+    const status = {
+      isOpen: false,
+      nextOpening: null,
+      isMissingHours: true,
+    } as const;
+    expect(describeBlocker({ ...ready, status })).toBe(
+      "O restaurante ainda não informou os horários.",
+    );
+  });
+
   test("fechada, mas dando para agendar, libera", () => {
     const situation = { ...ready, status: closed, canSchedule: true };
     expect(describeBlocker(situation)).toBeNull();
@@ -84,6 +95,23 @@ describe("describeBlocker", () => {
     expect(describeBlocker({ ...ready, restaurant })).toBe(
       "O restaurante ainda não informou onde entrega.",
     );
+  });
+
+  test("região que nenhum endereço alcança é como não ter região", () => {
+    const zone = {
+      id: "z",
+      name: "Centro",
+      neighborhoods: ["Centro"],
+      cepRanges: [],
+      feeCents: null,
+      minOrderCents: null,
+      etaMinutes: null,
+      isActive: true,
+    };
+    const delivery = { ...restaurant.delivery, zones: [zone] };
+    expect(
+      describeBlocker({ ...ready, restaurant: { ...restaurant, delivery } }),
+    ).toBe("O restaurante ainda não informou onde entrega.");
   });
 
   test("com retirada, não precisa de região", () => {

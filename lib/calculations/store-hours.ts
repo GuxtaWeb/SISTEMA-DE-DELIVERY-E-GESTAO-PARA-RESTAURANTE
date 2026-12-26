@@ -32,6 +32,9 @@ export function getStoreStatus(
 ): StoreStatus {
   if (mode === "closed") return { isOpen: false, nextOpening: null };
   if (mode === "open") return { isOpen: true, closesAt: null };
+  if (shifts.length === 0) {
+    return { isOpen: false, nextOpening: null, isMissingHours: true };
+  }
 
   const clock = toLocalClock(now, timeZone);
   const current = shifts.find((shift) => isRunning(shift, clock));

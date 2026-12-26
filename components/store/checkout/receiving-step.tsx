@@ -4,7 +4,11 @@ import { useFormContext } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard } from "@/components/ui/choice-card";
 import { Field, FieldError } from "@/components/ui/field";
-import { normalizeCep, quoteDelivery } from "@/lib/calculations/delivery";
+import {
+  hasDelivery,
+  normalizeCep,
+  quoteDelivery,
+} from "@/lib/calculations/delivery";
 import { formatBRL } from "@/lib/calculations/money";
 import { saveCep } from "@/lib/cart/browser-cart";
 import { summarizeDelivery } from "@/lib/restaurant/delivery-text";
@@ -36,10 +40,13 @@ export function ReceivingStep({
   const { delivery, acceptsPickup, pickupMinutes, address } = restaurant;
   const time = summarizeDelivery(delivery)?.time;
   const error = formState.errors.receiving?.message;
+  const pickupText = pickupMinutes
+    ? `Sem taxa, pronto em cerca de ${pickupMinutes} min`
+    : "Sem taxa";
 
   return (
     <CheckoutStep {...steps.receiving}>
-      {acceptsPickup && (
+      {acceptsPickup && hasDelivery(delivery) && (
         <div
           role="radiogroup"
           aria-label="Entrega ou retirada"
@@ -56,11 +63,7 @@ export function ReceivingStep({
           <ChoiceCard
             icon={Store}
             title="Retirar no balcão"
-            description={
-              pickupMinutes
-                ? `Sem taxa, pronto em cerca de ${pickupMinutes} min`
-                : "Sem taxa"
-            }
+            description={pickupText}
             value="pickup"
             {...register("receiving")}
           />
@@ -74,10 +77,18 @@ export function ReceivingStep({
       {receiving === "delivery" ? (
         <AddressFields restaurant={restaurant} quote={quote} />
       ) : (
-        <p className="animate-rise text-pretty text-muted-foreground">
-          {address ??
-            "O endereço do balcão aparece aqui quando o restaurante informar o dele."}
-        </p>
+        <>
+          {/* Sem entrega não há o que escolher: só se diz como é. */}
+          {!hasDelivery(delivery) && (
+            <p className="mb-2 text-pretty">
+              <strong>Retirada no balcão.</strong> {pickupText}.
+            </p>
+          )}
+          <p className="animate-rise text-pretty text-muted-foreground">
+            {address ??
+              "O endereço do balcão aparece aqui quando o restaurante informar o dele."}
+          </p>
+        </>
       )}
       {schedule.isOffered && (
         <ScheduleChoice

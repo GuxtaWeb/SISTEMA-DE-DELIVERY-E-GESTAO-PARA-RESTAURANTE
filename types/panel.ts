@@ -1,6 +1,7 @@
 import type { SceneId } from "@/lib/scenes/scenes";
 import type { OptionGroupKind } from "./catalog";
 import type { Cents } from "./order";
+import type { OperationMode } from "./restaurant";
 
 /**
  * O que toda ação que salva no painel devolve. O erro é um texto pronto para a
@@ -10,6 +11,9 @@ import type { Cents } from "./order";
 export type SaveResult<Field extends string = never, Data = null> =
   | { ok: true; data: Data }
   | { ok: false; error: string; field?: Field };
+
+/** Abrir e fechar a loja. "setup": falta cadastro, e tentar de novo não adianta. */
+export type ModeResult = SaveResult<"setup", OperationMode>;
 
 /** As pastas de foto do bucket `cardapio`. */
 export type PhotoFolder = "produtos" | "opcoes" | "banner" | "marca";

@@ -30,12 +30,15 @@ export function formatTime(time: string): string {
   return `${Number(hours)}h${minutes === "00" ? "" : minutes}`;
 }
 
+export const NO_HOURS = "O restaurante ainda não informou os horários.";
+
 export function describeStatus(status: StoreStatus): string {
   if (status.isOpen) {
     return status.closesAt
       ? `Aberto até ${formatTime(status.closesAt)}`
       : "Aberto agora";
   }
+  if (status.isMissingHours) return "Horários ainda não informados";
   if (!status.nextOpening) return "Fechado no momento";
   return describeOpening(status.nextOpening);
 }

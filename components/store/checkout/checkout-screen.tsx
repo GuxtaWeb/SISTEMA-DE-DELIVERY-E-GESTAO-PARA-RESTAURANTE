@@ -7,7 +7,7 @@ import { CartNotice } from "@/components/store/cart/cart-notice";
 import { MissingItemsNotice } from "@/components/store/cart/missing-items-notice";
 import { OrderSkeleton } from "@/components/store/order/order-skeleton";
 import { useCart, useCartLines } from "@/hooks/use-cart";
-import { normalizeCep } from "@/lib/calculations/delivery";
+import { hasDelivery, normalizeCep } from "@/lib/calculations/delivery";
 import { savedCep } from "@/lib/cart/browser-cart";
 import { priceCart } from "@/lib/cart/cart-lines";
 import { announce } from "@/lib/utils/announce";
@@ -19,6 +19,7 @@ import type { Restaurant } from "@/types/restaurant";
 import { CheckoutDone } from "./checkout-done";
 import { CheckoutFormView } from "./checkout-form-view";
 import { CheckoutSkeleton } from "./checkout-skeleton";
+import { NoReceiving } from "./no-receiving";
 import { usePlaceOrder } from "./use-place-order";
 
 type Props = {
@@ -32,6 +33,8 @@ type Props = {
 export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
   const cart = useCartLines();
   const items = useCart();
+  const { acceptsPickup } = restaurant;
+  const canDeliver = hasDelivery(restaurant.delivery);
   // Vale só para o carrinho conferido: outra aba pode mudá-lo.
   const [done, setDone] = useState<{
     details: CheckoutDetails;
@@ -42,7 +45,10 @@ export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
     mode: "onTouched",
     // O foco no primeiro erro é o da ordem da tela, e quem faz é o formulário.
     shouldFocusError: false,
-    defaultValues: emptyCheckout,
+    defaultValues: {
+      ...emptyCheckout,
+      receiving: acceptsPickup && !canDeliver ? "pickup" : "delivery",
+    },
     resolver: zodResolver(
       checkoutSchema({
         ...restaurant,
@@ -53,11 +59,11 @@ export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
 
   const placing = usePlaceOrder({
     acceptsOrders,
-    acceptsPickup: restaurant.acceptsPickup,
+    acceptsPickup,
   });
 
   // O CEP já informado no carrinho, sem passar por cima de um pela metade.
-  const { getValues, setValue } = form;
+  const { getValues, setValue, setError } = form;
   useEffect(() => {
     const saved = savedCep.get();
     const typed = getValues("cep");
@@ -65,6 +71,19 @@ export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
       setValue("cep", maskCep(saved));
     }
   }, [getValues, setValue]);
+
+  // As Configurações podem mudar com a tela aberta: o que saiu não fica marcado.
+  useEffect(() => {
+    if (canDeliver === acceptsPickup) return;
+    const only = canDeliver ? "delivery" : "pickup";
+    if (getValues("receiving") === only) return;
+    setValue("receiving", only);
+    setError("receiving", {
+      message: canDeliver
+        ? "A retirada não está mais disponível."
+        : "A entrega não está mais disponível.",
+    });
+  }, [canDeliver, acceptsPickup, getValues, setValue, setError]);
 
   // O Next guarda a página como estava: quem volta encontra o formulário.
   useLayoutEffect(() => () => setDone(null), []);
@@ -107,7 +126,13 @@ export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
           Fechar pedido
         </h1>
         <MissingItemsNotice />
-        {cart.status === "ready" ? (
+        {!canDeliver && !acceptsPickup && cart.status !== "empty" ? (
+          <NoReceiving
+            phone={restaurant.phone}
+            lines={cart.lines}
+            findSent={placing.findSent}
+          />
+        ) : cart.status === "ready" ? (
           <FormProvider {...form}>
             <CheckoutFormView
               restaurant={restaurant}
@@ -122,7 +147,7 @@ export function CheckoutScreen({ restaurant, acceptsOrders, header }: Props) {
         ) : cart.status === "loading" ? (
           <CheckoutSkeleton restaurant={restaurant} />
         ) : (
-          <div className="grid min-h-[60svh] pb-16">
+          <div className="grid min-h-[60svh] grid-cols-[minmax(0,1fr)] pb-16">
             <CartNotice status={cart.status} retry={cart.retry} />
           </div>
         )}

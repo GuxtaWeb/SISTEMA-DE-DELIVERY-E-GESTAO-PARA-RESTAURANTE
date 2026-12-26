@@ -1,6 +1,7 @@
+import { hasDelivery } from "@/lib/calculations/delivery";
 import { formatBRL } from "@/lib/calculations/money";
 import { missingForMinimumCents } from "@/lib/calculations/order-totals";
-import { describeStatus } from "@/lib/restaurant/hours-text";
+import { describeStatus, NO_HOURS } from "@/lib/restaurant/hours-text";
 import type { CartLine } from "@/types/cart";
 import type { Cents, OrderTotals } from "@/types/order";
 import type { Restaurant, StoreStatus } from "@/types/restaurant";
@@ -34,6 +35,7 @@ export function describeBlocker({
   canSchedule = false,
 }: Situation): string | null {
   if (!status.isOpen && !canSchedule) {
+    if (status.isMissingHours) return NO_HOURS;
     return status.nextOpening
       ? `Fechado agora. ${describeStatus(status)}.`
       : `${describeStatus(status)}.`;
@@ -41,9 +43,7 @@ export function describeBlocker({
   if (restaurant) {
     const { payments, delivery, acceptsPickup } = restaurant;
     if (payments.length === 0) return NO_PAYMENTS;
-    if (!acceptsPickup && !delivery.zones.some(({ isActive }) => isActive)) {
-      return NO_DELIVERY;
-    }
+    if (!acceptsPickup && !hasDelivery(delivery)) return NO_DELIVERY;
   }
   if (lines.some(({ problem }) => problem !== null)) {
     return "Um item do carrinho mudou e precisa da sua atenção.";

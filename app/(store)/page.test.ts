@@ -1,6 +1,8 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, expect, test, vi } from "vitest";
+import { getCatalog } from "@/services/catalog";
+import { demoCatalog } from "@/services/demo/catalog";
 import { demoShowcase } from "@/services/demo/showcase";
 import { getShowcase } from "@/services/showcase";
 import HomePage from "./page";
@@ -12,13 +14,11 @@ vi.mock("@/components/store/header/store-header", () => ({
   StoreHeader: () => null,
 }));
 vi.mock("@/components/store/cart/cart-bar", () => ({ CartBar: () => null }));
-vi.mock("@/services/catalog", async () => {
-  const { demoCatalog } = await import("@/services/demo/catalog");
-  return { getCatalog: async () => demoCatalog };
-});
+vi.mock("@/services/catalog", () => ({ getCatalog: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(getShowcase).mockResolvedValue(demoShowcase);
+  vi.mocked(getCatalog).mockResolvedValue(demoCatalog);
 });
 
 /** Procura na árvore, sem renderizar, o elemento com slides. */
@@ -47,6 +47,17 @@ test("sem slides, o palco de aviso com o único h1", async () => {
   expect(html).toContain("Escolha, monte do seu jeito e peça.");
   expect(html).toMatch(/<a[^>]*href="\/cardapio"[^>]*>Ver o cardápio<\/a>/);
   expect(html).toContain("data-above-bars");
+});
+
+test("sem produto, nem com slides há convite ao cardápio", async () => {
+  vi.mocked(getCatalog).mockResolvedValue({ categories: [], products: [] });
+  const html = renderToString(await HomePage());
+
+  expect(countH1(html)).toBe(1);
+  expect(html).toContain("O cardápio ainda está sendo montado.");
+  expect(html).not.toContain("banner");
+  expect(html).not.toContain("Ver o cardápio");
+  expect(html).not.toContain("O que vai ser hoje?");
 });
 
 test("lista de slides mudada recomeça o banner", async () => {

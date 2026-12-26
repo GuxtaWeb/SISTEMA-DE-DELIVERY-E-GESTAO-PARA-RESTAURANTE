@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { attempt, createSalesReader } from "@/lib/panel/dashboard-reads";
 import { periodTitle, type Period } from "@/lib/panel/period";
 import type { RecentSale, SalesSummary } from "@/types/sales";
@@ -22,6 +22,7 @@ export function Dashboard({
   today,
   timeZone,
   now,
+  setup,
   readSales,
   readRecentSales,
 }: {
@@ -29,6 +30,8 @@ export function Dashboard({
   today: string;
   timeZone: string;
   now: number;
+  /** O que falta para abrir a loja, enquanto falta. */
+  setup?: ReactNode;
   readSales: ReadSales;
   readRecentSales: () => Promise<RecentSale[]>;
 }) {
@@ -37,7 +40,7 @@ export function Dashboard({
 
   return (
     <DashboardFrame>
-      {/* Card 9: a lista do que falta para abrir a loja entra aqui. */}
+      {setup}
       <ul aria-label="Agora" className={gridStyle}>
         <FigureCard label="Faturamento de hoje">
           <Suspense fallback={<BlockSkeleton className="h-8" />}>

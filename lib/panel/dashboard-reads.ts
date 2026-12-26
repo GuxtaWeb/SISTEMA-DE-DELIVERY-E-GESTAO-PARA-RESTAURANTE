@@ -17,14 +17,17 @@ export function createSalesReader<Sales>(
 /** Nulo é leitura que falhou: o bloco avisa, e os outros seguem. */
 export async function attempt<Data>(
   reading: Promise<Data>,
+  what = "as vendas",
 ): Promise<Data | null> {
   try {
     return await reading;
   } catch (error) {
     unstable_rethrow(error);
     // O serviço só põe o código na mensagem, entre parênteses.
-    const code = /vendas \(([A-Z0-9]+)\)\.$/.exec((error as Error).message)?.[1];
-    console.error("Não deu para ler as vendas.", { code });
+    const code = /^Não deu para ler [^(]+ \(([A-Z0-9]+)\)\.$/.exec(
+      (error as Error).message,
+    )?.[1];
+    console.error(`Não deu para ler ${what}.`, { code });
     return null;
   }
 }

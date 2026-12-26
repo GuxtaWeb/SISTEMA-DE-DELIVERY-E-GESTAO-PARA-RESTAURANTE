@@ -43,6 +43,8 @@ test("os nomes saem como o dono escreveu", () => {
   );
 });
 
-test("sem categorias, a descrição é só o convite", () => {
-  expect(describeMenu([])).toBe("Escolha, monte do seu jeito e peça.");
+test("sem categorias, a descrição não convida a pedir", () => {
+  expect(describeMenu([])).toBe(
+    "O cardápio ainda está sendo montado. Volte daqui a pouco.",
+  );
 });

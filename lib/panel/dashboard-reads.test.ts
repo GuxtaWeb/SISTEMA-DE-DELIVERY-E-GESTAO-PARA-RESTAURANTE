@@ -52,3 +52,13 @@ test("o desvio do Next segue adiante", async () => {
   await expect(attempt(Promise.reject(redirect))).rejects.toBe(redirect);
   expect(console.error).not.toHaveBeenCalled();
 });
+
+test("outra leitura tem o próprio nome no registro", async () => {
+  const error = new Error("Não deu para ler o cadastro (57014).");
+
+  expect(await attempt(Promise.reject(error), "o cadastro")).toBeNull();
+  expect(console.error).toHaveBeenCalledExactlyOnceWith(
+    "Não deu para ler o cadastro.",
+    { code: "57014" },
+  );
+});

@@ -255,9 +255,18 @@ describe("quem não é administrador não muda nada", () => {
 
 describe("administrador", () => {
   test("o painel e a loja concordam com o produto e a categoria escondidos", async () => {
+    const other = randomUUID();
+    sql(`insert into public.products (id, category_id, slug, name, description, price_cents)
+      values ('${other}', '${own.category}', 'item-${other}', 'Item ${mark}', 'Frase ${mark}', 2000);`);
     const id = addSlide();
     const only = addSlide({ product: null, secondary: null });
     const href = async () => (await inStore(id))?.primary.href;
+    const expectNowhere = async () => {
+      for (const slide of [id, only]) {
+        expect((await status(slide)).state).toBe("no-destination");
+        expect(await inStore(slide)).toBeUndefined();
+      }
+    };
 
     expect((await status(id)).state).toBe("shown");
     expect(await href()).toBe(`/produto/item-${own.product}`);
@@ -266,12 +275,15 @@ describe("administrador", () => {
     expect((await status(id)).state).toBe("to-category");
     expect(await href()).toBe(`/cardapio?categoria=cat-${own.category}`);
 
-    sql(`update public.categories set is_active = false where id = '${own.category}';`);
-    for (const slide of [id, only]) {
-      expect((await status(slide)).state).toBe("no-destination");
-      expect(await inStore(slide)).toBeUndefined();
-    }
+    // Sem outro produto à vista, a categoria também sai da loja.
+    sql(`update public.products set is_active = false where id = '${other}';`);
+    await expectNowhere();
 
+    sql(`update public.products set is_active = true where id = '${other}';
+      update public.categories set is_active = false where id = '${own.category}';`);
+    await expectNowhere();
+
+    sql(`delete from public.products where id = '${other}';`);
     sql(`update public.categories set is_active = true where id = '${own.category}';
       update public.products set is_active = true where id = '${own.product}';`);
     clean();

@@ -2,6 +2,7 @@
 
 import { TotalsList } from "@/components/store/totals-list";
 import { useCartTotals } from "@/hooks/use-cart-totals";
+import { hasDelivery } from "@/lib/calculations/delivery";
 import { describeMinimum } from "@/lib/checkout/blocker";
 import type { CartLine } from "@/types/cart";
 import type { Fulfillment } from "@/types/restaurant";
@@ -16,7 +17,15 @@ export function CartTotals({ lines, fulfillment }: Props) {
 
   return (
     <TotalsList totals={totals}>
-      <DeliveryEstimate served={served} fulfillment={fulfillment} />
+      {hasDelivery(fulfillment.delivery) ? (
+        <DeliveryEstimate served={served} fulfillment={fulfillment} />
+      ) : (
+        fulfillment.acceptsPickup && (
+          <p className="text-sm text-muted-foreground">
+            Só retirada no balcão, sem taxa.
+          </p>
+        )
+      )}
       {minimum && (
         <p className="rounded-lg bg-accent px-4 py-3 text-sm font-semibold text-accent-foreground">
           {minimum}

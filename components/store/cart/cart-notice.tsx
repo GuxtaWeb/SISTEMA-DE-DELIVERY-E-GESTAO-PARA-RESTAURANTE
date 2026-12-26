@@ -1,6 +1,8 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { CopperPot } from "@/components/brand/copper-pot";
 import { Button, buttonVariants } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import type { CartView } from "@/hooks/use-cart";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
@@ -15,43 +17,52 @@ type Props = {
 export function CartNotice({ status, retry, onLeave }: Props) {
   if (status === "loading") return <CartSkeleton />;
 
+  return status === "empty" ? (
+    <PotNotice
+      title="Seu carrinho está vazio"
+      text="Escolha um prato e ele aparece aqui."
+    >
+      <Link
+        href="/cardapio"
+        onClick={onLeave}
+        className={buttonVariants({ size: "lg", className: wrap.button })}
+      >
+        Ver o cardápio
+      </Link>
+    </PotNotice>
+  ) : (
+    <PotNotice
+      title="Não deu para buscar os preços"
+      text="Seus itens continuam guardados. Confira a internet e tente de novo."
+    >
+      <Button size="lg" className={wrap.button} onClick={retry}>
+        Tentar de novo
+      </Button>
+    </PotNotice>
+  );
+}
+
+/** O tacho com um recado, no lugar do que não há para mostrar. */
+export function PotNotice({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="m-auto grid max-w-sm justify-items-center px-6 py-10 text-center">
+    <div className="m-auto grid max-w-sm grid-cols-[minmax(0,1fr)] justify-items-center px-[min(1.5rem,7.5vw)] py-10 text-center wrap-anywhere">
       <div
         style={sceneStyle(scenes.brasa.palette)}
-        className="mb-6 grid aspect-square w-52 place-items-center rounded-full bg-radial from-scene-glow to-scene-backdrop to-75%"
+        className="mb-6 grid aspect-square w-52 max-w-full place-items-center rounded-full bg-radial from-scene-glow to-scene-backdrop to-75%"
       >
         <CopperPot className="mt-6 w-[84%]" />
       </div>
-      {status === "empty" ? (
-        <>
-          <p className="font-display text-2xl/tight text-balance">
-            Seu carrinho está vazio
-          </p>
-          <p className="mt-2 mb-6 text-muted-foreground">
-            Escolha um prato e ele aparece aqui.
-          </p>
-          <Link
-            href="/cardapio"
-            onClick={onLeave}
-            className={buttonVariants({ size: "lg" })}
-          >
-            Ver o cardápio
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="font-display text-2xl/tight text-balance">
-            Não deu para buscar os preços
-          </p>
-          <p className="mt-2 mb-6 text-muted-foreground">
-            Seus itens continuam guardados. Confira a internet e tente de novo.
-          </p>
-          <Button size="lg" onClick={retry}>
-            Tentar de novo
-          </Button>
-        </>
-      )}
+      <p className="font-display text-2xl/tight text-balance">{title}</p>
+      <p className="mt-2 mb-6 text-muted-foreground">{text}</p>
+      {children}
     </div>
   );
 }

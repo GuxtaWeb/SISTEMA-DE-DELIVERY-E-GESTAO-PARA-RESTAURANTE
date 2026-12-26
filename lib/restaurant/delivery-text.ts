@@ -1,3 +1,4 @@
+import { servesZone } from "@/lib/calculations/delivery";
 import type { Cents } from "@/types/order";
 import type { DeliveryArea } from "@/types/restaurant";
 
@@ -13,7 +14,8 @@ export type ZoneView = {
 /** As regiões atendidas, já com a taxa e o mínimo que valem em cada uma. */
 export function listZones(area: DeliveryArea): ZoneView[] {
   return area.zones
-    .filter(({ isActive }) => isActive)
+    // Mostrar a que não aceita endereço nenhum seria prometer entrega.
+    .filter((zone) => servesZone(zone, area))
     .map(({ id, name, neighborhoods, feeCents, minOrderCents, etaMinutes }) => ({
       id,
       name,

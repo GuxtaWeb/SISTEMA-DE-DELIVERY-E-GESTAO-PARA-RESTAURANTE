@@ -21,9 +21,12 @@ export type MenuTopics = {
 
 export const INVITE = "Escolha, monte do seu jeito e peça.";
 
+/** Loja aberta ao público antes de ter um produto. */
+export const NO_MENU = "O cardápio ainda está sendo montado. Volte daqui a pouco.";
+
 /** A descrição do cardápio para os buscadores, com o que há no cadastro. */
 export function describeMenu(categories: Category[]): string {
-  if (categories.length === 0) return INVITE;
+  if (categories.length === 0) return NO_MENU;
 
   const names = categories.map(({ name }) => name);
   return `${new Intl.ListFormat("pt-BR").format(names)}. ${INVITE}`;

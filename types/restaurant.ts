@@ -34,7 +34,12 @@ export type NextOpening = {
 
 export type StoreStatus =
   | { isOpen: true; closesAt: string | null }
-  | { isOpen: false; nextOpening: NextOpening | null };
+  | {
+      isOpen: false;
+      nextOpening: NextOpening | null;
+      /** Segue os horários, mas nenhum foi cadastrado. */
+      isMissingHours?: true;
+    };
 
 /** Faixa inclusiva, só com os 8 dígitos. */
 export type CepRange = { from: string; to: string };

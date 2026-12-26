@@ -5,9 +5,12 @@ import { PaperEdge } from "@/components/store/paper-edge";
 import { formatBRL } from "@/lib/calculations/money";
 import { getLocalWeekday } from "@/lib/calculations/store-hours";
 import { listZones } from "@/lib/restaurant/delivery-text";
-import { listWeek } from "@/lib/restaurant/hours-text";
+import { listWeek, NO_HOURS } from "@/lib/restaurant/hours-text";
 import type { Operation, Restaurant } from "@/types/restaurant";
 import { SectionTitle } from "./section-title";
+
+/** Com a letra grande, o valor que não cabe ao lado do nome desce uma linha. */
+const stacked = "max-[19rem]:flex-wrap max-[19rem]:wrap-anywhere";
 
 /**
  * Onde entrega, por quanto, e quando abre. Sem entrega nem retirada, fica só a
@@ -34,7 +37,7 @@ export function VisitInfo({ restaurant }: { restaurant: Restaurant }) {
         <div
           className={
             hasReceiving
-              ? "mt-8 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10"
+              ? "mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10"
               : // Uma comanda só, sem coluna vazia ao lado.
                 "mt-8 max-w-xl"
           }
@@ -49,6 +52,7 @@ export function VisitInfo({ restaurant }: { restaurant: Restaurant }) {
                       className="border-t border-dashed border-foreground/25 py-4 first:border-0 first:pt-0"
                     >
                       <LeaderLine
+                        className={stacked}
                         label={
                           <span className="text-lg font-bold">{zone.name}</span>
                         }
@@ -92,9 +96,13 @@ export function VisitInfo({ restaurant }: { restaurant: Restaurant }) {
             </Ticket>
           )}
           <Ticket title="Quando abrimos">
-            <Suspense fallback={<Week operation={operation} today={null} />}>
-              <CurrentWeek operation={operation} />
-            </Suspense>
+            {operation.shifts.length === 0 ? (
+              <p>{NO_HOURS}</p>
+            ) : (
+              <Suspense fallback={<Week operation={operation} today={null} />}>
+                <CurrentWeek operation={operation} />
+              </Suspense>
+            )}
           </Ticket>
         </div>
       </div>
@@ -105,7 +113,7 @@ export function VisitInfo({ restaurant }: { restaurant: Restaurant }) {
 function Ticket({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="reveal">
-      <div className="rounded-t-[1.25rem] bg-card px-6 pt-6 pb-8 sm:px-8 sm:pt-8">
+      <div className="rounded-t-[1.25rem] bg-card px-[min(1.5rem,7.5vw)] pt-6 pb-8 wrap-break-word sm:px-8 sm:pt-8">
         <h3 className="mb-5 border-b-2 border-foreground pb-3 font-display text-xl">
           {title}
         </h3>
@@ -142,6 +150,7 @@ function Week({
           className="-mx-3 rounded-xl px-3 py-1.5 aria-[current]:bg-accent aria-[current]:font-bold"
         >
           <LeaderLine
+            className={stacked}
             label={
               <span>
                 {name}

@@ -6,7 +6,7 @@ const zone = (name: string, changes: Partial<DeliveryZone> = {}) => ({
   id: name,
   name,
   neighborhoods: [],
-  cepRanges: [],
+  cepRanges: [{ from: "01000000", to: "01999999" }],
   feeCents: null,
   minOrderCents: null,
   etaMinutes: null,
@@ -49,6 +49,34 @@ describe("listZones", () => {
       },
     ]);
   });
+});
+
+test("só com bairros e sem os CEPs da cidade, não promete entrega", () => {
+  const unserved = area(
+    zone("Centro", { cepRanges: [], neighborhoods: ["Centro"] }),
+  );
+  const range = { from: "01000000", to: "05999999" };
+
+  expect(listZones(unserved)).toEqual([]);
+  expect(summarizeDelivery(unserved)).toBeNull();
+  expect(listZones({ ...unserved, cityCepRanges: [range] })).toHaveLength(1);
+});
+
+test("a região só com bairros não aparece ao lado de uma que atende", () => {
+  const mixed = area(
+    zone("Centro", { feeCents: 900 }),
+    zone("Jardins", {
+      cepRanges: [],
+      neighborhoods: ["Jardins"],
+      feeCents: 300,
+    }),
+  );
+  const range = { from: "01000000", to: "05999999" };
+
+  expect(listZones(mixed).map(({ name }) => name)).toEqual(["Centro"]);
+  // A menor taxa também é a de quem atende.
+  expect(summarizeDelivery(mixed)?.lowestFeeCents).toBe(900);
+  expect(listZones({ ...mixed, cityCepRanges: [range] })).toHaveLength(2);
 });
 
 describe("summarizeDelivery", () => {

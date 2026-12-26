@@ -25,27 +25,29 @@ test("rodapé sem categorias não mostra a coluna do cardápio", () => {
   expect(html).not.toContain('aria-label="Cardápio"');
 });
 
+test("rodapé só promete entrega quando há entrega", () => {
+  const footer = (zones: typeof demoRestaurant.delivery.zones) =>
+    renderToString(
+      createElement(SiteFooter, {
+        restaurant: {
+          ...demoRestaurant,
+          delivery: { ...demoRestaurant.delivery, zones },
+        },
+        categories: [],
+      }),
+    );
+
+  expect(footer(demoRestaurant.delivery.zones)).toContain("A gente entrega.");
+  expect(footer([])).not.toContain("A gente entrega.");
+  expect(footer([])).toContain("A gente cozinha.");
+});
+
 test("sem categorias, não há seção de tachos", () => {
   const html = renderToString(
     createElement(CategoryPots, { catalog: emptyCatalog }),
   );
 
   expect(html).toBe("");
-});
-
-test("cardápio sem nenhum produto avisa que está sendo montado", () => {
-  const html = renderToString(
-    createElement(MenuBrowser, {
-      topics: listTopics(emptyCatalog),
-      items: [],
-      header: null,
-      status: null,
-    }),
-  );
-
-  expect(html).toContain("O cardápio ainda está sendo montado");
-  expect(html).not.toContain("Nada com esses filtros agora");
-  expect(html).not.toContain("Ver o cardápio inteiro");
 });
 
 test("categoria sem descrição não deixa parágrafo vazio", () => {
