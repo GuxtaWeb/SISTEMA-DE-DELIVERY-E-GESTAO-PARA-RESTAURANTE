@@ -7,13 +7,17 @@ import { Button } from "@/components/ui/button";
 import wrap from "@/components/ui/wrap.module.css";
 
 /** A falha de um bloco só: os outros continuam na tela. */
-export function ReadFailed() {
+export function ReadFailed({
+  text = "Não deu para ler as vendas",
+}: {
+  text?: string;
+}) {
   const router = useRouter();
   const [isTrying, startTransition] = useTransition();
 
   return (
     <div role="alert" className="flex flex-col items-start gap-2">
-      <p className="font-semibold text-pretty">Não deu para ler as vendas</p>
+      <p className="font-semibold text-pretty">{text}</p>
       <Button
         variant="outline"
         size="lg"

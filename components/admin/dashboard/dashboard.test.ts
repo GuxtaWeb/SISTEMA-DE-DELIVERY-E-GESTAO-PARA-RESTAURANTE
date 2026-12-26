@@ -2,13 +2,16 @@ import { createElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { OrdersSource } from "@/components/admin/orders/orders-source";
+import { listSetup, type StoreSetup } from "@/lib/panel/setup";
 import type { AdminOrder } from "@/types/order";
 import type { SalesSummary } from "@/types/sales";
 import { MoneyValue } from "./money-value";
 import { PendingCard } from "./pending-card";
 import { PeriodNumbers } from "./period-numbers";
 import { PeriodPicker } from "./period-picker";
+import { ReadFailed } from "./read-failed";
 import { RecentList } from "./recent-list";
+import { SetupList } from "./setup-list";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
@@ -169,4 +172,51 @@ test("aguardando confirmação vem da escuta que o painel já tem", () => {
 
   expect(html).toContain('href="/admin/pedidos"');
   expect(html).toMatch(/>1</);
+});
+
+const complete: StoreSetup = {
+  name: "Cantina",
+  phone: "1133334444",
+  categories: "visible",
+  products: "visible",
+  hasHours: true,
+  acceptsPickup: true,
+  area: {
+    cityCepRanges: [],
+    zones: [],
+    defaultFeeCents: 0,
+    defaultMinOrderCents: 0,
+  },
+  payments: ["cash"],
+};
+const setup = (changes: Partial<StoreSetup>) =>
+  render(
+    createElement(SetupList, {
+      steps: listSetup({ ...complete, ...changes }),
+      text: "Sua loja está fechada.",
+    }),
+  );
+
+test("a lista do que falta: cinco passos, os prontos por escrito", () => {
+  const html = setup({ categories: "none", products: "none", hasHours: false });
+
+  expect(html).toContain("Sua loja está fechada.");
+  expect(html).toContain("3 de 5 prontos");
+  expect(html.match(/<li/g)).toHaveLength(5);
+  expect(html.match(/>Pronto</g)).toHaveLength(3);
+  expect(html.match(/<a /g)).toHaveLength(2);
+  expect(html).toMatch(
+    /Nome e telefone[\s\S]*\/admin\/categorias\/nova[\s\S]*\/admin\/configuracoes\/horarios[\s\S]*Entrega ou retirada[\s\S]*Formas de pagamento/,
+  );
+});
+
+test("com tudo pronto, a lista some", () => {
+  expect(setup({})).toBe("");
+});
+
+test("a falha diz o que não deu para ler", () => {
+  const html = render(createElement(ReadFailed, { text: "Não deu para conferir" }));
+
+  expect(html).toContain("Não deu para conferir");
+  expect(html).not.toContain("vendas");
 });
