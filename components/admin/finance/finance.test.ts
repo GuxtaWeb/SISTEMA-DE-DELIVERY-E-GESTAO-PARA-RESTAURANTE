@@ -122,6 +122,16 @@ test("os quatro indicadores, com as datas, a diferença e a variação", () => {
   expect(html).not.toMatch(/lucro|green|red-/i);
 });
 
+test("as colunas: atual primeiro, cada uma na altura do seu valor", () => {
+  const html = comparison(sums, { ...sums, grossCents: 5000 });
+  const sales = html.split("Receita de vendas")[1].split("Taxas")[0];
+
+  // Maior valor 60: o atual enche a coluna, o anterior (40) vai a dois terços.
+  expect(sales).toMatch(
+    /bg-primary" style="height:100%[\s\S]*bg-muted-foreground\/70[^"]*" style="height:66\.6/,
+  );
+});
+
 test("resultado negativo desce do zero e é dito em palavras", () => {
   const html = comparison({ ...sums, expenseCents: 13_600 }, sums);
 
@@ -192,6 +202,9 @@ test("pagamentos do maior para o menor, sobre o total pago", () => {
   expect(table(html)).toMatch(
     /Pix[\s\S]*>3<[\s\S]*75%[\s\S]*Dinheiro[\s\S]*>1<[\s\S]*25%/,
   );
+  expect(html.split("<details")[0]).toMatch(
+    /Pix[\s\S]*R\$ 30,00[\s\S]*75%[\s\S]*width:100%[\s\S]*Dinheiro[\s\S]*R\$ 10,00[\s\S]*25%[\s\S]*width:33\.3/,
+  );
   expect(html).toContain("com a taxa de entrega");
 });
 
@@ -206,7 +219,9 @@ test("despesas por valor, sem as zeradas", () => {
     }),
   );
 
-  expect(table(html)).toMatch(/Aluguel[\s\S]*75%[\s\S]*Água[\s\S]*25%/);
+  for (const part of [html.split("<details")[0], table(html)]) {
+    expect(part).toMatch(/Aluguel[\s\S]*75%[\s\S]*Água[\s\S]*25%/);
+  }
   expect(html).not.toContain("Funcionários");
 });
 

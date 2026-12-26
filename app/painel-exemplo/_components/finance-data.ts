@@ -62,7 +62,7 @@ function summarize(
     const orders = sales ? 4 + ((i * 7) % 9) : 0;
     // Uma despesa a cada três dias, passando pelas categorias.
     const expenseCents =
-      i % 3 === 0 ? expenses * (9000 + ((i * 53) % 40) * 500) : 0;
+      i % 3 === 0 ? Math.round(expenses * (9000 + ((i * 53) % 40) * 500)) : 0;
     if (expenseCents) {
       const category = CATEGORIES[(i / 3) % CATEGORIES.length];
       spent.set(category, (spent.get(category) ?? 0) + expenseCents);
@@ -70,9 +70,9 @@ function summarize(
     days.push({
       at,
       orders,
-      grossCents: orders * sales * (4200 + ((i * 13) % 11) * 100),
-      discountCents: orders ? sales * (i % 4) * 350 : 0,
-      deliveryFeeCents: orders * sales * 600,
+      grossCents: Math.round(orders * sales * (4200 + ((i * 13) % 11) * 100)),
+      discountCents: orders ? Math.round(sales * (i % 4) * 350) : 0,
+      deliveryFeeCents: Math.round(orders * sales * 600),
       expenseCents,
     });
   }
@@ -157,10 +157,11 @@ export function financeExample(kind: FinanceCase, step: FinanceStep) {
     sales: kind === "quiet" || kind === "nothing" ? 0 : scale,
     expenses: kind === "nothing" ? 0 : kind === "negative" ? 14 : scale,
   };
+  // Diferente do atual, para a comparação ter o que mostrar.
   const before =
     kind === "nothing"
       ? { sales: 0, expenses: 0 }
-      : { sales: scale, expenses: scale };
+      : { sales: scale * 0.8, expenses: scale * 1.1 };
 
   const summary = summarize(range, step, now);
   const { salesCents } = financeReport(summary);

@@ -34,6 +34,18 @@ test.each(cases)("o caso %s fecha nos três passos", (kind) => {
   }
 });
 
+test("o período anterior é outro, em centavos inteiros", () => {
+  for (const step of steps) {
+    const { current, previous } = financeExample("normal", step);
+
+    expect(previous.sums.grossCents).toBeLessThan(current.sums.grossCents);
+    expect(previous.sums.expenseCents).not.toBe(current.sums.expenseCents);
+    for (const value of Object.values(previous.sums)) {
+      if (typeof value === "number") expect(value % 1).toBe(0);
+    }
+  }
+});
+
 test("cada caso mostra o que o nome diz", () => {
   const result = (kind: FinanceCase) =>
     financeReport(financeExample(kind, "day").summary);

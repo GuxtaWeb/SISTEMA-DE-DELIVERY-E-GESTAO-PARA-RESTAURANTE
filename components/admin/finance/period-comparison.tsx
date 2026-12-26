@@ -13,9 +13,13 @@ import { NumbersTable } from "./numbers-table";
 
 export type ComparedPeriod = { range: DayRange; sums: FinanceSums };
 
+// Com contraste forçado escuro, o cinza se perderia no fundo.
 const SIDES = [
   { label: "Atual", color: "bg-primary" },
-  { label: "Anterior", color: "bg-muted-foreground/70" },
+  {
+    label: "Anterior",
+    color: "bg-muted-foreground/70 forced-colors:bg-[CanvasText]",
+  },
 ];
 
 const hasNothing = ({ sums }: ComparedPeriod) =>
