@@ -69,6 +69,16 @@ test.each<[string, Partial<StoreSetup>, string, string]>([
   expect(missing(changes)).toEqual([{ id: expect.any(String), href, what }]);
 });
 
+test("categoria escondida: a mesma frase com ou sem produto", () => {
+  const text = (products: "none" | "hidden") =>
+    listSetup({ ...ready, categories: "hidden", products }).find(
+      ({ id }) => id === "menu",
+    )!.missing!.text;
+
+  expect(text("none")).toBe(text("hidden"));
+  expect(text("none")).not.toContain("produto");
+});
+
 const delivery = (changes: Partial<typeof area>) =>
   missing({ acceptsPickup: false, area: { ...area, ...changes } });
 

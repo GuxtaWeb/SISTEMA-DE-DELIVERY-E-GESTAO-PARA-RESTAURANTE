@@ -125,7 +125,7 @@ function missingMenu({ categories, products }: StoreSetup): Missing | null {
   if (categories === "hidden") {
     return {
       what: "uma categoria que apareça no cardápio",
-      text: "Suas categorias estão escondidas, e os produtos delas também não aparecem.",
+      text: "Suas categorias estão escondidas. Enquanto isso, nada do que está nelas aparece no cardápio.",
       href: "/admin/categorias",
       label: "Ver as categorias",
     };
