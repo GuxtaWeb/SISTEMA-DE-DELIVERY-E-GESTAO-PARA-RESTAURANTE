@@ -117,7 +117,7 @@ select results_eq(
             ('customers', '(id)'), ('customers', '(phone)'),
             ('order_item_options', '(id)'), ('order_item_options', '(option_id)'), ('order_item_options', '(order_item_id)'),
             ('order_items', '(id)'), ('order_items', '(order_id)'), ('order_items', '(product_id)'),
-            ('orders', '(completed_at)'), ('orders', '(customer_id)'), ('orders', '(delivery_zone_id)'), ('orders', '(id)'),
+            ('orders', '(cancelled_at)'), ('orders', '(completed_at)'), ('orders', '(customer_id)'), ('orders', '(delivery_zone_id)'), ('orders', '(id)'),
             ('orders', '(idempotency_key)'), ('orders', '(number)'), ('orders', '(public_token)'),
             ('orders', '(status, created_at)'), ('rate_limits', '(window_start, key)') $$,
   'índices'

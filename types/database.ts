@@ -107,6 +107,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"expenses": {
+                  Row: {
+                    "amount_cents": number,"category": Database["public"]['Enums']["expense_category"],"created_at": string,"description": string | null,"id": string,"name": string,"spent_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"category": Database["public"]['Enums']["expense_category"],"created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"spent_on": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"category"?: Database["public"]['Enums']["expense_category"],"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"spent_on"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"featured_slides": {
                   Row: {
                     "category_id": string | null,"created_at": string,"description": string,"eyebrow": string,"id": string,"image_height": number | null,"image_path": string | null,"image_width": number | null,"ingredients": NonNullable<Json>,"is_active": boolean,"particles": NonNullable<Json>,"primary_label": string,"product_id": string | null,"scene": Database["public"]['Enums']["scene_id"],"secondary_label": string | null,"sort_order": number,"title": (string)[]
@@ -342,6 +356,9 @@ isOneToOne: false
             "create_order":
 { Args: { "request": Json }; Returns: Json
                            },
+"financial_summary":
+{ Args: { "from_day": string,"step": string,"to_day": string }; Returns: Json
+                           },
 "get_customer":
 { Args: { "customer_id": string,"page_number": number,"page_size": number }; Returns: Json
                            },
@@ -380,7 +397,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "operation_mode": "schedule"|"open"|"closed","option_group_kind": "size"|"extra"|"removal","order_fulfillment": "delivery"|"pickup","order_status": "pending"|"confirmed"|"preparing"|"ready"|"out"|"completed"|"cancelled","payment_method": "pix"|"cash"|"card","payment_status": "pending"|"paid","pix_key_type": "cpf"|"cnpj"|"phone"|"email"|"random","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
+            "expense_category": "ingredients"|"packaging"|"staff"|"rent"|"energy"|"water"|"marketing"|"other","operation_mode": "schedule"|"open"|"closed","option_group_kind": "size"|"extra"|"removal","order_fulfillment": "delivery"|"pickup","order_status": "pending"|"confirmed"|"preparing"|"ready"|"out"|"completed"|"cancelled","payment_method": "pix"|"cash"|"card","payment_status": "pending"|"paid","pix_key_type": "cpf"|"cnpj"|"phone"|"email"|"random","product_kind": "simple"|"combo","scene_id": "brasa"|"milho"|"couve"|"goiaba"|"acai"|"mare","user_role": "none"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -496,7 +513,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "operation_mode": ["schedule", "open", "closed"],"option_group_kind": ["size", "extra", "removal"],"order_fulfillment": ["delivery", "pickup"],"order_status": ["pending", "confirmed", "preparing", "ready", "out", "completed", "cancelled"],"payment_method": ["pix", "cash", "card"],"payment_status": ["pending", "paid"],"pix_key_type": ["cpf", "cnpj", "phone", "email", "random"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
+            "expense_category": ["ingredients", "packaging", "staff", "rent", "energy", "water", "marketing", "other"],"operation_mode": ["schedule", "open", "closed"],"option_group_kind": ["size", "extra", "removal"],"order_fulfillment": ["delivery", "pickup"],"order_status": ["pending", "confirmed", "preparing", "ready", "out", "completed", "cancelled"],"payment_method": ["pix", "cash", "card"],"payment_status": ["pending", "paid"],"pix_key_type": ["cpf", "cnpj", "phone", "email", "random"],"product_kind": ["simple", "combo"],"scene_id": ["brasa", "milho", "couve", "goiaba", "acai", "mare"],"user_role": ["none", "admin"]
           }
         }
 } as const

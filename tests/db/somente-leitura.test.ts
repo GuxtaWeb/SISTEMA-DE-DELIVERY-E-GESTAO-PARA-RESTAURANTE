@@ -34,6 +34,7 @@ const TABLES = {
   restaurant_settings: "pública",
   customers: "trancada",
   customer_addresses: "trancada",
+  expenses: "trancada",
   orders: "trancada",
   order_items: "trancada",
   order_item_options: "trancada",
