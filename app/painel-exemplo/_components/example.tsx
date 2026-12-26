@@ -26,6 +26,7 @@ import type {
   Weekday,
 } from "@/types/restaurant";
 import { makeOrder, sampleOrders } from "./data";
+import { FinanceExample } from "./finance-example";
 import { Pieces } from "./pieces";
 
 type Screen = "orders" | "loading" | "error";
@@ -112,7 +113,7 @@ function Panel({ brand }: { brand: Brand }) {
   const [isLive, setIsLive] = useState(true);
   const [isStuck, setIsStuck] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
-  const [page, setPage] = useState<"orders" | "pieces">("orders");
+  const [page, setPage] = useState<"orders" | "pieces" | "finance">("orders");
   const [isFullMenu, setIsFullMenu] = useState(false);
   const [hash, setHash] = useState("");
   const [operation, setOperation] = useState(OPERATION);
@@ -284,6 +285,7 @@ function Panel({ brand }: { brand: Brand }) {
           className="h-11 min-w-0 rounded-md border border-input bg-card px-2 font-semibold text-foreground"
         >
           <option value="orders">Pedidos</option>
+          <option value="finance">Financeiro</option>
           <option value="pieces">Peças</option>
         </select>
         <select
@@ -331,6 +333,8 @@ function Panel({ brand }: { brand: Brand }) {
           >
             {page === "pieces" ? (
               <Pieces />
+            ) : page === "finance" ? (
+              <FinanceExample />
             ) : (
               <AdminPage title="Pedidos" showsAlerts={false}>
                 {screen === "loading" || isExpired ? (
