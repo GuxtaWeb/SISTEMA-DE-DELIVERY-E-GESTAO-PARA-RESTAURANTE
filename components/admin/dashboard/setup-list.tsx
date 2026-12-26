@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import wrap from "@/components/ui/wrap.module.css";
 import type { SetupStep } from "@/lib/panel/setup";
 import { cardStyle } from "./figure-card";
+import { SetupTitle } from "./setup-title";
 
 /** O que falta para abrir a loja. Some quando está tudo pronto. */
 export function SetupList({
@@ -22,9 +23,7 @@ export function SetupList({
 
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="text-lg font-semibold">
-        O que falta para abrir a loja
-      </h2>
+      <SetupTitle id={id}>O que falta para abrir a loja</SetupTitle>
       <p className="text-pretty">{text}</p>
       <p className="text-sm text-muted-foreground">
         {readyCount} de {steps.length} prontos

@@ -15,6 +15,7 @@ import { SetupList } from "./setup-list";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 /** O texto como se lê, sem as marcas do React nem o espaço fixo do real. */
@@ -202,6 +203,8 @@ test("a lista do que falta: cinco passos, os prontos por escrito", () => {
 
   expect(html).toContain("Sua loja está fechada.");
   expect(html).toContain("3 de 5 prontos");
+  // O título recebe o foco de quem vem do "Ver o que falta".
+  expect(html).toMatch(/<h2[^>]*tabindex="-1"[^>]*>O que falta para abrir a loja/);
   expect(html.match(/<li/g)).toHaveLength(5);
   expect(html.match(/>Pronto</g)).toHaveLength(3);
   expect(html.match(/<a /g)).toHaveLength(2);

@@ -3,12 +3,13 @@
 import { Popover } from "@base-ui/react/popover";
 import { Check, ChevronDown, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useOrders } from "@/components/admin/orders/orders-source";
 import { FieldError } from "@/components/ui/field-frame";
 import { notify } from "@/components/ui/notices";
 import { useMinute } from "@/hooks/use-minute";
+import { setupHref, showSetup } from "@/lib/panel/setup-spot";
 import { describeSwitch } from "@/lib/restaurant/hours-text";
 import type { OperationMode } from "@/types/restaurant";
 
@@ -110,6 +111,7 @@ export function StoreSwitch({ className = "" }: { className?: string }) {
           className="z-50"
         >
           <Popover.Popup
+            data-switch-popup
             aria-label="Abrir ou fechar a loja"
             className="max-h-[var(--available-height)] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border border-input bg-popover p-2 text-popover-foreground shadow-lg"
           >
@@ -159,6 +161,14 @@ export function SwitchStatus({
   );
 }
 
+type Edges = { top: number; bottom: number };
+
+/** Quanto descer para ver o bloco inteiro; se não couber, o começo dele. */
+export function scrollToReveal(block: Edges, view: Edges): number {
+  const hidden = block.bottom - view.bottom;
+  return Math.max(0, Math.min(hidden, block.top - view.top));
+}
+
 export function SwitchChoices({
   current,
   saving,
@@ -174,6 +184,26 @@ export function SwitchChoices({
   onSeeMissing?: () => void;
   onChoose: (mode: OperationMode) => void;
 }) {
+  const router = useRouter();
+  const reason = useRef<HTMLDivElement>(null);
+  const lastError = useRef(error);
+
+  // Com a letra grande, o motivo nasce abaixo do que se vê. Só o motivo novo
+  // rola: quem reabre isto começa pelas escolhas.
+  useEffect(() => {
+    if (error && error !== lastError.current) {
+      const popup = reason.current?.closest("[data-switch-popup]");
+      if (reason.current && popup) {
+        // Não é scrollIntoView: ele também rolaria a página atrás.
+        popup.scrollTop += scrollToReveal(
+          reason.current.getBoundingClientRect(),
+          popup.getBoundingClientRect(),
+        );
+      }
+    }
+    lastError.current = error;
+  }, [error]);
+
   return (
     <>
       <ul className="flex flex-col gap-1">
@@ -219,12 +249,18 @@ export function SwitchChoices({
       </ul>
       <div role="alert">
         {error && (
-          <div className="px-3 py-2">
+          <div ref={reason} className="px-3 py-2">
             <FieldError>{error}</FieldError>
             {onSeeMissing && (
               <Link
-                href="/admin/dashboard"
+                href={setupHref}
                 onClick={onSeeMissing}
+                onNavigate={(event) => {
+                  if (!showSetup()) return;
+                  // A lista já está na tela: basta ir até ela e atualizá-la.
+                  event.preventDefault();
+                  router.refresh();
+                }}
                 className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:outline-2"
               >
                 Ver o que falta
