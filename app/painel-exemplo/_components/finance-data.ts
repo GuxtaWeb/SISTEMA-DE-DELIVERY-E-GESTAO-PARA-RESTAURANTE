@@ -1,4 +1,5 @@
 import {
+  financeReport,
   previousDays,
   previousMonth,
   type DayRange,
@@ -162,7 +163,7 @@ export function financeExample(kind: FinanceCase, step: FinanceStep) {
       : { sales: scale, expenses: scale };
 
   const summary = summarize(range, step, now);
-  const salesCents = summary.grossCents - summary.discountCents;
+  const { salesCents } = financeReport(summary);
   const topProducts: SalesSummary["topProducts"] = salesCents
     ? PRODUCTS.map(({ name, quantity, part }, position) => ({
         name: kind === "large" && position < 2 ? LONG_NAME : name,

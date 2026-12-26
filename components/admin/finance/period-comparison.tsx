@@ -1,5 +1,6 @@
-import { cardStyle, gridStyle } from "@/components/admin/dashboard/figure-card";
+import { cardStyle } from "@/components/admin/dashboard/figure-card";
 import {
+  compare,
   financeReport,
   type DayRange,
   type FinanceSums,
@@ -19,6 +20,10 @@ const SIDES = [
 
 const hasNothing = ({ sums }: ComparedPeriod) =>
   sums.completedOrders === 0 && sums.expenseCents === 0;
+
+/** No máximo dois blocos por linha: com três, o resultado ficaria sozinho. */
+const pairsStyle =
+  "grid grid-cols-[repeat(auto-fit,minmax(min(max(11rem,34%),100%),1fr))] gap-2";
 
 export function PeriodComparison({
   current,
@@ -65,7 +70,7 @@ export function PeriodComparison({
         ))}
       </ul>
 
-      <ul aria-hidden="true" className={gridStyle}>
+      <ul aria-hidden="true" className={pairsStyle}>
         {indicators.map(({ name, values }) => (
           // Linhas partilhadas: um nome em duas linhas não desalinha o zero.
           <li
@@ -79,7 +84,9 @@ export function PeriodComparison({
                 <p key={side} className="flex items-baseline gap-2">
                   <Swatch color={SIDES[side].color} />
                   <span>
-                    {SIDES[side].label}: {formatBRL(cents)}
+                    {SIDES[side].label}:{" "}
+                    {/* O sinal de menos não fica sozinho no fim da linha. */}
+                    <span className="inline-block">{formatBRL(cents)}</span>
                   </span>
                 </p>
               ))}
@@ -93,8 +100,8 @@ export function PeriodComparison({
           operatingResultCents < 0 && (
             <p key={side} className="font-semibold">
               Resultado negativo no período {SIDES[side].label.toLowerCase()}:
-              as despesas passaram do que entrou em{" "}
-              {formatBRL(-operatingResultCents)}.
+              faltaram {formatBRL(-operatingResultCents)} para cobrir as
+              despesas.
             </p>
           ),
       )}
@@ -111,7 +118,7 @@ export function PeriodComparison({
           name,
           formatBRL(now),
           formatBRL(before),
-          signedBRL(now - before),
+          signedBRL(compare(now, before).differenceCents),
           changeText(now, before),
         ])}
       />

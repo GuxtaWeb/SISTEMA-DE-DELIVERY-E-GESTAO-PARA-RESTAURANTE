@@ -126,7 +126,7 @@ test("resultado negativo desce do zero e é dito em palavras", () => {
   const html = comparison({ ...sums, expenseCents: 13_600 }, sums);
 
   expect(html).toContain(
-    "Resultado negativo no período atual: as despesas passaram do que entrou em R$ 68,00.",
+    "Resultado negativo no período atual: faltaram R$ 68,00 para cobrir as despesas.",
   );
   expect(html).not.toContain("no período anterior:");
   // Escala de -68 a 136: o zero fica a dois terços, e a coluna desce dele.
