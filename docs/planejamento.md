@@ -127,9 +127,11 @@ Os cards e os contratos entre eles estão em [Fase 5](fase-5.md).
 
 **Pronto quando:** partindo de um banco vazio, uma pessoa sem conhecimento técnico cadastra um produto com foto pelo celular, configura o restaurante e recebe o primeiro pedido, sem ajuda e sem mexer no código.
 
+**Situação:** pronta no banco local em 26 de dezembro de 2026, conferida em navegador de computador com tela de celular simulada. Falta levá-la ao Supabase de verdade. O uso está no [guia do painel](guia-do-painel.md).
+
 ### Fase 6: financeiro
 
-Indicadores, despesas, gráficos, relatórios e exportação.
+Em andamento. Indicadores, despesas, gráficos, relatórios e exportação. Os cards estão em [Fase 6](fase-6.md).
 
 **Pronto quando:** os totais batem com um exemplo conferido à mão; o CSV abre no Excel em português com acentos e vírgulas certos.
 
@@ -141,7 +143,7 @@ Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o 
 
 ## 6. Dados do restaurante
 
-Nada disto foi inventado no sistema. Cardápio, fotos e configurações são preenchidos pelo próprio restaurante, no painel, a partir da Fase 5. Até lá, a coluna da direita vale.
+Nada disto foi inventado no sistema. Cardápio, fotos e configurações são preenchidos pelo próprio restaurante, no [painel](guia-do-painel.md). Até lá, a coluna da direita vale.
 
 | O quê | Quando | Enquanto isso |
 | --- | --- | --- |

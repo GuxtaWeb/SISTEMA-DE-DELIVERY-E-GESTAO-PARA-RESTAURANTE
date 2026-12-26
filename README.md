@@ -10,8 +10,10 @@ O projeto é construído em sete fases.
 - **Fase 2, pronta:** a loja, com banner, cardápio, produto, carrinho e checkout.
 - **Fase 3, quase pronta:** banco de dados, permissões, fotos, entrada do administrador e a loja lendo do banco. O projeto de verdade no Supabase tem as tabelas e as permissões, ainda sem cardápio; falta testar a entrada no painel com ele.
 - **Fase 4, pronta no banco local:** o checkout grava o pedido, o painel o recebe na hora, e o cliente acompanha pelo link, com Pix e agendamento. Falta levar as tabelas e funções novas ao Supabase de verdade.
+- **Fase 5, pronta no banco local:** o restaurante cadastra e configura tudo sozinho pelo painel, do primeiro acesso ao primeiro pedido. Também falta levá-la ao Supabase de verdade.
+- **Fase 6, em andamento:** o financeiro.
 
-O cardápio é de **demonstração**, e um aviso diz isso em todas as páginas. Sem banco ligado, a loja abre, mas não aceita pedidos. O painel já tem a tela de pedidos; cadastros e configurações chegam na Fase 5, e o financeiro, na 6. O que entra em cada uma está em [docs/planejamento.md](docs/planejamento.md).
+O cardápio é de **demonstração**, e um aviso diz isso em todas as páginas. Sem banco ligado, a loja abre, mas não aceita pedidos. Para usar o painel, siga o [guia](docs/guia-do-painel.md). O que entra em cada fase está em [docs/planejamento.md](docs/planejamento.md).
 
 ## Ver a loja
 
@@ -169,10 +171,12 @@ Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 
 ## Documentos
 
+- [Guia do painel](docs/guia-do-painel.md): para quem cuida da loja, do primeiro acesso ao dia a dia
 - [Planejamento](docs/planejamento.md): fases, telas, lacunas do pedido, custos e riscos
 - [Fase 3](docs/fase-3.md): banco, login e segurança, em cards, e o que ela deixa para as próximas fases
 - [Fase 4](docs/fase-4.md): pedidos, Pix, painel, acompanhamento e agendamento, e o que ela deixa para as próximas fases
-- [Fase 5](docs/fase-5.md): a etapa em andamento: cadastros, configurações e primeiro acesso no painel
+- [Fase 5](docs/fase-5.md): cadastros, configurações e primeiro acesso no painel, e o que ela deixa para as próximas fases
+- [Fase 6](docs/fase-6.md): a etapa em andamento: despesas, indicadores e relatórios
 - [Arquitetura](docs/arquitetura.md): banco, caminho do pedido, dinheiro, segurança, desempenho
 - [Decisões](docs/decisoes.md): o que foi escolhido, o que foi descartado e por quê
 - [Identidade visual](docs/identidade-visual.md): cenas, letras, superfícies e especificação das fotos

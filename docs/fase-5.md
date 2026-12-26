@@ -2,6 +2,8 @@
 
 O restaurante cadastra e configura tudo sozinho, sem conhecimento técnico e sem mexer no código. São onze cards, todos no banco local.
 
+**Situação:** pronta no banco local em 26 de dezembro de 2026. Falta levar as tabelas e funções das Fases 4 e 5 ao Supabase de verdade ([seção 5](#5-o-que-fica-para-as-próximas-fases)).
+
 **Pronto quando:** partindo de um banco vazio, uma pessoa sem conhecimento técnico cadastra um produto com foto pelo celular, configura o restaurante e recebe o primeiro pedido, sem ajuda.
 
 ## 1. Como trabalhar
@@ -177,3 +179,28 @@ O resto (categoria, região, slide, configurações) é gravado direto na tabela
 | A loja nova nasce fechada, e abrir ou seguir os horários exige o essencial, conferido no servidor do painel. Só com retirada, o endereço entra na conta | Loja aberta sem telefone, sem entrega ou sem endereço para retirar só gera pedido perdido | O banco não confere o cadastro. Depois de aberta, apagar o telefone não a fecha: o início avisa |
 | Clientes sem apagar | O pedido guarda histórico | Pedido de exclusão de dados é atendido à mão até a Fase 7, que decide isso com a política de privacidade |
 | A última gravação vale quando duas pessoas editam o mesmo cadastro | É raro em um restaurante só | A segunda sobrescreve a primeira; o card 10 confere que nada fica pela metade |
+
+## 5. O que fica para as próximas fases
+
+**Antes de abrir a loja, com o dono**
+
+- Levar ao Supabase de verdade as migrations das Fases 4 e 5, com a autorização dele: `criar_pedido`, `andamento`, `agendamento`, `painel`, `indicadores` e `loja_nasce_fechada`. A conferência do Realtime está na [Fase 4](fase-4.md#6-o-que-fica-para-as-próximas-fases).
+- Entrar no painel com o banco de verdade e seguir o [guia](guia-do-painel.md), de preferência em um celular.
+
+**Limites conhecidos**
+
+- Ao criar, se a resposta se perde, a tela manda conferir a lista, mas não impede de criar de novo. Impedir pede uma chave por envio no banco, como a dos pedidos.
+- Se a queda for entre o servidor e o banco, a tela diz "Não deu para salvar", e pode ter gravado. O conserto é em `services/panel-save.ts`.
+- Foto enviada e não salva fica solta no armazenamento.
+- "Promoções" e "Combos" ficam no menu da loja mesmo sem nenhum, e o carrinho vazio convida ao cardápio mesmo sem produto.
+- Com a letra em 200%, no celular, o ano do campo "Dia" dos pedidos encerrados encosta no ícone, e "Aberto até…" encosta na foto do cardápio.
+
+**Fase 6, financeiro**
+
+- O início do painel conta pedido concluído mesmo sem pagamento marcado. O financeiro segue a mesma regra.
+
+**Fase 7, testes e publicação**
+
+- Recuperar a senha do painel. Hoje, quem cuida do sistema troca com `npm run criar-admin`.
+- Apagar os dados de um cliente que pedir, junto com a política de privacidade.
+- Ainda sem prova: celular de verdade e leitor de tela.

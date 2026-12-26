@@ -294,7 +294,7 @@ A chave secreta é a sucessora da antiga `service_role`, que o Supabase [aposent
 
 ## 9. Cache e tempo real
 
-As páginas da loja são geradas uma vez e servidas prontas. Cada leitura do banco leva uma etiqueta: `catalogo`, `vitrine`, `configuracoes` ou `entrega`. A cópia vale até a próxima virada de promoção, entre 1 minuto e 1 hora: mudança feita direto no banco aparece sozinha nesse prazo. Pedido recusado por loja fechada ou por horário descarta a cópia das configurações na hora. Quando as telas de cadastro chegarem, na Fase 5, salvar um produto chamará `updateTag('catalogo')`, e a próxima visita já verá a mudança. Com o banco fora do ar, a última versão boa continua servida.
+As páginas da loja são geradas uma vez e servidas prontas. Cada leitura do banco leva uma etiqueta: `catalogo`, `vitrine`, `configuracoes` ou `entrega`. A cópia vale até a próxima virada de promoção, entre 1 minuto e 1 hora: mudança feita direto no banco aparece sozinha nesse prazo. Pedido recusado por loja fechada ou por horário descarta a cópia das configurações na hora. Salvar no painel descarta a etiqueta do que mudou (`updateTag`), e a próxima visita já vê a mudança. Com o banco fora do ar, a última versão boa continua servida.
 
 | Tela | Como fica atualizada |
 | --- | --- |
@@ -347,6 +347,8 @@ Regras que garantem isso:
 | Tempo real cai | A consulta periódica continua e um selo avisa "atualizando a cada 30 segundos" |
 | Internet cai ao finalizar | Tentar de novo não duplica o pedido. Se ele já tinha entrado, a pessoa é levada até ele |
 | O horário marcado vence com o checkout aberto | A tela avisa e pede outro; o resto do formulário fica |
+| Resposta perdida ao salvar no painel | O digitado fica, e a tela não afirma que falhou. Ao criar, manda conferir a lista antes de repetir |
+| Dois administradores editam o mesmo cadastro | Vale a última gravação, inteira |
 | Produto sem foto | Entra o tacho ilustrado |
 | Foto não baixa | Ela some, sem ícone quebrado; ficam a cor da cena, o nome e o preço |
 | JavaScript desligado | O primeiro slide e o cardápio aparecem. Uma faixa avisa que montar o pedido precisa dele |
@@ -358,7 +360,7 @@ Regras que garantem isso:
 | --- | --- | --- |
 | Regras de negócio | Vitest | Dinheiro, totais, horário, região, status, financeiro, contraste das cenas |
 | Banco, em SQL | pgTAP no Supabase local, em `supabase/tests` | Tabelas, RLS, `create_order`, troca de status e agendamento |
-| Banco, pela API | Vitest, em `tests/db` | Visitante, conta comum e ex-administrador tentam ler pedidos, mudar preços, virar administrador, criar conta e enviar foto. Também o pedido do checkout ao painel, o tempo real e a igualdade entre a conta do SQL e a do TypeScript |
+| Banco, pela API | Vitest, em `tests/db` | Visitante, conta comum e ex-administrador tentam ler pedidos, mudar preços, virar administrador, criar conta, enviar foto e usar cada ação, rota e página do painel. Também o pedido do checkout ao painel, o tempo real e a igualdade entre a conta do SQL e a do TypeScript |
 | Chave secreta | `npm run check:bundle` | Um build com um marcador no lugar da chave, e a busca dele em tudo o que saiu |
 | Fluxos | Playwright, em tela de celular e de computador | Comprar, acompanhar, administrar, adulterar preço |
 | Desempenho e acessibilidade | Lighthouse e axe | Orçamento acima, teclado, contraste |
