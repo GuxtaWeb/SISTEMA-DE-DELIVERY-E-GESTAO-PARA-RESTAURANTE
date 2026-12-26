@@ -97,6 +97,23 @@ describe("describeBlocker", () => {
     );
   });
 
+  test("região que nenhum endereço alcança é como não ter região", () => {
+    const zone = {
+      id: "z",
+      name: "Centro",
+      neighborhoods: ["Centro"],
+      cepRanges: [],
+      feeCents: null,
+      minOrderCents: null,
+      etaMinutes: null,
+      isActive: true,
+    };
+    const delivery = { ...restaurant.delivery, zones: [zone] };
+    expect(
+      describeBlocker({ ...ready, restaurant: { ...restaurant, delivery } }),
+    ).toBe("O restaurante ainda não informou onde entrega.");
+  });
+
   test("com retirada, não precisa de região", () => {
     const pickup = { ...restaurant, acceptsPickup: true };
     expect(describeBlocker({ ...ready, restaurant: pickup })).toBeNull();

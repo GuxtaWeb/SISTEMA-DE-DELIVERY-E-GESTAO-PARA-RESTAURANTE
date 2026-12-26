@@ -1,3 +1,4 @@
+import { hasDelivery } from "@/lib/calculations/delivery";
 import { formatBRL } from "@/lib/calculations/money";
 import { missingForMinimumCents } from "@/lib/calculations/order-totals";
 import { describeStatus, NO_HOURS } from "@/lib/restaurant/hours-text";
@@ -42,9 +43,7 @@ export function describeBlocker({
   if (restaurant) {
     const { payments, delivery, acceptsPickup } = restaurant;
     if (payments.length === 0) return NO_PAYMENTS;
-    if (!acceptsPickup && !delivery.zones.some(({ isActive }) => isActive)) {
-      return NO_DELIVERY;
-    }
+    if (!acceptsPickup && !hasDelivery(delivery)) return NO_DELIVERY;
   }
   if (lines.some(({ problem }) => problem !== null)) {
     return "Um item do carrinho mudou e precisa da sua atenção.";

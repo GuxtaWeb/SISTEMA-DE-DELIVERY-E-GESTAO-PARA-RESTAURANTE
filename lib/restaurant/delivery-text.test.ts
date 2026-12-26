@@ -6,7 +6,7 @@ const zone = (name: string, changes: Partial<DeliveryZone> = {}) => ({
   id: name,
   name,
   neighborhoods: [],
-  cepRanges: [],
+  cepRanges: [{ from: "01000000", to: "01999999" }],
   feeCents: null,
   minOrderCents: null,
   etaMinutes: null,
@@ -49,6 +49,17 @@ describe("listZones", () => {
       },
     ]);
   });
+});
+
+test("só com bairros e sem os CEPs da cidade, não promete entrega", () => {
+  const unserved = area(
+    zone("Centro", { cepRanges: [], neighborhoods: ["Centro"] }),
+  );
+  const range = { from: "01000000", to: "05999999" };
+
+  expect(listZones(unserved)).toEqual([]);
+  expect(summarizeDelivery(unserved)).toBeNull();
+  expect(listZones({ ...unserved, cityCepRanges: [range] })).toHaveLength(1);
 });
 
 describe("summarizeDelivery", () => {

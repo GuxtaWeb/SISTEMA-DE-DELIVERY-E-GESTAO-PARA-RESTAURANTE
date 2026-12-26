@@ -55,7 +55,7 @@ export function CartScreen({ fulfillment }: { fulfillment: Fulfillment }) {
               className="sticky bottom-0 z-10 -mx-5 border-t-2 border-foreground bg-muted px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:border-0 lg:px-7 lg:pt-0"
             >
               <div className="lg:border-t-2 lg:border-foreground lg:pt-4">
-                <CheckoutBar lines={lines} delivery={fulfillment.delivery} />
+                <CheckoutBar lines={lines} fulfillment={fulfillment} />
               </div>
             </div>
             <div className="hidden lg:block">

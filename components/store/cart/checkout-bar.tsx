@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useCartTotals } from "@/hooks/use-cart-totals";
+import { hasDelivery } from "@/lib/calculations/delivery";
 import { formatBRL } from "@/lib/calculations/money";
+import { NO_DELIVERY } from "@/lib/checkout/blocker";
 import type { CartLine } from "@/types/cart";
-import type { DeliveryArea } from "@/types/restaurant";
+import type { Fulfillment } from "@/types/restaurant";
 
 type Props = {
   lines: CartLine[];
-  delivery: DeliveryArea;
+  fulfillment: Fulfillment;
   onLeave?: () => void;
 };
 
@@ -17,21 +19,28 @@ type Props = {
 const buttonLayout = "grow sm:ml-auto sm:grow-0";
 
 /** Total e o próximo passo, sempre à vista no fim do carrinho. */
-export function CheckoutBar({ lines, delivery, onLeave }: Props) {
+export function CheckoutBar({ lines, fulfillment, onLeave }: Props) {
+  const { delivery, acceptsPickup } = fulfillment;
   const { totals, served } = useCartTotals(lines, delivery);
-  const isBlocked = lines.some(({ problem }) => problem !== null);
+  const canDeliver = hasDelivery(delivery);
+  const reason =
+    !canDeliver && !acceptsPickup
+      ? NO_DELIVERY
+      : lines.some(({ problem }) => problem !== null)
+        ? "Falta resolver os itens marcados."
+        : null;
 
   return (
     <>
-      {isBlocked && (
+      {reason && (
         <p className="mb-3 text-sm font-semibold text-destructive">
-          Falta resolver os itens marcados.
+          {reason}
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
           <p className="text-sm text-muted-foreground">
-            {served ? "Total" : "Total sem a entrega"}
+            {served || !canDeliver ? "Total" : "Total sem a entrega"}
           </p>
           <p
             key={totals.totalCents}
@@ -40,7 +49,7 @@ export function CheckoutBar({ lines, delivery, onLeave }: Props) {
             {formatBRL(totals.totalCents)}
           </p>
         </div>
-        {isBlocked ? (
+        {reason ? (
           <Button size="lg" disabled className={buttonLayout}>
             Fechar pedido
           </Button>

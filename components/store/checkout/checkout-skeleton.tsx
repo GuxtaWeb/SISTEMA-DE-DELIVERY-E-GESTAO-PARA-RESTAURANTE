@@ -1,4 +1,5 @@
 import { PaperEdge } from "@/components/store/paper-edge";
+import { hasDelivery } from "@/lib/calculations/delivery";
 import { getStoreStatus } from "@/lib/calculations/store-hours";
 import { leadMinutes } from "@/lib/checkout/schedule";
 import type { Restaurant } from "@/types/restaurant";
@@ -18,9 +19,10 @@ export function CheckoutSkeleton({
 }) {
   const { isDemo, acceptsPickup, pickupMinutes, payments, operation } =
     restaurant;
+  const canDeliver = hasDelivery(restaurant.delivery);
   const { now, slots } = useSlots(
     operation,
-    leadMinutes(restaurant, "delivery", null),
+    leadMinutes(restaurant, canDeliver ? "delivery" : "pickup", null),
   );
   const canSchedule = slots.length > 0;
 
@@ -44,7 +46,7 @@ export function CheckoutSkeleton({
             </CheckoutStep>
             <CheckoutStep {...steps.receiving}>
               <div className="animate-pulse">
-                {acceptsPickup && (
+                {acceptsPickup && canDeliver && (
                   <div className="mb-6 grid gap-2 sm:grid-cols-2">
                     <div className="h-19 rounded-2xl bg-muted" />
                     {/* Com o tempo de preparo, a frase quebra na tela estreita. */}
@@ -53,17 +55,22 @@ export function CheckoutSkeleton({
                     />
                   </div>
                 )}
-                <div className="grid gap-5 sm:grid-cols-6">
-                  <FieldBlock
-                    hasHint={isDemo}
-                    className="sm:col-span-3 lg:col-span-2"
-                  />
-                  <FieldBlock className="sm:col-span-6 lg:col-start-1 lg:col-span-4" />
-                  <FieldBlock className="sm:col-span-2" />
-                  <FieldBlock className="sm:col-span-4 lg:col-span-3" />
-                  <FieldBlock className="sm:col-span-6 lg:col-span-3" />
-                  <FieldBlock className="sm:col-span-6" />
-                </div>
+                {canDeliver ? (
+                  <div className="grid gap-5 sm:grid-cols-6">
+                    <FieldBlock
+                      hasHint={isDemo}
+                      className="sm:col-span-3 lg:col-span-2"
+                    />
+                    <FieldBlock className="sm:col-span-6 lg:col-start-1 lg:col-span-4" />
+                    <FieldBlock className="sm:col-span-2" />
+                    <FieldBlock className="sm:col-span-4 lg:col-span-3" />
+                    <FieldBlock className="sm:col-span-6 lg:col-span-3" />
+                    <FieldBlock className="sm:col-span-6" />
+                  </div>
+                ) : (
+                  // As duas linhas da retirada.
+                  <div className="h-14 max-w-sm rounded bg-muted" />
+                )}
                 {now && canSchedule && (
                   <ScheduleSkeleton
                     isOpen={getStoreStatus(operation, now).isOpen}
