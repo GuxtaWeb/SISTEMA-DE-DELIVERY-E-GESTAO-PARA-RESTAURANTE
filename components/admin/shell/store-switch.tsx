@@ -2,8 +2,9 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Check, ChevronDown, LoaderCircle } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useOrders } from "@/components/admin/orders/orders-source";
 import { FieldError } from "@/components/ui/field-frame";
 import { notify } from "@/components/ui/notices";
@@ -37,22 +38,30 @@ export function StoreSwitch({ className = "" }: { className?: string }) {
   const pathname = usePathname();
   const [openedAt, setOpenedAt] = useState<string | null>(null);
   const [saving, setSaving] = useState<OperationMode | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{
+    error: string;
+    /** É cadastro faltando, e não gravação que falhou. */
+    needsSetup: boolean;
+  } | null>(null);
   // O "Tentar de novo" do aviso guarda a função de outro desenho.
   const isBusy = useRef(false);
+  const isShown = useRef(false);
+  useLayoutEffect(() => {
+    isShown.current = openedAt !== null;
+  }, [openedAt]);
   // Fecha ao trocar de tela, também pelo voltar.
   if (openedAt !== null && openedAt !== pathname) setOpenedAt(null);
 
   if (!operation) return null;
   // Até o navegador assumir, só o lugar: a hora é a do aparelho.
-  if (!now) return <div className={`min-h-11 ${className}`} />;
+  if (!now) return <div className={`min-h-11 shrink-0 ${className}`} />;
   const status = describeSwitch(operation, now);
 
   async function choose(mode: OperationMode) {
     if (isBusy.current) return;
     isBusy.current = true;
     setSaving(mode);
-    setError(null);
+    setFailure(null);
     const result = await changeMode(mode);
     isBusy.current = false;
     setSaving(null);
@@ -60,8 +69,14 @@ export function StoreSwitch({ className = "" }: { className?: string }) {
     if (result.ok) {
       setOpenedAt(null);
       notify.saved(`Salvo: ${label}`);
+      return;
+    }
+    const needsSetup = result.field === "setup";
+    setFailure({ error: result.error, needsSetup });
+    if (needsSetup) {
+      // Fechou antes da resposta: sem o aviso, a recusa passaria em branco.
+      if (!isShown.current) notify.failed(result.error);
     } else {
-      setError(result.error);
       notify.failed(`Não salvou: ${label}`, {
         onRetry: () => void choose(mode),
       });
@@ -71,10 +86,14 @@ export function StoreSwitch({ className = "" }: { className?: string }) {
   return (
     <Popover.Root
       open={openedAt !== null}
-      onOpenChange={(open) => setOpenedAt(open ? pathname : null)}
+      onOpenChange={(open) => {
+        setOpenedAt(open ? pathname : null);
+        // O cadastro pode ter mudado desde a recusa.
+        if (open && failure?.needsSetup) setFailure(null);
+      }}
     >
       <Popover.Trigger
-        className={`flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 ${className}`}
+        className={`flex min-h-11 w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 ${className}`}
       >
         <SwitchStatus {...status} />
         <ChevronDown
@@ -97,7 +116,10 @@ export function StoreSwitch({ className = "" }: { className?: string }) {
             <SwitchChoices
               current={operation.mode}
               saving={saving}
-              error={error}
+              error={failure?.error ?? null}
+              onSeeMissing={
+                failure?.needsSetup ? () => setOpenedAt(null) : undefined
+              }
               onChoose={(mode) => {
                 if (mode === operation.mode) setOpenedAt(null);
                 else void choose(mode);
@@ -141,12 +163,15 @@ export function SwitchChoices({
   current,
   saving,
   error,
+  onSeeMissing,
   onChoose,
 }: {
   current: OperationMode;
   saving: OperationMode | null;
   /** O motivo de não ter mudado aparece junto das escolhas. */
   error: string | null;
+  /** Falta cadastro: o link para a lista do início, que fecha isto ao ir. */
+  onSeeMissing?: () => void;
   onChoose: (mode: OperationMode) => void;
 }) {
   return (
@@ -196,6 +221,15 @@ export function SwitchChoices({
         {error && (
           <div className="px-3 py-2">
             <FieldError>{error}</FieldError>
+            {onSeeMissing && (
+              <Link
+                href="/admin/dashboard"
+                onClick={onSeeMissing}
+                className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:outline-2"
+              >
+                Ver o que falta
+              </Link>
+            )}
           </div>
         )}
       </div>
