@@ -101,6 +101,8 @@ describe("somas e indicadores", () => {
       cancelled("2026-12-24T15:00:00Z"),
       cancelled("2026-12-23T15:00:00Z"),
       cancelled(null),
+      // A data sozinha não basta: quem manda é a situação.
+      order({ status: "pending", cancelledAt: "2026-12-24T15:00:00Z" }),
     ];
     expect(sum(orders)).toEqual({ ...empty, cancelledOrders: 1 });
   });

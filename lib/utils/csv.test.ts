@@ -85,6 +85,8 @@ describe("números e dinheiro", () => {
     [50, "0,50"],
     [123_456, "1234,56"],
     [-1250, "-12,50"],
+    // Dividido por 100, este sairia com um centavo a mais.
+    [Number.MAX_SAFE_INTEGER - 1, "90071992547409,90"],
     [Number.MAX_SAFE_INTEGER, "90071992547409,91"],
     [-Number.MAX_SAFE_INTEGER, "-90071992547409,91"],
   ])("%d centavos saem como %s", (cents, expected) => {
