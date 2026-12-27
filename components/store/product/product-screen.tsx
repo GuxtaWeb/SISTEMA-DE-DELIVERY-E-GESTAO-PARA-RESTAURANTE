@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -32,6 +33,7 @@ import { viewPrice } from "@/lib/catalog/price-view";
 import {
   initialSelection,
   keepAvailable,
+  matchMarks,
   missingInGroup,
   quantityOf,
   setOptionQuantity,
@@ -79,6 +81,7 @@ export function ProductScreen({
   const router = useRouter();
   const noteId = useId();
   const screen = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState(() => emptyDraft(optionGroups));
   const [mode, setMode] = useState<Mode>({ name: "new" });
   const [showsMissing, setShowsMissing] = useState(false);
@@ -109,6 +112,31 @@ export function ProductScreen({
     },
     [optionGroups],
   );
+
+  // O navegador já aceita marcar e escrever antes de a página ficar pronta, e o React
+  // não fica sabendo: a tela mostraria um tamanho, com o preço e o pedido de outro.
+  const readEarlyChoices = useEffectEvent(() => {
+    const fields = form.current;
+    if (!fields) return;
+    const marks = Array.from(
+      fields.querySelectorAll<HTMLInputElement>("input[data-option]"),
+      (input) => ({
+        optionId: input.dataset.option ?? "",
+        isMarked: input.checked,
+      }),
+    ).filter(
+      ({ optionId, isMarked }) =>
+        isMarked !== quantityOf(draft.options, optionId) > 0,
+    );
+    const note = fields.querySelector("textarea")?.value ?? draft.note;
+    if (marks.length === 0 && note === draft.note) return;
+    setDraft((current) => ({
+      ...current,
+      options: matchMarks(optionGroups, current.options, marks),
+      note: note === draft.note ? current.note : note,
+    }));
+  });
+  useLayoutEffect(() => readEarlyChoices(), []);
 
   useEffect(() => whenIdle(() => void loadToss()), []);
 
@@ -162,6 +190,18 @@ export function ProductScreen({
     void loadToss().then(({ tossIngredient }) =>
       tossIngredient(scene, { src, srcSet }, direction),
     );
+  }
+
+  /**
+   * Só roda para o toque dado antes de a página ficar pronta: o React o guarda, em
+   * vez de o navegador recarregar a página, e o entrega aqui. Depois disso, o
+   * `preventDefault` do `submit` impede que a ação rode.
+   */
+  function submitEarlyTap() {
+    // Quem tocou duas vezes com pressa quer um só. E, ao editar um item, o que se
+    // via na hora do toque ainda não era ele.
+    if (isDone.current || new URLSearchParams(location.search).has("item")) return;
+    form.current?.requestSubmit();
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -229,7 +269,7 @@ export function ProductScreen({
         <div className={`${styles.paper} bg-background px-5 pt-5 sm:px-8`}>
           {intro}
           {isAvailable ? (
-            <form onSubmit={submit}>
+            <form ref={form} action={submitEarlyTap} onSubmit={submit}>
               {optionGroups.map((group) => (
                 <OptionGroupField
                   key={group.id}

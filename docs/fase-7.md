@@ -87,6 +87,7 @@ Playwright, com o banco local. É a única dependência nova da fase, só de des
     - no checkout em 360 px, com itens e a letra em 200%, o bloco "Confira o pedido" não passa da largura da tela;
     - a loja que só tem retirada não anuncia "Entrega e horários" no menu;
   - cada teste cria e apaga o que usa. Os passos que hoje são roteiros soltos viram testes do projeto.
+- **Depois do card:** na página do produto, o que se toca ou escolhe antes de ela ficar pronta passou a valer. "Adicionar" recarregava a página sem pôr o item, e o tamanho marcado cedo aparecia na tela sem entrar no preço nem no pedido (`tests/e2e/toque-cedo.spec.ts`).
 
 ### 6. Publicação, com o dono
 
