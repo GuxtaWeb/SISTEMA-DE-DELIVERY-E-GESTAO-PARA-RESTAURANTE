@@ -101,6 +101,32 @@ test("os oito indicadores e a conta como no papel", async () => {
   expect(html).not.toMatch(/lucro/i);
 });
 
+test("toda contagem de mil para cima tem ponto", async () => {
+  const many: FinancialSummary = {
+    ...month,
+    completedOrders: 5678,
+    cancelledOrders: 1234,
+    points: [{ ...month.points[0], orders: 5678 }],
+    payments: [{ method: "pix", orders: 5678, totalCents: 6800 }],
+  };
+  readSummary
+    .mockResolvedValueOnce(many)
+    .mockResolvedValueOnce({ ...many, completedOrders: 9999 });
+  readSales.mockResolvedValue({
+    ...sales,
+    topProducts: [{ name: "X-salada", quantity: 1200, salesCents: 6000 }],
+  });
+  const html = await screen({ periodo: "mes" });
+
+  expect(html).toContain(">-4.321<");
+  // Indicador, comparação, tabela por dia e tabela dos pagamentos.
+  expect(html.match(/>5\.678</g)).toHaveLength(4);
+  expect(html.match(/>1\.234</g)).toHaveLength(3);
+  expect(html).toContain("1.200 vendidos");
+  expect(html).toContain(">1.200<");
+  expect(html).not.toMatch(/>-?(?:5678|1234|9999|4321|1200)\b/);
+});
+
 test("lê o período e o anterior, e diz as datas dos dois", async () => {
   const html = await screen({ periodo: "mes", por: "semana" });
 

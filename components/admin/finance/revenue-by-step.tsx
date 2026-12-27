@@ -3,6 +3,7 @@ import { SalesChartSlot } from "@/components/admin/dashboard/sales-chart-slot";
 import { financeReport } from "@/lib/calculations/finance";
 import { formatBRL } from "@/lib/calculations/money";
 import { crossesYear, stepLabel } from "@/lib/panel/dashboard-text";
+import { countText } from "@/lib/utils/count";
 import type { FinancialSummary, FinanceStep } from "@/types/finance";
 import { ChartCard } from "./chart-card";
 import { NumbersTable } from "./numbers-table";
@@ -59,7 +60,7 @@ export function RevenueByStep({
         columns={[column, "Pedidos", "Bruto", "Descontos", "Receita"]}
         rows={rows.map((row) => [
           stepLabel(row.at, step, hasYear),
-          row.orders,
+          countText(row.orders),
           formatBRL(row.grossCents),
           formatBRL(row.discountCents),
           formatBRL(row.salesCents),

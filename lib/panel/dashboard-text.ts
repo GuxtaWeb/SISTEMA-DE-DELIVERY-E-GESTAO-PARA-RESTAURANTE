@@ -1,3 +1,4 @@
+import { countText } from "@/lib/utils/count";
 import type { FinanceStep } from "@/types/finance";
 import type { SalesSummary } from "@/types/sales";
 
@@ -25,7 +26,7 @@ export function stepLabel(
 }
 
 export const soldText = (quantity: number) =>
-  quantity === 1 ? "1 vendido" : `${quantity} vendidos`;
+  quantity === 1 ? "1 vendido" : `${countText(quantity)} vendidos`;
 
 const compact = new Intl.NumberFormat("pt-BR", {
   style: "currency",

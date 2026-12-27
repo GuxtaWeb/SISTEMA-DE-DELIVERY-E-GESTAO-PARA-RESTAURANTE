@@ -53,10 +53,15 @@ const pageFiles = import.meta.glob<{ default: Call }>(
 const nowhere = "00000000-0000-4000-8000-000000000000";
 const calls: [name: string, call: () => unknown][] = [];
 
-/** O banco inteiro do restaurante, para ver que nada mudou. */
-const snapshot = () =>
-  sql(`select md5(string_agg(query_to_xml(format('select * from public.%I t order by t::text', tablename), true, false, '')::text, '' order by tablename))
-    from pg_tables where schemaname = 'public' and tablename not in ('profiles', 'rate_limits');`);
+/**
+ * O banco inteiro do restaurante, tabela a tabela, para ver que nada mudou. Vê
+ * também o que outro programa gravar enquanto o teste roda: a falha diz onde.
+ */
+const snapshot = (): Record<string, string> =>
+  JSON.parse(
+    sql(`select json_object_agg(tablename, md5(query_to_xml(format('select * from public.%I t order by t::text', tablename), true, false, '')::text))
+      from pg_tables where schemaname = 'public' and tablename not in ('profiles', 'rate_limits');`),
+  );
 
 async function cookiesOf(client: Awaited<ReturnType<typeof createAccount>>) {
   const { data } = await client.auth.getSession();
@@ -167,7 +172,7 @@ describe("quem não é administrador", () => {
       Object.fromEntries(calls.map(([name]) => [name, "recusada"])),
     );
 
-    expect(snapshot()).toBe(was);
+    expect(snapshot()).toEqual(was);
     expect(updateTag).not.toHaveBeenCalled();
   }, 120_000);
 });
@@ -181,5 +186,5 @@ test("controle: as mesmas chamadas do administrador não são recusadas", async 
   );
 
   expect(refused).toEqual([]);
-  expect(snapshot()).toBe(was);
+  expect(snapshot()).toEqual(was);
 }, 120_000);

@@ -13,7 +13,11 @@ test.each([
 });
 
 test("quantos saíram, no singular e no plural", () => {
-  expect([1, 3].map(soldText)).toEqual(["1 vendido", "3 vendidos"]);
+  expect([1, 3, 1234].map(soldText)).toEqual([
+    "1 vendido",
+    "3 vendidos",
+    "1.234 vendidos",
+  ]);
 });
 
 test.each([

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { formatBRL } from "@/lib/calculations/money";
 import { crossesYear, soldText, stepLabel } from "@/lib/panel/dashboard-text";
+import { countText } from "@/lib/utils/count";
 import type { SalesSummary } from "@/types/sales";
 import { cardStyle, FigureCard, gridStyle } from "./figure-card";
 import { figureStyle } from "./money-value";
@@ -36,7 +37,7 @@ export function PeriodNumbers({
           <p className={figureStyle}>{formatBRL(salesCents)}</p>
         </FigureCard>
         <FigureCard label="Pedidos concluídos">
-          <p className={figureStyle}>{orders}</p>
+          <p className={figureStyle}>{countText(orders)}</p>
         </FigureCard>
         <FigureCard label="Ticket médio">
           <p className={figureStyle}>
@@ -105,7 +106,7 @@ export function PeriodNumbers({
                       <th scope="row" className={`${cell} font-normal`}>
                         {stepLabel(point.at, step, hasYear)}
                       </th>
-                      <td className={cell}>{point.orders}</td>
+                      <td className={cell}>{countText(point.orders)}</td>
                       <td className={cell}>{formatBRL(point.salesCents)}</td>
                     </tr>
                   ))}
