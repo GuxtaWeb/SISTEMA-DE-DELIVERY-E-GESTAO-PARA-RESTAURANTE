@@ -86,21 +86,21 @@ São quatro, e **todas ficam marcadas só em Production**, que é o site de verd
 | `NEXT_PUBLIC_SITE_URL` | O endereço da loja, com `https://` e sem barra no fim | **Config** |
 
 - As duas chaves ficam no Supabase, em **Project Settings** > **API Keys**. O endereço aparece no botão **Connect**, no alto do projeto.
-- **A chave `sb_secret_` abre o banco inteiro.** Copie direto do Supabase para a Vercel. Nunca por mensagem, e-mail, foto ou arquivo do projeto: o repositório é público.
+- **A chave `sb_secret_` abre o banco inteiro.** Copie direto do Supabase para a Vercel, com o **botão de copiar** ao lado de cada chave: a tela mostra a chave cortada, e selecionar com o mouse copia só um pedaço. Nunca por mensagem, e-mail, foto ou arquivo do projeto: o repositório é público.
 - **`NEXT_PUBLIC_SITE_URL` fica para a [parte 9](#9-ligar-o-domínio).** Sem ela, a loja usa sozinha o endereço que a Vercel der.
 
 **Por que só em Production?** A Vercel monta um endereço de teste para cada ramo. Ele nunca pode usar o banco de verdade: um pedido de teste cairia na cozinha. Sem as variáveis, ele mostra a loja de demonstração. Se alguém marcar o endereço e a chave publicável em **Preview** por engano, a publicação de teste falha de propósito e diz o motivo.
 
 ## 4. Criar o projeto na Vercel
 
-> **A primeira publicação já é a do site de verdade**, mesmo que falhe. Por isso as variáveis entram antes de apertar **Deploy**. ([documentação](https://vercel.com/docs/deployments/environments))
+> **A primeira publicação já é a do site de verdade**, mesmo que falhe. Por isso as variáveis entram antes de apertar **Deploy** (ou **Create Project**). ([documentação](https://vercel.com/docs/deployments/environments))
 
 1. Crie a conta em [vercel.com/signup](https://vercel.com/signup), entrando com o GitHub.
 2. Abra [vercel.com/new](https://vercel.com/new). Na lista, ache o repositório e toque em **Import**.
    - Não apareceu? Toque em **Adjust GitHub App Permissions** ou **Configure GitHub App**, libere **só** este repositório e salve. ([documentação](https://vercel.com/docs/git/vercel-for-github#missing-git-repository))
 3. Confira que o tipo do projeto é **Next.js**. Não mude os comandos de montagem.
 4. Abra **Environment Variables** e preencha as três variáveis do Supabase, **só em Production**. Se a tela não deixar escolher o ambiente ou o tipo, preencha assim mesmo e acerte no passo 2 da parte 5.
-5. Toque em **Deploy** e espere alguns minutos.
+5. Toque em **Deploy** ou **Create Project**, o que aparecer, e espere alguns minutos. A Vercel pode pedir um código, que chega por e-mail.
 
 **Deu erro?** Abra a publicação e leia o fim do registro (**Build Logs**):
 
@@ -147,7 +147,7 @@ Sem ele, um programa pode chamar a loja sem parar e gastar o seu plano. A regra 
    - resposta: **Too Many Requests (429)**.
 6. Toque em **Save Rule**, depois em **Review Changes** e **Publish**. Sem o **Publish**, a regra não vale.
 
-O [passo a passo](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) e o [preço](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing) estão na documentação. No **Pro**, São Paulo custa cerca de US$ 0,80 por milhão de chamadas que passam pela regra. As barradas não são cobradas.
+O [passo a passo](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) e o [preço](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing) estão na documentação. O plano gratuito aceita uma regra dessas por projeto, com 1 milhão de chamadas incluídas. No **Pro**, São Paulo custa cerca de US$ 0,80 por milhão de chamadas que passam pela regra. As barradas não são cobradas.
 
 ## 7. Conferir
 
