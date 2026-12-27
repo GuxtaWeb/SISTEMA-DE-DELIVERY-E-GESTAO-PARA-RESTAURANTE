@@ -6,6 +6,9 @@ import { photoBaseUrl } from "./lib/supabase/storage";
 
 const supabase = getSupabaseEnv();
 
+// Só para `check:bundle` e `e2e`, que fazem o build sem trocar o `.next` de quem está no ar.
+const sideBuildDir = process.env.BUILD_DIST_DIR;
+
 const nextConfig: NextConfig = {
   // Páginas prontas com partes dinâmicas em <Suspense>. Ver docs/decisoes.md, item 8.
   cacheComponents: true,
@@ -16,8 +19,11 @@ const nextConfig: NextConfig = {
       supabase?.url ?? null,
       process.env.NODE_ENV === "development",
     ),
-  // Só para `npm run check:bundle`, que faz o build sem trocar o `.next` de quem está no ar.
-  ...(process.env.BUILD_DIST_DIR && { distDir: process.env.BUILD_DIST_DIR }),
+  // Os tipos quem confere é o `npm run typecheck`.
+  ...(sideBuildDir && {
+    distDir: sideBuildDir,
+    typescript: { ignoreBuildErrors: true },
+  }),
   // Com banco, o Next otimiza só as fotos do Storage dele.
   ...(supabase && {
     images: {
@@ -31,6 +37,8 @@ const nextConfig: NextConfig = {
     // Atualizações de segurança são vistas com `npm audit`, não por lembretes
     // que o Next.js escreveria no projeto.
     agentUpgrade: false,
+    // Um processo por núcleo esgota a memória de um computador comum, ao lado do banco.
+    ...(sideBuildDir && { cpus: 2 }),
   },
   // O `next dev` escreveria no terminal os argumentos de cada ação: um objeto sai com nome
   // e telefone. A senha da entrada, em FormData, sai como `{}`.
