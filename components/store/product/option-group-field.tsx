@@ -95,6 +95,7 @@ function SizeTiles({
           <input
             type="radio"
             name={name}
+            data-option={option.id}
             checked={quantityOf(chosen, option.id) > 0}
             disabled={!option.isAvailable}
             onChange={() => onChoose(option, 1)}
@@ -127,6 +128,7 @@ function RadioRows({
         <RadioRow
           key={option.id}
           name={name}
+          optionId={option.id}
           isChecked={option.id === picked?.id}
           isDisabled={!option.isAvailable}
           onSelect={() => onChoose(option, 1)}
@@ -150,6 +152,8 @@ function RadioRows({
 
 type RadioRowProps = {
   name: string;
+  /** Sem ela, é a saída: "Não quero". */
+  optionId?: string;
   isChecked: boolean;
   isDisabled?: boolean;
   onSelect: () => void;
@@ -158,6 +162,7 @@ type RadioRowProps = {
 
 function RadioRow({
   name,
+  optionId,
   isChecked,
   isDisabled = false,
   onSelect,
@@ -169,6 +174,7 @@ function RadioRow({
         <input
           type="radio"
           name={name}
+          data-option={optionId}
           checked={isChecked}
           disabled={isDisabled}
           onChange={onSelect}
@@ -237,6 +243,7 @@ function RemovalChips({ group, chosen, onChoose }: Props) {
         >
           <input
             type="checkbox"
+            data-option={option.id}
             checked={quantityOf(chosen, option.id) > 0}
             disabled={!option.isAvailable}
             onChange={(event) => onChoose(option, event.target.checked ? 1 : 0)}

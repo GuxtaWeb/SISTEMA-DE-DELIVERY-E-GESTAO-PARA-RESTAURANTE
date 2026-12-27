@@ -4,6 +4,7 @@ import {
   canQuickAdd,
   initialSelection,
   keepAvailable,
+  matchMarks,
   missingInGroup,
   selectionFits,
   setOptionQuantity,
@@ -158,4 +159,26 @@ test("keepAvailable guarda da escolha antiga só o que o cardápio ainda aceita"
     pick("morango", 2),
     pick("tomate"),
   ]);
+});
+
+describe("matchMarks", () => {
+  const groups = [size, removals];
+  const small = [{ optionId: "p", quantity: 1 }];
+
+  test("troca o tamanho pelo que está marcado", () => {
+    expect(
+      matchMarks(groups, small, [
+        { optionId: "p", isMarked: false },
+        { optionId: "g", isMarked: true },
+      ]),
+    ).toEqual([{ optionId: "g", quantity: 1 }]);
+  });
+
+  test("sem diferença, nada muda", () => {
+    expect(matchMarks(groups, small, [{ optionId: "p", isMarked: true }])).toBe(small);
+  });
+
+  test("ignora a opção que não é deste produto", () => {
+    expect(matchMarks(groups, small, [{ optionId: "outra", isMarked: true }])).toBe(small);
+  });
 });

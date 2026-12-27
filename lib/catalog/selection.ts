@@ -60,6 +60,22 @@ export function initialSelection(groups: OptionGroup[]): ChosenOption[] {
     });
 }
 
+/** O que está marcado na tela passa a valer na escolha. */
+export function matchMarks(
+  groups: OptionGroup[],
+  chosen: ChosenOption[],
+  marks: { optionId: string; isMarked: boolean }[],
+): ChosenOption[] {
+  return marks.reduce((current, { optionId, isMarked }) => {
+    const group = groups.find((candidate) =>
+      belongsTo(candidate, { optionId, quantity: 1 }),
+    );
+    return group && isMarked !== quantityOf(current, optionId) > 0
+      ? setOptionQuantity(group, current, optionId, isMarked ? 1 : 0)
+      : current;
+  }, chosen);
+}
+
 /** Uma escolha antiga, sem o que saiu do cardápio nem passar dos limites. */
 export function keepAvailable(
   groups: OptionGroup[],
