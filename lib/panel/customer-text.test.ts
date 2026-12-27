@@ -27,6 +27,8 @@ test.each([
   [1, "x", 1, "1 cliente achado"],
   [3, "x", 1, "3 clientes achados"],
   [45, "", 2, "45 clientes, página 2 de 3"],
+  [1234, "", 1, "1.234 clientes, página 1 de 62"],
+  [20020, "x", 1001, "20.020 clientes achados, página 1.001 de 1.001"],
 ])("total %i, busca %j, página %i", (total, search, page, text) => {
   expect(foundText(total, search, page)).toBe(text);
 });

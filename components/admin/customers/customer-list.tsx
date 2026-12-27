@@ -21,6 +21,7 @@ import {
   pageCount,
 } from "@/lib/panel/customer-text";
 import { loadCustomers } from "@/lib/panel/load-customers";
+import { countText } from "@/lib/utils/count";
 import { goToLogin } from "@/lib/utils/panel-exit";
 import { formatPhone } from "@/lib/utils/phone";
 import { SEARCH_MAX } from "@/lib/validations/customers";
@@ -163,7 +164,7 @@ export function CustomerList({ initial }: { initial: Customers }) {
                 Anterior
               </PageButton>
               <span>
-                Página {shown.page} de {pages}
+                Página {countText(shown.page)} de {countText(pages)}
               </span>
               <PageButton
                 isOff={isLoading || shown.page >= pages}

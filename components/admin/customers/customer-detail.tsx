@@ -10,6 +10,7 @@ import {
   formatDay,
   pageCount,
 } from "@/lib/panel/customer-text";
+import { countText } from "@/lib/utils/count";
 import { formatPhone, whatsappUrl } from "@/lib/utils/phone";
 import type { CustomerDetail as Customer } from "@/types/customer";
 
@@ -66,7 +67,7 @@ export function CustomerDetail({
       </div>
 
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-2">
-        <Figure label="Pedidos">{customer.orders}</Figure>
+        <Figure label="Pedidos">{countText(customer.orders)}</Figure>
         <Figure label="Total gasto" note="só pedidos concluídos">
           {formatBRL(customer.spentCents)}
         </Figure>
@@ -159,7 +160,7 @@ export function CustomerDetail({
               Anterior
             </PageLink>
             <span>
-              Página {page} de {pages}
+              Página {countText(page)} de {countText(pages)}
             </span>
             <PageLink
               href={pageHref(Math.min(pages, page + 1))}

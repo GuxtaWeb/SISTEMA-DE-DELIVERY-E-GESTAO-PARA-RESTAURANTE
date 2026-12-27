@@ -27,8 +27,9 @@ export function foundText(total: number, search: string, page: number): string {
   const noun = total === 1 ? "cliente" : "clientes";
   const found = search ? (total === 1 ? " achado" : " achados") : "";
   const pages = pageCount(total);
-  const where = pages > 1 ? `, página ${page} de ${pages}` : "";
-  return `${total} ${noun}${found}${where}`;
+  const where =
+    pages > 1 ? `, página ${countText(page)} de ${countText(pages)}` : "";
+  return `${countText(total)} ${noun}${found}${where}`;
 }
 
 export function addressText(address: Address): string {
