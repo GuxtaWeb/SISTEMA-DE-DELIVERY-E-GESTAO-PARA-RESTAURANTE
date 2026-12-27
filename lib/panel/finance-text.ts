@@ -36,7 +36,7 @@ export function changeText(current: Cents, previous: Cents): string {
 }
 
 /** O dia já é local: cortado, sem passar por `Date`. */
-const dayText = (day: string) => day.split("-").reverse().join("/");
+export const dayText = (day: string) => day.split("-").reverse().join("/");
 
 export const rangeText = ({ from, to }: DayRange) =>
   from === to ? dayText(from) : `${dayText(from)} a ${dayText(to)}`;

@@ -31,3 +31,22 @@ export type FinancialSummary = FinanceSums & {
   payments: { method: PaymentMethod; orders: number; totalCents: Cents }[];
   categories: { category: ExpenseCategory; amountCents: Cents }[];
 };
+
+export type Expense = {
+  id: string;
+  name: string;
+  category: ExpenseCategory;
+  amountCents: Cents;
+  /** O dia do gasto, "AAAA-MM-DD". */
+  spentOn: string;
+  description: string | null;
+};
+
+/** Como o formulário a guarda. No valor, NaN é o que não deu para entender. */
+export type ExpenseForm = {
+  name: string;
+  category: ExpenseCategory | null;
+  amountCents: Cents | null;
+  spentOn: string;
+  description: string;
+};

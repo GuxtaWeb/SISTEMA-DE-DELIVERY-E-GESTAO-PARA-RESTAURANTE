@@ -3,6 +3,8 @@
 // Enviada e sem resposta, vence: quem volta no dia seguinte quer outro pedido, e não ser
 // levado ao antigo.
 
+import { randomId } from "@/lib/utils/random-id";
+
 export type AttemptStorage = {
   read: () => string | null;
   write: (value: string) => void;
@@ -14,17 +16,6 @@ const LIFETIME_MS = 4 * 3_600_000;
 
 /** A chave e, depois de enviada, quando ela vence. */
 const STORED = /^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?: (\d+))?$/i;
-
-/** `crypto.randomUUID` não existe em http, como ao testar no celular pela rede. */
-function randomKey(): string {
-  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (digit) =>
-    (
-      Number(digit) ^
-      (crypto.getRandomValues(new Uint8Array(1))[0] &
-        (15 >> (Number(digit) / 4)))
-    ).toString(16),
-  );
-}
 
 export function createAttempt(storage: AttemptStorage) {
   let memory: string | null = null;
@@ -65,7 +56,7 @@ export function createAttempt(storage: AttemptStorage) {
     getKey(): string {
       const found = loadValid();
       if (found) return found.key;
-      const fresh = randomKey();
+      const fresh = randomId();
       save(fresh);
       return fresh;
     },
