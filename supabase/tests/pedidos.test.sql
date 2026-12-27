@@ -2,7 +2,7 @@
 -- apagamentos e hit_rate_limit.
 begin;
 
-select plan(490);
+select plan(488);
 
 -- Atalho: recusa por um check, conferindo o nome dele.
 create function pg_temp.refuses(stmt text, tbl text, constraint_name text, description text) returns text
@@ -52,14 +52,15 @@ select results_eq(
     ('order_items', 'id uuid, order_id uuid, product_id uuid?, name text, unit_price_cents integer, '
       'unit_discount_cents integer, quantity integer, note text?, created_at timestamp with time zone'),
     ('orders', 'id uuid, number integer, public_token uuid, idempotency_key uuid, customer_id uuid?, '
-      'delivery_zone_id uuid?, customer_name text, customer_phone text, delivery_zone_name text?, address_cep text?, '
+      'delivery_zone_id uuid?, customer_name text?, customer_phone text?, delivery_zone_name text?, address_cep text?, '
       'address_street text?, address_number text?, address_neighborhood text?, address_complement text?, '
       'address_reference text?, fulfillment order_fulfillment, subtotal_cents integer, discount_cents integer, '
       'delivery_fee_cents integer, total_cents integer, payment_method payment_method, payment_status payment_status, '
       'change_for_cents integer?, status order_status, confirmed_at timestamp with time zone?, '
       'preparing_at timestamp with time zone?, ready_at timestamp with time zone?, out_at timestamp with time zone?, '
       'completed_at timestamp with time zone?, cancelled_at timestamp with time zone?, '
-      'scheduled_for timestamp with time zone?, created_at timestamp with time zone'),
+      'scheduled_for timestamp with time zone?, created_at timestamp with time zone, '
+      'personal_data_erased_at timestamp with time zone?'),
     ('rate_limits', 'key text, window_start timestamp with time zone, hits integer, created_at timestamp with time zone') $$,
   'colunas, tipos e obrigatoriedade como no plano'
 );

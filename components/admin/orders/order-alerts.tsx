@@ -3,6 +3,7 @@
 import { BellRing, WifiOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatBRL } from "@/lib/calculations/money";
+import { customerText } from "@/lib/orders/customer";
 import { CONTENT_ID } from "@/components/admin/shell/content-id";
 import type { AdminOrder } from "@/types/order";
 import { useOrdersIfAny } from "./orders-source";
@@ -129,7 +130,7 @@ function ArrivalText({ orders }: { orders: AdminOrder[] }) {
         <>
           <span className="block">Pedido novo: {number}</span>
           <span className="flex gap-x-2 text-base font-semibold">
-            <span className="truncate">{customerName}</span>
+            <span className="truncate">{customerText(customerName)}</span>
             <span className="shrink-0 tabular-nums">
               {formatBRL(totalCents)}
             </span>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import wrap from "@/components/ui/wrap.module.css";
 import { formatBRL } from "@/lib/calculations/money";
 import { describeAddress } from "@/lib/checkout/address-text";
+import { customerText } from "@/lib/orders/customer";
 import { viewOf } from "@/lib/orders/list";
 import {
   changeToTakeCents,
@@ -100,15 +101,17 @@ export function OrderDetail({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4">
         <p className="min-w-0 text-lg font-semibold wrap-anywhere">
-          {order.customerName}
+          {customerText(order.customerName)}
         </p>
-        <a
-          href={`tel:+55${order.customerPhone}`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-md font-semibold tabular-nums underline underline-offset-4 focus-visible:outline-2"
-        >
-          <Phone className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          {maskPhone(order.customerPhone)}
-        </a>
+        {order.customerPhone !== null && (
+          <a
+            href={`tel:+55${order.customerPhone}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md font-semibold tabular-nums underline underline-offset-4 focus-visible:outline-2"
+          >
+            <Phone className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            {maskPhone(order.customerPhone)}
+          </a>
+        )}
       </div>
 
       <ul aria-label="Itens" className="mt-3 border-t-2 border-foreground">
@@ -120,9 +123,12 @@ export function OrderDetail({
       <Section
         title={order.fulfillment === "delivery" ? "Entrega" : "Retirada"}
       >
-        {order.address ? (
+        {order.fulfillment === "delivery" ? (
           <address className="text-lg not-italic wrap-anywhere">
-            {describeAddress(order.address).map((line) => (
+            {(order.address
+              ? describeAddress(order.address)
+              : ["Endereço apagado"]
+            ).map((line) => (
               <span key={line} className="block">
                 {line}
               </span>

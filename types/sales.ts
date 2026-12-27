@@ -25,7 +25,8 @@ export type SalesSummary = {
 export type RecentSale = {
   id: string;
   number: number;
-  customerName: string;
+  /** Null quando os dados pessoais foram apagados. */
+  customerName: string | null;
   fulfillment: OrderFulfillment;
   /** O que o cliente pagou, com a entrega. */
   totalCents: Cents;

@@ -195,5 +195,14 @@ export function sampleOrders(): AdminOrder[] {
       status: "cancelled",
       customerName: "Fran (exemplo)",
     }),
+    // Dados pessoais apagados a pedido do cliente.
+    makeOrder(130, {
+      minutesAgo: 1700,
+      status: "completed",
+      customerName: null,
+      customerPhone: null,
+      address: null,
+      paymentStatus: "paid",
+    }),
   ];
 }

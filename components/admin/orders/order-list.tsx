@@ -1,6 +1,7 @@
 import { Bike, CalendarClock, ShoppingBag } from "lucide-react";
 import { useId } from "react";
 import { formatBRL } from "@/lib/calculations/money";
+import { customerText } from "@/lib/orders/customer";
 import { groupOrders, viewOf, type OrderView } from "@/lib/orders/list";
 import { paymentText } from "@/lib/orders/payment";
 import { statusText } from "@/lib/orders/status";
@@ -113,7 +114,7 @@ function OrderRow({
         </span>
       </span>
       <span className="line-clamp-1 font-semibold wrap-anywhere">
-        {order.customerName}
+        {customerText(order.customerName)}
       </span>
       <span className="truncate">
         {order.items

@@ -9,6 +9,7 @@ import {
   watch,
   type Arrivals,
 } from "@/lib/orders/arrivals";
+import { customerText } from "@/lib/orders/customer";
 import { announce } from "@/lib/utils/announce";
 import type { AdminOrder } from "@/types/order";
 import { playArrival } from "./sound";
@@ -64,5 +65,5 @@ export function useArrivals(
 export function describeArrivals(orders: AdminOrder[]): string {
   if (orders.length > 1) return `${orders.length} pedidos novos`;
   const [{ number, customerName, totalCents }] = orders;
-  return `Pedido novo: ${number}, ${customerName}, ${formatBRL(totalCents)}`;
+  return `Pedido novo: ${number}, ${customerText(customerName)}, ${formatBRL(totalCents)}`;
 }

@@ -26,6 +26,7 @@ export type OrderRow = Omit<
   | "idempotency_key"
   | "customer_id"
   | "delivery_zone_id"
+  | "personal_data_erased_at"
 > & { order_items: ItemRow[] };
 
 /** Sem coluna de ordem: o `created_at` avança a cada linha; o id só desempata. */
@@ -65,7 +66,7 @@ export function toAdminOrder(row: OrderRow): AdminOrder {
 }
 
 function toAddress(row: OrderRow): AdminOrder["address"] {
-  if (row.fulfillment === "pickup") return null;
+  if (row.fulfillment === "pickup" || row.customer_name === null) return null;
   return {
     cep: row.address_cep ?? "",
     street: row.address_street ?? "",
