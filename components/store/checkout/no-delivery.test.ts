@@ -51,6 +51,8 @@ test("com região e retirada, as duas escolhas e o endereço", () => {
   expect(html).toContain('value="delivery"');
   expect(html).toContain('value="pickup"');
   expect(html).toContain('name="street"');
+  // Onde se pede o nome e o telefone, o caminho para saber o que é feito deles.
+  expect(html).toContain('href="/privacidade"');
 });
 
 test("só com retirada, não oferece entrega nem pede endereço", () => {

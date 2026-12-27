@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { useFormContext } from "react-hook-form";
 import { Field } from "@/components/ui/field";
+import { PRIVACY_PATH } from "@/config/privacy";
 import { applyMask } from "@/lib/utils/apply-mask";
 import { maskPhone } from "@/lib/utils/masks";
 import { maxLengths } from "@/lib/validations/checkout";
@@ -38,6 +40,15 @@ export function CustomerStep() {
           }}
         />
       </div>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Usamos seus dados para preparar e entregar o pedido.{" "}
+        <Link
+          href={PRIVACY_PATH}
+          className="inline-flex min-h-12 items-center text-foreground underline underline-offset-4"
+        >
+          Política de privacidade
+        </Link>
+      </p>
     </CheckoutStep>
   );
 }

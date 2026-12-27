@@ -19,12 +19,13 @@ vi.mock("./address-reader", () => ({ AddressReader: () => null }));
 
 const emptyCatalog = { categories: [], products: [] };
 
-test("rodapé sem categorias não mostra a coluna do cardápio", () => {
+test("rodapé sem categorias leva à privacidade e não mostra a coluna do cardápio", () => {
   const html = renderToString(
     createElement(SiteFooter, { restaurant: demoRestaurant, categories: [] }),
   );
 
   expect(html).toContain('aria-label="Loja"');
+  expect(html).toContain('href="/privacidade"');
   expect(html).not.toContain('aria-label="Cardápio"');
 });
 
