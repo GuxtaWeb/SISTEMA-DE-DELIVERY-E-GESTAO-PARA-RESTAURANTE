@@ -136,7 +136,7 @@ Indicadores, despesas, gráficos, relatórios e exportação. Os cards estão em
 
 **Pronto quando:** os totais batem com um exemplo conferido à mão; o CSV abre no Excel em português com acentos e vírgulas certos.
 
-**Situação:** pronta em 26 de dezembro de 2026, no banco local e com a tabela no Supabase de verdade. Os totais batem com um mês somado à mão. Falta a conferência no Excel de verdade.
+**Situação:** pronta em 26 de dezembro de 2026, no banco local e com a tabela no Supabase de verdade. Os totais batem com um mês somado à mão, e o dono conferiu os arquivos no Excel.
 
 ### Fase 7: testes e publicação
 

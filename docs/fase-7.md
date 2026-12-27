@@ -90,7 +90,7 @@ Ordem: cadastrar, publicar no endereço da Vercel, provar, ligar o domínio e s�
   - um Pix de valor baixo pago com um aplicativo de banco;
   - Android, iPhone e o aparelho da cozinha, com o som do pedido novo; leitor de tela nas telas de comprar;
   - a imagem de compartilhamento aparece no WhatsApp;
-  - um arquivo grande do financeiro baixa inteiro, e os três abrem no Excel;
+  - um arquivo grande do financeiro baixa inteiro;
   - o domínio funciona com cadeado, e a versão anterior foi trazida de volta uma vez, para provar que dá.
 
 ### 7. Documentos

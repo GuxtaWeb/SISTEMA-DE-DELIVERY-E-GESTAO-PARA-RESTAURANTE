@@ -2,7 +2,7 @@
 
 O dono vê quanto vendeu, quanto gastou e o que sobrou, compara com outro período e leva os números para o Excel. São oito cards, todos no banco local.
 
-**Situação:** pronta em 26 de dezembro de 2026, com a migration `financeiro` já no Supabase de verdade. Os totais batem com um mês somado à mão. Falta abrir os três arquivos no Excel de verdade ([seção 5](#5-o-que-fica-para-as-próximas-fases)).
+**Situação:** pronta em 26 de dezembro de 2026, com a migration `financeiro` já no Supabase de verdade. Os totais batem com um mês somado à mão. Os três arquivos foram abertos pelo dono no Excel e conferem. O que fica está na [seção 5](#5-o-que-fica-para-as-próximas-fases).
 
 **Pronto quando:** os totais batem com um exemplo conferido à mão; o CSV abre no Excel em português com acentos e vírgulas certos.
 
@@ -213,10 +213,6 @@ Uma linha por pedido ou despesa, do mais antigo ao mais novo, sem linha de total
 | Três arquivos, e não um só | Cada um vira uma tabela limpa no Excel | Três toques para baixar tudo |
 
 ## 5. O que fica para as próximas fases
-
-**Para fechar esta fase, com o dono**
-
-- Abrir os três arquivos no Excel em português. O conteúdo já bate com as somas feitas à mão, mas nenhum outro programa prova o que o Excel faz com ele.
 
 **Limites conhecidos**
 

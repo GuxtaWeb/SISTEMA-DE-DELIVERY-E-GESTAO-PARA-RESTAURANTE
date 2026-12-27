@@ -11,7 +11,7 @@ O projeto é construído em sete fases.
 - **Fase 3, pronta:** banco de dados, permissões, fotos, entrada do administrador e a loja lendo do banco.
 - **Fase 4, pronta:** o checkout grava o pedido, o painel o recebe na hora, e o cliente acompanha pelo link, com Pix e agendamento.
 - **Fase 5, pronta:** o restaurante cadastra e configura tudo sozinho pelo painel, do primeiro acesso ao primeiro pedido.
-- **Fase 6, pronta:** despesas, indicadores, comparação de períodos, gráficos e arquivos para o Excel. Falta abrir os arquivos no Excel de verdade.
+- **Fase 6, pronta:** despesas, indicadores, comparação de períodos, gráficos e arquivos para o Excel.
 - **Fase 7, a próxima:** testes de ponta a ponta, revisão de segurança e publicação.
 
 As tabelas e funções de todas as fases estão no projeto de verdade do Supabase, ainda sem cardápio. Os pedidos e o tempo real foram provados só no banco local, e a loja ainda não está publicada.
