@@ -3,6 +3,7 @@ import {
   addressText,
   foundText,
   formatDay,
+  openOrdersText,
   orderCountText,
   pageCount,
 } from "./customer-text";
@@ -51,4 +52,11 @@ test("o endereço por extenso, com e sem o que é opcional", () => {
   expect(
     addressText({ ...address, complement: "apto 2", reference: "a igreja" }),
   ).toBe("Praça da Sé, 1, apto 2, Sé, CEP 01001-000. Referência: a igreja");
+});
+
+test("a recusa diz quais pedidos ainda estão em andamento", () => {
+  expect(openOrdersText([12])).toBe(
+    "O pedido 12 está em andamento. Conclua ou cancele esse pedido antes de apagar.",
+  );
+  expect(openOrdersText([12, 15, 18])).toContain("Os pedidos 12, 15 e 18 estão");
 });

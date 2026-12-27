@@ -1,9 +1,20 @@
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { CustomerDetail as Customer } from "@/types/customer";
 import { CustomerDetail } from "./customer-detail";
 import { CustomerList } from "./customer-list";
+
+vi.mock("@/app/admin/(painel)/clientes/actions", () => ({}));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({}),
+}));
+// Fechado, o diálogo não vai ao HTML: aqui se lê o que ele diz.
+vi.mock("@/components/ui/confirm-dialog", () => ({
+  ConfirmDialog: (props: { title: string; children: ReactNode }) =>
+    createElement("div", null, props.title, props.children),
+}));
 
 const timeZone = "America/Sao_Paulo";
 const at = "2026-12-24T15:00:00Z";
@@ -103,4 +114,17 @@ test("página além do fim leva de volta ao começo", () => {
 
   expect(html).toContain("Não há pedidos nesta página.");
   expect(html).toContain(`href="/admin/clientes/${customer.id}"`);
+});
+
+test("apagar os dados diz o que some e o que fica", () => {
+  const html = detail().replaceAll(/<\/?strong>/g, "");
+
+  expect(html).toContain("Apagar os dados de Ana Souza?");
+  expect(html).toContain(
+    "Some: o nome, o telefone, os endereços e as observações escritas nos pedidos.",
+  );
+  expect(html).toContain("Fica: 25 pedidos, com itens, valores e datas");
+  expect(html).toContain("O financeiro não muda.");
+  expect(html).toContain("Não dá para desfazer.");
+  expect(detail({ ordersTotal: 1 })).toContain("sem dizer de quem era.");
 });

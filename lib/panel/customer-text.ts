@@ -40,3 +40,14 @@ export function addressText(address: Address): string {
   const full = `${line}, CEP ${maskCep(address.cep)}`;
   return reference ? `${full}. Referência: ${reference}` : full;
 }
+
+export const ERASE_NO_ANSWER =
+  "A resposta não chegou, e não deu para saber se os dados foram apagados. Confira a internet e tente de novo.";
+
+/** Por que o banco recusou apagar os dados: há pedido que ainda precisa deles. */
+export function openOrdersText(numbers: number[]): string {
+  const list = new Intl.ListFormat("pt-BR").format(numbers.map(String));
+  return numbers.length === 1
+    ? `O pedido ${list} está em andamento. Conclua ou cancele esse pedido antes de apagar.`
+    : `Os pedidos ${list} estão em andamento. Conclua ou cancele esses pedidos antes de apagar.`;
+}
