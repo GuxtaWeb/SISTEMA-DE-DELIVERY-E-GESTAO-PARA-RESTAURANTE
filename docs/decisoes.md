@@ -290,3 +290,17 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Decisão.** Texto que o Excel leria como fórmula sai com `'` na frente. Quem monta a linha diz o que é texto e o que é número, então `-12,50` continua somando.
 - **Descartado.** Recusar esses nomes na tela, ou gerar `.xlsx`, que pediria mais uma dependência.
 - **Preço.** O `'` aparece na célula.
+
+## 42. As rotas que só leem têm o limite no firewall
+
+- **Problema.** O cardápio em JSON, o cardápio de agora e o acompanhamento do pedido são públicos. Um programa em repetição ocuparia o servidor e o banco.
+- **Decisão.** Uma regra só no firewall da Vercel: 600 chamadas por minuto, por IP, somando `/api/catalogo`, `/api/catalogo/agora`, `/pedido/[id]/agora` e `/checkout/enviado`. Quem passa disso recebe 429, antes de chegar ao servidor. Um celular acompanhando um pedido chama 2 vezes por minuto, e mais uma a cada mudança de status: mais de 200 celulares na mesma rede cabem com folga. A tela que receber 429 guarda o que já mostrava e tenta de novo. A regra está em [arquitetura.md](arquitetura.md#8-segurança).
+- **Descartado.** Contar no banco, como na entrada e no envio do pedido ([item 13](#13-limite-de-tentativas-no-próprio-banco)). Contar é uma gravação, e ler um pedido é uma consulta por índice: o limite custaria mais do que protege. `/api/catalogo` é página pronta, que hoje sai sem servidor nem banco, e contar obrigaria a montá-la a cada visita.
+- **Preço.** Em São Paulo, US$ 0,80 por milhão de chamadas permitidas no plano Pro; as barradas não são cobradas ([tabela da Vercel](https://vercel.com/docs/pricing/regional-pricing/gru1), vista em 26/12/2026). A regra é criada no painel da Vercel, fora do código: não existe no computador de quem desenvolve, nenhum teste daqui a confere, e ela precisa ser feita na publicação. Um ataque vindo de muitos IPs passa pela regra; dele cuida a proteção contra ataques em massa, que a Vercel já liga em todo projeto.
+
+## 43. A política de conteúdo aceita os scripts da própria página
+
+- **Problema.** A CSP mais estrita dá a cada visita um código sorteado, e só roda o script que o traz. O Next.js só consegue fazer isso montando toda página na hora, e a loja é feita de páginas prontas ([item 8](#8-páginas-prontas-atualizadas-por-etiqueta)).
+- **Decisão.** A CSP sai do `next.config.ts`, igual para todos, com `'unsafe-inline'` em script e estilo. Script, foto, conexão, formulário e moldura só valem da própria loja e do banco dela. Nenhum outro site abre a loja ou o painel dentro dele.
+- **Descartado.** O código sorteado só no painel: seriam duas políticas, e a entrada do painel também é página pronta. O resumo de cada script (SRI): é experimental no Next.js e não cobre os scripts escritos dentro da página.
+- **Preço.** Se um dia um texto malicioso virar HTML, a CSP não impede o script dele de rodar. Impede que ele carregue código de outro site ou mande dados por conexão, foto ou formulário, mas não que leve a pessoa a outro endereço. A primeira defesa continua sendo o React, que escreve todo texto como texto; o código não usa `dangerouslySetInnerHTML`. Serviço novo no navegador, como medição de visitas ou mapa, só funciona depois de entrar em `config/security-headers.ts`.
