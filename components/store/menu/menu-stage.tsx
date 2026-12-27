@@ -64,7 +64,7 @@ export function MenuStage({ topics, active, header, status, children }: Props) {
         <div className="max-w-[54%] sm:max-w-[48%]">
           <h1
             key={active.key}
-            className={`font-display text-[clamp(1.7rem,8vw,2.4rem)]/[1.05] tracking-[-0.012em] sm:text-[clamp(3rem,5.4vw,4.75rem)]/[1.02] ${styles.title}`}
+            className={`font-display text-[clamp(1.7rem,8vw,2.4rem)]/[1.05] tracking-[-0.012em] max-[19rem]:text-[11.5vw] sm:text-[clamp(3rem,5.4vw,4.75rem)]/[1.02] ${styles.title}`}
           >
             <span>{active.title}</span>
           </h1>
