@@ -107,7 +107,7 @@ test("escolha sem foto não deixa a sombra de um prato que não existe", () => {
 test("carrinho vazio só convida ao cardápio que existe", () => {
   const notice = (catalog: typeof demoCatalog) => {
     const props = {
-      nav: storeNav(catalog),
+      nav: storeNav(catalog, demoRestaurant),
       children: createElement(CartNotice, { status: "empty", retry: () => {} }),
     };
     return renderToString(createElement(StoreNavProvider, props));

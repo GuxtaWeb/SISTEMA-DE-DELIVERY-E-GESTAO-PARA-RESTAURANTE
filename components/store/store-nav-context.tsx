@@ -8,7 +8,7 @@ import { plainNav, type StoreNav } from "@/lib/catalog/store-nav";
  * vazio, que também aparecem onde não dá para ler o banco, como na tela de erro.
  * O layout da loja os entrega.
  */
-const StoreNavContext = createContext<StoreNav>(plainNav);
+const StoreNavContext = createContext<StoreNav>(plainNav());
 
 export function StoreNavProvider({
   nav,

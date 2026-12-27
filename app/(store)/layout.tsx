@@ -36,6 +36,7 @@ export default async function StoreLayout({
 }: {
   children: ReactNode;
 }) {
+  // O menu lê a loja também: as duas leituras são a mesma, guardada.
   const [{ isDemo, delivery, acceptsPickup }, storeBrand, nav] =
     await Promise.all([getRestaurant(), getBrand(), readNav()]);
 
@@ -66,11 +67,12 @@ export default async function StoreLayout({
 
 /** Sem o cardápio, quem acompanha um pedido ainda vê a tela dele. */
 async function readNav(): Promise<StoreNav> {
+  const fulfillment = await getRestaurant();
   try {
-    return storeNav(await getCatalog());
+    return storeNav(await getCatalog(), fulfillment);
   } catch (error) {
     unstable_rethrow(error);
     console.error("Não foi possível montar o menu da loja.", error);
-    return plainNav;
+    return plainNav(fulfillment);
   }
 }

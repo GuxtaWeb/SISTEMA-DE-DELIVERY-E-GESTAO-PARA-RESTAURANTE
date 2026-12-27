@@ -25,7 +25,7 @@
  * Quem rola é a moldura, e não a página: a folga de globals.css não vale aqui.
  * O :global é para vencer o anel de foco, e não para sair deste formulário.
  */
-.content :global(:is(input, textarea, button, a, [role="switch"])) {
+.content :global(:is(input, textarea, button, a, label, [role="switch"])) {
   scroll-margin-block: 1rem 7rem;
 }
 

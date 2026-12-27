@@ -1,6 +1,9 @@
-/* O prato grande, com a base no horizonte da cena. */
+/*
+ * O prato grande, com a base no horizonte da cena. No alto sobra lugar para o
+ * cabeçalho e para o link de voltar, que tem 3rem e cresce com a letra.
+ */
 .scenery {
-  --room: calc(100cqh - var(--header) - 1.25rem);
+  --room: calc(100cqh - var(--header) - 3.25rem);
   position: relative;
   display: grid;
   width: min(86cqw, 40rem);

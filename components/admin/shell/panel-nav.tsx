@@ -152,22 +152,38 @@ function Item({
   pendingCount: number;
   isStacked?: boolean;
 }) {
+  const hasBadge = href === "/admin/pedidos" && pendingCount > 0;
+  const icon = <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />;
+  const badge = hasBadge && (
+    <span
+      aria-hidden="true"
+      data-badge
+      className={`min-w-6 rounded-full bg-primary px-1.5 text-center text-sm font-bold text-primary-foreground tabular-nums ${isStacked ? "leading-5" : "ml-auto leading-6"}`}
+    >
+      {pendingCount}
+    </span>
+  );
+
   return (
     <Link
       href={href}
       aria-current={isCurrent ? "page" : undefined}
       className={isStacked ? STACKED : ROW}
     >
-      <Icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      {isStacked ? (
+        // Lado a lado: com a letra grande, o número não cobre o ícone.
+        <span className="flex items-center gap-0.5">
+          {icon}
+          {badge}
+        </span>
+      ) : (
+        icon
+      )}
       <span>{label}</span>
-      {href === "/admin/pedidos" && pendingCount > 0 && (
-        <span
-          className={`min-w-6 rounded-full bg-primary px-1.5 text-center text-sm font-bold text-primary-foreground tabular-nums ${isStacked ? "absolute top-0 left-[min(50%+0.25rem,100%-1.5rem)] leading-5" : "ml-auto leading-6"}`}
-        >
-          <span aria-hidden="true">{pendingCount}</span>
-          <span className="sr-only">
-            , {pendingCount} aguardando confirmação
-          </span>
+      {!isStacked && badge}
+      {hasBadge && (
+        <span className="sr-only">
+          , {pendingCount} aguardando confirmação
         </span>
       )}
     </Link>
