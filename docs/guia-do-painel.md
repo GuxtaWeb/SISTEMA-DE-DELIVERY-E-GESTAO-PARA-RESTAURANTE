@@ -221,7 +221,15 @@ Marcou por engano? Toque em "Desfazer". Dinheiro e cartão também não mudam so
 
 ### Cancelar
 
-Toque em "Cancelar pedido" e confirme. Se já estava pago, combine a devolução com a pessoa: o sistema não devolve dinheiro. Para reabrir um pedido cancelado, abra-o e toque em "Voltar para …": o pagamento volta a "a receber". Os concluídos e cancelados ficam em "Encerrados". Escolha o "Dia" para ver os antigos.
+Toque em "Cancelar pedido" e confirme. Se já estava pago, combine a devolução com a pessoa: o sistema não devolve dinheiro. Para reabrir um pedido cancelado, abra-o e toque em "Voltar para …". Os concluídos e cancelados ficam em "Encerrados". Escolha o "Dia" para ver os antigos.
+
+**Reembolso de um pedido já concluído:**
+
+1. Em "Encerrados", escolha o dia em que o pedido foi concluído e abra-o.
+2. Toque em "Cancelar e reembolsar" e confirme. Se o pagamento não estava marcado, o botão se chama "Cancelar pedido" e faz o mesmo.
+3. Devolva o dinheiro à pessoa, pelo aplicativo do banco, pela maquininha ou em mãos. O sistema não devolve sozinho.
+
+O valor sai das vendas do dia em que o pedido foi concluído, mesmo que seja de outro mês. O pedido passa para os cancelados do dia em que você cancelou. Foi engano? Abra-o e toque em "Voltar para Concluído": a venda volta para o dia de antes. Pedido de cliente apagado pode ser cancelado, mas não reabre.
 
 ## 8. Clientes
 

@@ -2,7 +2,7 @@
 -- quem pode o quê.
 begin;
 
-select plan(70);
+select plan(72);
 
 create function pg_temp.id(n integer) returns uuid language sql immutable as $$
   select ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid;
@@ -68,14 +68,14 @@ select set_eq(
     ('delivery', 'preparing', 'confirmed'), ('delivery', 'preparing', 'out'), ('delivery', 'preparing', 'cancelled'),
     ('delivery', 'ready', 'cancelled'),
     ('delivery', 'out', 'preparing'), ('delivery', 'out', 'completed'), ('delivery', 'out', 'cancelled'),
-    ('delivery', 'completed', 'out'),
+    ('delivery', 'completed', 'out'), ('delivery', 'completed', 'cancelled'),
     ('delivery', 'cancelled', 'preparing'),
     ('pickup', 'pending', 'confirmed'), ('pickup', 'pending', 'cancelled'),
     ('pickup', 'confirmed', 'pending'), ('pickup', 'confirmed', 'preparing'), ('pickup', 'confirmed', 'cancelled'),
     ('pickup', 'preparing', 'confirmed'), ('pickup', 'preparing', 'ready'), ('pickup', 'preparing', 'cancelled'),
     ('pickup', 'ready', 'preparing'), ('pickup', 'ready', 'completed'), ('pickup', 'ready', 'cancelled'),
     ('pickup', 'out', 'cancelled'),
-    ('pickup', 'completed', 'ready'),
+    ('pickup', 'completed', 'ready'), ('pickup', 'completed', 'cancelled'),
     ('pickup', 'cancelled', 'preparing') $$,
   'só as mudanças previstas passam'
 );
@@ -94,6 +94,7 @@ select f::public.order_fulfillment, s::public.order_status,
   pg_temp.order_at(f::public.order_fulfillment, 'cancelled', s::public.order_status), null
 from (values
   ('delivery', 'pending'), ('delivery', 'confirmed'), ('delivery', 'preparing'), ('delivery', 'out'),
+  ('delivery', 'completed'), ('pickup', 'completed'),
   ('pickup', 'pending'), ('pickup', 'confirmed'), ('pickup', 'preparing'), ('pickup', 'ready')
 ) as h (f, s);
 update histories as h set answers = array(
@@ -139,6 +140,8 @@ select pg_temp.age();
 select is(pg_temp.move('preparing', 'out') || ' ' || pg_temp.stamps(), 'ok out antes,antes,-,agora,-,-', 'sair para entrega');
 select pg_temp.age();
 select is(pg_temp.move('out', 'completed') || ' ' || pg_temp.stamps(), 'ok completed antes,antes,-,antes,agora,-', 'concluir');
+select is(pg_temp.move('completed', 'cancelled') || ' ' || pg_temp.stamps(), 'ok cancelled antes,antes,-,antes,agora,agora', 'cancelar o concluído guarda a conclusão');
+select is(pg_temp.move('cancelled', 'completed') || ' ' || pg_temp.stamps(), 'ok completed antes,antes,-,antes,agora,-', 'e desfazer volta a ela');
 select is(pg_temp.move('completed', 'out') || ' ' || pg_temp.stamps(), 'ok out antes,antes,-,antes,-,-', 'voltar apaga o horário desfeito');
 select is(pg_temp.move('out', 'cancelled') || ' ' || pg_temp.stamps(), 'ok cancelled antes,antes,-,antes,-,agora', 'cancelar não apaga nenhum');
 select is(pg_temp.move('cancelled', 'out') || ' ' || pg_temp.stamps(), 'ok out antes,antes,-,antes,-,-', 'reabrir mantém o horário da etapa');

@@ -76,5 +76,12 @@ function lastStep(order: AdminOrder): OrderStatus {
   return order.confirmedAt ? "confirmed" : "pending";
 }
 
-export const canCancel = (status: OrderStatus) =>
-  status !== "completed" && status !== "cancelled";
+/** O concluído também: é assim que o reembolso sai das vendas. */
+export const canCancel = (status: OrderStatus) => status !== "cancelled";
+
+/** Já pago e entregue: cancelar é reembolsar. */
+export const isRefund = ({
+  status,
+  paymentStatus,
+}: Pick<AdminOrder, "status" | "paymentStatus">) =>
+  status === "completed" && paymentStatus === "paid";

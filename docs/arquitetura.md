@@ -220,9 +220,10 @@ stateDiagram-v2
     preparing --> cancelled
     ready --> cancelled
     out --> cancelled
+    completed --> cancelled : reembolso
 ```
 
-O caminho depende do tipo: retirada nunca "sai para entrega". O administrador pode voltar uma etapa, para corrigir clique errado. A mudança informa o status de onde partiu; se outro aparelho já mudou o pedido, ela é recusada e a tela se atualiza.
+O caminho depende do tipo: retirada nunca "sai para entrega". O administrador pode voltar uma etapa, para corrigir clique errado. Cancelar um concluído tira a venda do dia da conclusão; reabri-lo a devolve à mesma data ([decisão 47](decisoes.md)). A mudança informa o status de onde partiu; se outro aparelho já mudou o pedido, ela é recusada e a tela se atualiza.
 
 ## 6. Dinheiro
 

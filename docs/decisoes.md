@@ -336,3 +336,10 @@ Todas estão **aceitas**, em dezembro de 2026:
 - **Decisão.** "Adicionar" e a busca são formulários com uma função em `action`: o React guarda o envio feito cedo e o entrega quando a página fica pronta. O que já estava marcado ou digitado é lido da própria tela nesse momento. `tests/e2e/toque-cedo.spec.ts` prova isso segurando o JavaScript.
 - **Descartado.** Deixar os botões desligados até a página ficar pronta: em internet lenta, a loja pareceria quebrada.
 - **Preço.** O campo e a tela precisam se acertar uma vez ao abrir, e quem mexer neles tem de manter isso. O botão "+" dos cards ficou de fora: tocado cedo, não faz nada, e a pessoa toca de novo.
+
+## 47. Reembolso é cancelar o pedido concluído
+
+- **Problema.** O concluído não podia ser cancelado. Para tirar das vendas um pedido reembolsado, era preciso voltar uma etapa e só então cancelar, e isso não estava claro.
+- **Decisão.** O concluído se cancela em um passo. A venda sai do dia da conclusão, e o cancelamento conta no dia em que foi feito. A data da conclusão fica guardada: reabrir devolve a venda ao mesmo dia. O pagamento continua marcado como estava.
+- **Descartado.** Um valor negativo no dia do reembolso, que pediria reembolso parcial e outra conta no financeiro; e devolver o Pix pelo sistema, que não fala com o banco.
+- **Preço.** Reembolsar uma venda antiga muda o total de um mês que já passou. Não há reembolso de parte do pedido.

@@ -325,12 +325,13 @@ function Orders() {
 }
 
 /** Sem horário, acabou de ser encerrado nesta tela. */
-function closedDay(
-  { completedAt, cancelledAt }: AdminOrder,
+export function closedDay(
+  { status, completedAt, cancelledAt }: AdminOrder,
   timeZone: string,
   { today }: ClosedDay,
 ) {
-  const at = completedAt ?? cancelledAt;
+  // O reembolsado tem os dois horários, e a lista do dia o traz pelo cancelamento.
+  const at = status === "cancelled" ? cancelledAt : completedAt;
   return at ? localDay(new Date(at), timeZone) : today;
 }
 
