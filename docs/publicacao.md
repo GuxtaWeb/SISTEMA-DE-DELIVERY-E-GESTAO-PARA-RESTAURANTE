@@ -15,7 +15,12 @@ O que está em **negrito** com nome em inglês é o texto da tela da Vercel ou d
 | `master` | A versão principal do código. O que entra nela vai para o site |
 | Ramo | Uma cópia do código para trabalhar sem mexer na principal |
 | Publicação (*deployment*) | Uma versão do site montada pela Vercel |
+| Repositório | A pasta do projeto no GitHub |
+| Montagem (*build*) | A Vercel transformando o código em site. Leva alguns minutos |
+| **Production** e **Preview** | O site de verdade e os endereços de teste |
 | Variável | Um valor que fica na Vercel, fora do código: um endereço ou uma chave |
+| Registro A, CNAME, MX, TXT | Linhas da lista de endereços do domínio (o DNS). A e CNAME levam ao site; MX e TXT cuidam do e-mail |
+| IP | O número que identifica uma conexão de internet |
 
 ## 1. Antes de começar
 
@@ -26,11 +31,11 @@ Tenha em mãos:
 - um cartão para o plano pago da Vercel;
 - a entrada no lugar onde o domínio foi comprado, como o Registro.br. Só para a [parte 9](#9-ligar-o-domínio).
 
-**Confirme com quem cuida do código:**
+**Pergunte a quem cuida do código**, e só siga com três respostas "sim":
 
-- o banco de verdade tem todas as tabelas e funções da versão que vai ao ar. Publicar o site **não** atualiza o banco;
-- a conta do administrador do painel existe;
-- as checagens do último envio passaram: no GitHub, a aba **Actions** mostra um sinal verde.
+1. O banco de verdade tem todas as tabelas e funções da versão que vai ao ar? Publicar o site **não** atualiza o banco.
+2. A minha conta de administrador do painel existe? Com qual e-mail?
+3. As checagens do último envio passaram? No GitHub, a aba **Actions** mostra um sinal verde.
 
 **Custos**, em dólar, sem impostos nem a variação do cartão:
 
@@ -44,6 +49,11 @@ Tenha em mãos:
 - **O plano gratuito da Vercel não serve para vender.** Os [termos](https://vercel.com/legal/terms) só o permitem para uso pessoal ou não comercial. Dá para conhecer a ferramenta com ele, mas passe ao **Pro** antes de aceitar pedidos.
 - **O gratuito do Supabase não serve para a loja aberta**: [pausa o banco](https://supabase.com/kb/faqs/platform/free-project-pausing) depois de uma semana com pouco movimento e não faz cópia sozinho ([parte 11](#11-cópia-do-banco)).
 - **Evite susto na fatura da Vercel:** cada pessoa a mais que publica custa US$ 20 por mês. Confira quem está na equipe, e veja os avisos de gasto em **Spend Management**, na cobrança da conta ([como funciona](https://vercel.com/docs/spend-management)).
+
+**Quando assinar:** antes da [parte 9](#9-ligar-o-domínio), no máximo.
+
+- Vercel: **Settings** da conta > **Billing** ([documentação](https://vercel.com/docs/plans/hobby)).
+- Supabase: na página de cobrança (**Billing**) da organização ([documentação](https://supabase.com/docs/guides/platform/billing-faq)). A primeira cópia automática pode levar até um dia.
 
 **A loja não abre sozinha.** Com o banco novo, o site publicado mostra a loja fechada e não aceita pedido até alguém abrir no painel. Publicar cedo, para testar, não vende nada.
 
@@ -97,7 +107,7 @@ São quatro, e **todas ficam marcadas só em Production**, que é o site de verd
 | O registro diz | O que fazer |
 | --- | --- |
 | Falta uma variável, ou só uma das duas foi preenchida | Confira os nomes da [parte 3](#3-separar-as-variáveis), letra por letra |
-| "Falta o banco: com isProvisional false…" | As variáveis do Supabase não estão em **Production** |
+| "Falta o banco…" | As variáveis do Supabase não estão em **Production** |
 | "O endereço de teste não usa o banco de verdade…" | Elas estão marcadas em **Preview**: desmarque |
 | Falha ao ler o banco | Veja se o projeto do Supabase está pausado ou fora do ar |
 
@@ -108,11 +118,11 @@ Depois de corrigir, publique de novo (passo 5 da parte 5).
 Tudo fica em **Settings**, no menu do projeto.
 
 1. **Ramo do site.** Em **Environments** > **Production**, o ramo tem de ser `master`. ([documentação](https://vercel.com/docs/deployments/environments))
-2. **Variáveis.** Em **Environment Variables**, confira que as três estão só em **Production** e que `SUPABASE_SECRET_KEY` é **Secret**. Na mesma tela, marque **Enable access to System Environment Variables**: é assim que a loja sabe se está no site de verdade ou num endereço de teste. ([documentação](https://vercel.com/docs/environment-variables/system-environment-variables))
+2. **Variáveis.** Em **Environment Variables**, confira que as três estão só em **Production** e que `SUPABASE_SECRET_KEY` é **Secret**. Para corrigir uma, abra o menu dela, edite e deixe só **Production**. Se o tipo não puder mudar, apague a variável e crie de novo. Na mesma tela, marque **Enable access to System Environment Variables**: é assim que a loja sabe se está no site de verdade ou num endereço de teste. ([documentação](https://vercel.com/docs/environment-variables/system-environment-variables))
 3. **Região.** Em **Functions** > **Function Regions**, escolha a região anotada na parte 2 e desmarque Washington, se não for ela. ([documentação](https://vercel.com/docs/functions/configuring-functions/region))
 4. **Endereços de teste.** Em **Deployment Protection**, confira **Vercel Authentication** ligada, com **Standard Protection**. Assim só quem entra na sua conta da Vercel abre os endereços de teste. ([documentação](https://vercel.com/docs/deployment-protection))
-5. **Publique de novo.** Nenhuma mudança de variável ou região vale para o que já está no ar. Em **Deployments**, abra o menu **⋯** da publicação mais nova e toque em **Redeploy**.
-6. No resumo da publicação nova, confira a região.
+5. **Publique de novo.** Nenhuma mudança de variável ou região vale para o que já está no ar. Em **Deployments**, abra o menu **⋯** da publicação mais nova **marcada Production**, toque em **Redeploy** e confirme.
+6. Espere aparecer **Ready**, que quer dizer pronta. Toque nela e confira a região no resumo.
 
 ## 6. Criar o limite de chamadas
 
@@ -141,7 +151,11 @@ O [passo a passo](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiti
 
 ## 7. Conferir
 
-Use o endereço que a Vercel deu, terminado em `.vercel.app`: ele aparece em **Domains**, na página do projeto. Os comandos vão no PowerShell do Windows. Troque `loja.vercel.app` pelo seu.
+**Antes, preencha o painel.** Entre em `/admin` no endereço novo e cadastre os dados do restaurante e o cardápio, seguindo o [guia do painel](guia-do-painel.md). Com o banco vazio, a loja aparece com o nome provisório e sem pratos.
+
+Use o endereço que a Vercel deu, terminado em `.vercel.app`: ele aparece em **Domains**, na página do projeto. Troque `loja.vercel.app` pelo seu.
+
+**Como rodar os comandos:** no menu Iniciar do Windows, escreva `PowerShell` e abra. Copie o comando, troque o endereço, cole com Ctrl+V e aperte Enter. Nas respostas, `200` quer dizer que abriu, e `429`, que o limite barrou.
 
 **No navegador**
 
@@ -151,7 +165,7 @@ Use o endereço que a Vercel deu, terminado em `.vercel.app`: ele aparece em **D
 - [ ] No painel, mude o texto de um produto e salve. A loja mostra a mudança.
 - [ ] Uma foto enviada no painel aparece na loja.
 
-**Os cabeçalhos de segurança**
+**Os cabeçalhos de segurança**, instruções que a loja manda ao navegador para se proteger. Se faltar algum, mande o resultado a quem cuida do código.
 
 ```powershell
 curl.exe -sI https://loja.vercel.app/
@@ -170,7 +184,7 @@ curl.exe -s --parallel --parallel-max 20 -o NUL -w "%{http_code}\n" "https://loj
 - [ ] Aparecem respostas `429`. A contagem recomeça a cada minuto: se só vier `200`, rode de novo. Se continuar, a regra não foi publicada.
 - [ ] Depois de um minuto, a loja responde normalmente.
 
-**O endereço de teste.** Na próxima vez que um ramo for enviado, abra a publicação marcada como **Preview**, em **Deployments**:
+**O endereço de teste**, com quem cuida do código. Peça que envie um ramo qualquer e abra a publicação marcada como **Preview**, em **Deployments**:
 
 - [ ] Numa janela anônima, ela pede para entrar na Vercel.
 - [ ] Entrando, ela mostra a faixa de demonstração e `/admin` não deixa entrar.
@@ -180,7 +194,7 @@ A barra de comentários da Vercel pode não aparecer nos endereços de teste: a 
 
 ## 8. Publicar uma versão nova e voltar à anterior
 
-**Publicar.** Tudo o que entra no `master` vai ao ar sozinho em alguns minutos. Antes, espere o sinal verde na aba **Actions** do GitHub: a Vercel **não** espera por ele. Se a montagem falhar, o site atual continua no ar.
+**Publicar.** Tudo o que entra no `master` vai ao ar sozinho em alguns minutos. Antes, espere o sinal verde na aba **Actions** do GitHub: a Vercel **não** espera por ele. Quem cuida do código confere isso no ramo e só então o junta ao `master`. Se a montagem falhar, o site atual continua no ar.
 
 **Voltar.** Se a versão nova quebrou algo, desfaça primeiro e investigue depois. ([documentação](https://vercel.com/docs/instant-rollback))
 
@@ -193,19 +207,21 @@ A barra de comentários da Vercel pode não aparecer nos endereços de teste: a 
 **O que a volta não desfaz:**
 
 - **O banco.** Pedidos, preços e tabelas ficam como estão. Se a versão nova mudou o banco, fale antes com quem cuida do código.
-- **As variáveis.** A versão antiga volta com os valores de quando foi montada. Se uma chave foi trocada depois, a versão antiga não alcança o banco: publique de novo em vez de voltar.
+- **As variáveis.** A versão antiga volta com os valores de quando foi montada. Se uma chave foi trocada depois, a versão antiga não alcança o banco. Nesse caso, não use a volta: peça a quem cuida do código que desfaça a mudança no `master`. Isso publica o código antigo com a chave atual.
 
-**Treine uma vez**, antes de abrir a loja: volte, confira e desfaça a volta.
+**Treine uma vez**, antes de abrir a loja: volte, confira e desfaça a volta. No fim, o quadro **Production Deployment** tem de mostrar a versão mais nova. Se esquecer, nada mais vai ao ar sozinho.
 
 ## 9. Ligar o domínio
 
 1. No projeto da Vercel, abra **Settings** > **Domains** > **Add Existing** e escreva o domínio, como `sualoja.com.br`. ([documentação](https://vercel.com/docs/domains/working-with-domains/add-a-domain))
-2. Aceite acrescentar também o `www`. Um dos dois vira o principal, e o outro leva a ele.
+2. Aceite acrescentar também o `www`. Um dos dois vira o principal, e o outro leva a ele: na tela, o que aparece como redirecionamento **não** é o principal. Anote o principal, para usar daqui em diante.
 3. A tela mostra os registros que faltam: em geral, um **A** para `sualoja.com.br` e um **CNAME** para `www`. **Use os valores da tela**, que são do seu projeto.
 4. Onde o domínio foi comprado, abra a zona de DNS (a lista de endereços do domínio) e crie esses registros. Se já houver um A ou CNAME para o mesmo nome, anote o antigo e troque.
+   - **Já existe um site nesse domínio? Ele sai do ar quando você trocar.** Antes, tire uma foto da lista inteira.
+   - No Registro.br, entre na conta, toque no domínio e procure a parte de DNS, em **Configurar zona DNS**. Para o domínio sem `www`, o nome do registro fica vazio; para o outro, é `www`. Se a tela for outra, use a [ajuda deles](https://registro.br/ajuda/).
    - **Não apague registros MX nem TXT**: são os do e-mail. E não troque os servidores DNS (*nameservers*): o e-mail do domínio pode parar.
 5. Espere a tela da Vercel marcar os dois como válidos. Pode levar de minutos a um dia ou dois. O cadeado (HTTPS) é criado sozinho.
-6. Em **Environment Variables**, crie `NEXT_PUBLIC_SITE_URL`, só em **Production**, com o endereço principal: `https://www.sualoja.com.br`, por exemplo.
+6. Em **Environment Variables**, crie `NEXT_PUBLIC_SITE_URL`, só em **Production**, com o endereço principal anotado: `https://www.sualoja.com.br`, por exemplo.
 7. Publique de novo com **Redeploy**.
 8. Repita as conferências da [parte 7](#7-conferir) no domínio. Depois mande o endereço para si mesmo no WhatsApp: a imagem da loja tem de aparecer.
 
@@ -213,19 +229,22 @@ A barra de comentários da Vercel pode não aparecer nos endereços de teste: a 
 
 Até aqui a loja pede para não ser listada no Google. Quando o cardápio for o de verdade e o domínio estiver ligado, libere com **um passo só**:
 
-1. No GitHub, no ramo `master`, abra `config/brand.ts`, toque no lápis e troque `isProvisional: true` por `isProvisional: false`. Salve em **Commit changes**.
+1. No GitHub, no ramo `master`, abra `config/brand.ts`, toque no lápis e troque `isProvisional: true` por `isProvisional: false`. Mude só essa palavra: a vírgula fica. Salve em **Commit changes**.
 
-A publicação sai sozinha. Quando terminar, confira no domínio:
+A publicação sai sozinha. Se a montagem falhar, o site atual continua no ar. Quando terminar, confira no endereço **principal** do domínio:
 
 ```powershell
-curl.exe -sI https://www.sualoja.com.br/ | Select-String robots
+curl.exe -sI https://www.sualoja.com.br/
 curl.exe -s https://www.sualoja.com.br/robots.txt
 ```
 
-- [ ] O primeiro comando não mostra nada.
+- [ ] O primeiro mostra `200` na primeira linha e **não** tem a linha `x-robots-tag`. Se mostrar `307` ou `308`, você usou o endereço que só redireciona: teste o outro.
 - [ ] O segundo mostra uma linha `Sitemap:` com o endereço do domínio.
 
-Ainda aparece `noindex`? Falta marcar **Enable access to System Environment Variables** (parte 5, passo 2) e publicar de novo.
+Ainda aparece `x-robots-tag: noindex`?
+
+1. Em **Deployments**, veja se a publicação nova está em **Production**. Se não, você não desfez a volta do treino ([parte 8](#8-publicar-uma-versão-nova-e-voltar-à-anterior)).
+2. Se está, falta marcar **Enable access to System Environment Variables** (parte 5, passo 2) e publicar de novo.
 
 O passo libera só o site de verdade. Endereços de teste e o computador de quem programa continuam fora dos buscadores. O Google leva de dias a semanas para listar uma loja nova.
 
@@ -266,7 +285,7 @@ Fontes: [cópias](https://supabase.com/docs/guides/platform/backups) e [preços]
 
 ### Fazer uma cópia à mão
 
-É tarefa de quem cuida do código, no computador do projeto, com o Docker aberto. Faça antes de mudar o banco e, no plano gratuito, toda semana.
+É tarefa de quem cuida do código, no computador do projeto, com o Docker aberto (o programa que o banco local usa). Faça antes de mudar o banco e, no plano gratuito, toda semana.
 
 1. Crie uma pasta **fora do projeto**, como `C:\copias-da-loja`.
 2. No Supabase, toque em **Connect** e copie o endereço do **Session pooler**. Ponha nele a senha do banco.
@@ -314,7 +333,14 @@ O cardápio continua no ar com a última cópia. Quem tenta finalizar vê um avi
 3. **Não publique versão nova**: a montagem lê o banco e falharia. A versão no ar continua.
 4. Quando voltar, confira no painel os últimos pedidos e ligue para quem ficou pela metade.
 
-**Chave vazada.** Se a `sb_secret_` apareceu em algum lugar, crie outra no Supabase, troque na Vercel, publique de novo, confira a entrada no painel e só então apague a antiga.
+**A chave `sb_secret_` vazou**
+
+1. No Supabase, em **Project Settings** > **API Keys**, crie outra chave secreta. Não apague a antiga ainda.
+2. Na Vercel, em **Settings** > **Environment Variables**, ponha a nova em `SUPABASE_SECRET_KEY`.
+3. Em **Deployments**, faça **Redeploy** da mais nova em **Production** e espere **Ready**.
+4. Entre no painel e confira um pedido.
+5. Volte ao Supabase e apague a antiga, conferindo o nome e a data.
+6. Avise quem cuida do código: a chave antiga pode ter sido usada. E não volte a versões de antes da troca: elas usam a chave apagada.
 
 ## 13. Lista final, antes de abrir
 
@@ -324,8 +350,8 @@ O cardápio continua no ar com a última cópia. Quem tenta finalizar vê um avi
 - [ ] Limite de chamadas publicado e provado com `429`.
 - [ ] Domínio com cadeado, com e sem `www`.
 - [ ] Volta à versão anterior treinada uma vez.
-- [ ] Um pedido de verdade feito, recebido no painel e concluído.
+- [ ] Um pedido de verdade feito, recebido no painel e concluído. Para isso, abra a loja no painel por alguns minutos e feche de novo.
 - [ ] `isProvisional: false`, e a loja sem `noindex`.
 - [ ] Cópia do banco aparecendo em **Database** > **Backups**.
 
-Só então abra a loja no painel, como mostra o [guia do painel](guia-do-painel.md#2-abrir-a-loja-pela-primeira-vez).
+Com tudo marcado, abra a loja para valer, como mostra o [guia do painel](guia-do-painel.md#2-abrir-a-loja-pela-primeira-vez).
