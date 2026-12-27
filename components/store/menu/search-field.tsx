@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { SEARCH_FIELD_ID } from "@/config/navigation";
 
 /** Espera a pessoa parar de digitar antes de mexer na lista. */
@@ -14,25 +14,54 @@ export function SearchField({ query, onSearch }: Props) {
   const field = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // O campo já aceita texto antes de a página ficar pronta, e o React não fica
+  // sabendo: a palavra apareceria nele sem a lista mudar.
+  const readEarlyText = useEffectEvent(() => {
+    const typed = field.current?.value;
+    if (typed) searchSoon(typed);
+  });
+
   useEffect(() => {
     if (window.location.hash === `#${SEARCH_FIELD_ID}`) field.current?.focus();
-    return () => clearTimeout(timer.current);
+    readEarlyText();
+    return stopWaiting;
   }, []);
 
   // A busca mudou sem ser pela digitação: um link, ou "limpar tudo".
   useEffect(() => {
+    // O que se acabou de digitar é mais novo, e já vai ser buscado.
+    if (timer.current !== undefined) return;
     if (field.current && document.activeElement !== field.current) {
       field.current.value = query;
     }
   }, [query]);
 
-  function searchSoon(typed: string) {
+  function stopWaiting() {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => onSearch(typed), PAUSE);
+    timer.current = undefined;
+  }
+
+  function searchSoon(typed: string) {
+    stopWaiting();
+    timer.current = setTimeout(() => {
+      timer.current = undefined;
+      onSearch(typed);
+    }, PAUSE);
+  }
+
+  /**
+   * Só roda para a busca enviada antes de a página ficar pronta: o React a guarda,
+   * em vez de o navegador recarregar a página, e a entrega aqui.
+   */
+  function submitEarly() {
+    stopWaiting();
+    // Já, e não daqui a pouco: depois da ação o React esvazia o campo.
+    onSearch(field.current?.value ?? "");
+    field.current?.blur();
   }
 
   function clear() {
-    clearTimeout(timer.current);
+    stopWaiting();
     if (field.current) field.current.value = "";
     onSearch("");
     field.current?.focus();
@@ -41,6 +70,7 @@ export function SearchField({ query, onSearch }: Props) {
   return (
     <form
       role="search"
+      action={submitEarly}
       onSubmit={(event) => {
         event.preventDefault();
         // Fecha o teclado do celular e mostra o resultado.

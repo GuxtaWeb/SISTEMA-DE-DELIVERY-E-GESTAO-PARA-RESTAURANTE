@@ -51,13 +51,16 @@ export function MenuBrowser({ topics, items, header, status }: Props) {
     }))
     .filter(({ shown }) => shown.length > 0);
 
-  function readAddress(address: URLSearchParams) {
+  function filtersIn(address: URLSearchParams) {
     const slugs = categories.map(({ key }) => key);
-    setFilters(readFilters(address, slugs));
+    return readFilters(address, slugs);
   }
 
   function change(next: Partial<MenuFilters>) {
-    const changed = { ...filters, ...next };
+    // Do endereço, e não de `filters`: a busca espera a pessoa parar de digitar, e
+    // nesse meio-tempo outro filtro pode ter mudado.
+    const now = filtersIn(new URLSearchParams(window.location.search));
+    const changed = { ...now, ...next };
     setFilters(changed);
     const address = writeFilters(changed);
     window.history.replaceState(
@@ -85,7 +88,7 @@ export function MenuBrowser({ topics, items, header, status }: Props) {
 
   return (
     <>
-      <AddressReader onRead={readAddress} />
+      <AddressReader onRead={(address) => setFilters(filtersIn(address))} />
       <MenuStage
         topics={[all, offers, ...categories]}
         active={active}

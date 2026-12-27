@@ -1,12 +1,12 @@
 // O que se toca antes de a página ficar pronta: internet lenta, celular fraco.
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, sql, test, untilReady } from "./support";
 
 const addButton = (page: Page) =>
   page.getByRole("button", { name: /^Adicionar\s*R\$/ });
 
 /** Abre com os scripts presos: a página aparece, mas o React ainda não chegou. */
-async function openSlowly(page: Page, path: string) {
+async function openSlowly(page: Page, path: string, sign: Locator = addButton(page)) {
   let release = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
   await page.route("**/_next/static/**/*.js*", async (route) => {
@@ -14,12 +14,12 @@ async function openSlowly(page: Page, path: string) {
     await route.continue();
   });
   await page.goto(path, { waitUntil: "commit" });
-  await expect(addButton(page)).toBeVisible();
+  await expect(sign).toBeVisible();
   await page.evaluate(() => {
     document.documentElement.dataset.sameVisit = "sim";
   });
   return async () => {
-    const isReady = await addButton(page).evaluate((node) =>
+    const isReady = await sign.evaluate((node) =>
       Object.keys(node).some((key) => key.startsWith("__react")),
     );
     expect(isReady, "a página ficou pronta antes do toque").toBe(false);
@@ -123,3 +123,61 @@ test("tocar cedo ao editar um item não põe outro no carrinho", async ({ page }
   await expectSameVisit(page, path);
   expect((await readCart(page)).map(({ quantity }) => quantity)).toEqual([1]);
 });
+
+const searchField = (page: Page) =>
+  page.getByRole("searchbox", { name: "Buscar no cardápio" });
+const productLink = (page: Page, slug: string) =>
+  page.locator(`main a[href="/produto/${slug}"]`).first();
+
+/** O que se buscou está no campo, no endereço e na lista. */
+async function expectSearch(page: Page, address: Record<string, string>) {
+  await expect
+    .poll(() => Object.fromEntries(new URL(page.url()).searchParams))
+    .toEqual(address);
+  await expect(searchField(page)).toHaveValue(address.busca);
+  await expect(page.locator("html")).toHaveAttribute("data-same-visit", "sim");
+}
+
+test("a busca enviada cedo procura, sem recarregar", async ({ page }) => {
+  const release = await openSlowly(page, "/cardapio", searchField(page));
+  await searchField(page).fill("calabresa");
+  await searchField(page).press("Enter", { noWaitAfter: true });
+  await release();
+
+  await expectSearch(page, { busca: "calabresa" });
+  await expect(productLink(page, "pizza-de-calabresa")).toBeVisible();
+  await expect(productLink(page, "x-tacho")).toHaveCount(0);
+  // O teclado do celular fecha, como em qualquer busca enviada.
+  await expect(searchField(page)).not.toBeFocused();
+
+  // E dali em diante o campo segue normal.
+  await searchField(page).fill("tacho");
+  await searchField(page).press("Enter");
+  await expectSearch(page, { busca: "tacho" });
+  await page.getByRole("button", { name: "Limpar a busca" }).click();
+  await expect(productLink(page, "pizza-de-calabresa")).toBeVisible();
+  await expect(searchField(page)).toHaveValue("");
+});
+
+for (const leaves of [false, true]) {
+  test(`o que se digita cedo na busca vale sem enviar${leaves ? ", mesmo saindo do campo" : ""}`, async ({
+    page,
+  }) => {
+    const category = sql(`select c.slug from public.categories c
+      join public.products p on p.category_id = c.id
+      where p.slug = 'pizza-de-calabresa';`);
+    // O link já trazia filtros: a categoria fica, e a busca nova vence a antiga.
+    const release = await openSlowly(
+      page,
+      `/cardapio?categoria=${category}&busca=tacho`,
+      searchField(page),
+    );
+    await searchField(page).fill("calabresa");
+    if (leaves) await searchField(page).blur();
+    await release();
+
+    await expectSearch(page, { categoria: category, busca: "calabresa" });
+    await expect(productLink(page, "pizza-de-calabresa")).toBeVisible();
+    await expect(productLink(page, "x-tacho")).toHaveCount(0);
+  });
+}
