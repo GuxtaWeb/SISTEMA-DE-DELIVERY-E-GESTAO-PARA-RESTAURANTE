@@ -19,11 +19,16 @@ const ROW = `${ITEM} gap-2.5 px-3`;
 const STACKED = `${ITEM} relative w-full flex-col justify-center gap-0.5 px-0.5 text-xs`;
 
 /** A lateral do computador: todos os grupos e links. */
-export function SideNav({ groups, current, pendingCount }: Props) {
+export function SideNav({
+  groups,
+  current,
+  pendingCount,
+  name = "Painel",
+}: Props & { name?: string }) {
   const id = useId();
 
   return (
-    <nav aria-label="Painel" className="flex flex-col gap-4">
+    <nav aria-label={name} className="flex flex-col gap-4">
       {groups.map(({ label, links }, index) => (
         <div key={label ?? index}>
           {label && (
@@ -127,6 +132,7 @@ function More({ groups, current, pendingCount }: Props) {
               groups={groups}
               current={current}
               pendingCount={pendingCount}
+              name="Mais telas"
             />
           </Popover.Popup>
         </Popover.Positioner>

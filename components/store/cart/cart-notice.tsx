@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { CopperPot } from "@/components/brand/copper-pot";
 import { Button, buttonVariants } from "@/components/ui/button";
 import wrap from "@/components/ui/wrap.module.css";
+import { NO_MENU } from "@/components/store/menu/menu-topics";
+import { useStoreNav } from "@/components/store/store-nav-context";
 import type { CartView } from "@/hooks/use-cart";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
@@ -15,20 +17,23 @@ type Props = {
 
 /** O carrinho sem itens para mostrar: vazio, chegando ou com falha. */
 export function CartNotice({ status, retry, onLeave }: Props) {
+  const { hasMenu } = useStoreNav();
   if (status === "loading") return <CartSkeleton />;
 
   return status === "empty" ? (
     <PotNotice
       title="Seu carrinho está vazio"
-      text="Escolha um prato e ele aparece aqui."
+      text={hasMenu ? "Escolha um prato e ele aparece aqui." : NO_MENU}
     >
-      <Link
-        href="/cardapio"
-        onClick={onLeave}
-        className={buttonVariants({ size: "lg", className: wrap.button })}
-      >
-        Ver o cardápio
-      </Link>
+      {hasMenu && (
+        <Link
+          href="/cardapio"
+          onClick={onLeave}
+          className={buttonVariants({ size: "lg", className: wrap.button })}
+        >
+          Ver o cardápio
+        </Link>
+      )}
     </PotNotice>
   ) : (
     <PotNotice
@@ -60,8 +65,10 @@ export function PotNotice({
       >
         <CopperPot className="mt-6 w-[84%]" />
       </div>
-      <p className="font-display text-2xl/tight text-balance">{title}</p>
-      <p className="mt-2 mb-6 text-muted-foreground">{text}</p>
+      <p className="font-display text-2xl/tight text-balance max-[19rem]:text-[10vw]/tight">
+        {title}
+      </p>
+      <p className="mt-2 mb-6 text-muted-foreground last:mb-0">{text}</p>
       {children}
     </div>
   );

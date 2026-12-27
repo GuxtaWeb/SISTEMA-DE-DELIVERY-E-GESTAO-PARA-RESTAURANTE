@@ -91,7 +91,11 @@ export function ToggleChip({ isOn, onClick, children }: ChipProps) {
         aria-hidden="true"
         className="grid size-5.5 place-items-center rounded-[0.4rem] border-2 border-input text-transparent transition-colors duration-120 group-aria-pressed:border-primary group-aria-pressed:bg-primary group-aria-pressed:text-primary-foreground"
       >
-        <Check className="size-4" strokeWidth={3} />
+        {/* Com contraste forçado o texto transparente aparece. */}
+        <Check
+          className="size-4 opacity-0 group-aria-pressed:opacity-100"
+          strokeWidth={3}
+        />
       </span>
       {children}
     </button>

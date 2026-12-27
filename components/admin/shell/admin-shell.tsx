@@ -67,7 +67,7 @@ export function AdminShell({
         </div>
       </aside>
 
-      <div className={styles.topBar}>
+      <section aria-label="Topo do painel" className={styles.topBar}>
         <span className="flex shrink-0">
           {brand.logo ? (
             <BrandImage
@@ -86,7 +86,7 @@ export function AdminShell({
         <div className="ml-auto">
           <AccountMenu email={email} logout={signOut} />
         </div>
-      </div>
+      </section>
 
       <div className={styles.body}>
         <div

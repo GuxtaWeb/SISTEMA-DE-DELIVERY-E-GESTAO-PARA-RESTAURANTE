@@ -28,7 +28,7 @@ export function MenuLinkRow({
           ? `/admin/produtos/${id}`
           : `/admin/promocoes/combos/${id}`
       }
-      className="flex items-start gap-3 rounded-lg border bg-card p-3 text-card-foreground focus-visible:outline-2"
+      className="flex items-start gap-3 rounded-lg border bg-card p-3 text-card-foreground focus-visible:outline-2 max-[19rem]:flex-col"
     >
       {photo ? (
         <Image

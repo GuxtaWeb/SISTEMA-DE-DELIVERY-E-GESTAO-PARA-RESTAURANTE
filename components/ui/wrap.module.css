@@ -22,17 +22,3 @@
   height: auto;
   aspect-ratio: 1;
 }
-
-/*
- * Com contraste forçado, o fundo que marca a opção escolhida some: valem as
- * cores do sistema para item selecionado.
- */
-@media (forced-colors: active) {
-  .button[aria-current] {
-    border-color: SelectedItem;
-    outline-color: CanvasText;
-    background: SelectedItem;
-    color: SelectedItemText;
-    forced-color-adjust: none;
-  }
-}

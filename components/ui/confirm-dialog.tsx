@@ -54,7 +54,7 @@ export function ConfirmDialog({
         <AlertDialog.Popup
           initialFocus={keepRef}
           finalFocus={finalFocus}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-1.5rem)] w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-popover p-5 text-popover-foreground shadow-xl"
+          className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-1.5rem)] w-[min(28rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-popover p-5 text-popover-foreground shadow-xl forced-colors:border"
         >
           <AlertDialog.Title className="text-xl font-semibold text-pretty wrap-anywhere">
             {title}

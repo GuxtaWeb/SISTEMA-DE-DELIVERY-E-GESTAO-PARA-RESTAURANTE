@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { storeLinks } from "@/config/navigation";
 import { nameLines } from "@/lib/brand/name-lines";
 import { hasDelivery } from "@/lib/calculations/delivery";
 import { titleWidth } from "@/lib/scenes/title-width";
@@ -10,6 +8,7 @@ import type { CSSProperties } from "react";
 import type { Category } from "@/types/catalog";
 import type { Restaurant } from "@/types/restaurant";
 import { FooterLogo, FooterSymbol } from "./footer-brand";
+import { FooterLinks, StoreFooterLinks } from "./footer-links";
 import { WhatsAppLink } from "./order/whatsapp-link";
 import { PaperEdge } from "./paper-edge";
 import { StoreStatus } from "./store-status";
@@ -61,7 +60,7 @@ export function SiteFooter({ restaurant, categories }: Props) {
             </p>
           )}
         </div>
-        <FooterLinks title="Loja" links={storeLinks} />
+        <StoreFooterLinks />
         {categories.length > 0 && (
           <FooterLinks
             title="Cardápio"
@@ -96,31 +95,5 @@ export function SiteFooter({ restaurant, categories }: Props) {
         </p>
       </div>
     </footer>
-  );
-}
-
-function FooterLinks({
-  title,
-  links,
-}: {
-  title: string;
-  links: { href: string; label: string }[];
-}) {
-  return (
-    <nav aria-label={title}>
-      <h2 className="mb-1 font-semibold text-scene-accent">{title}</h2>
-      <ul>
-        {links.map(({ href, label }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              className="inline-flex min-h-12 min-w-12 items-center underline-offset-4 hover:underline"
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }

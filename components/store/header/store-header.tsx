@@ -4,21 +4,27 @@ import Link from "next/link";
 import { useBrand } from "@/components/brand/brand-context";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
-import { storeLinks } from "@/config/navigation";
+import { useStoreNav } from "@/components/store/store-nav-context";
 import { CartButton } from "./cart-button";
 import { SearchLink } from "./search-link";
 import { SiteMenu } from "./site-menu";
+
+type Props = {
+  /** Só muda onde há dois cabeçalhos na mesma página. */
+  navLabel?: string;
+};
 
 /**
  * Cabeçalho da loja. As cores vêm de onde ele está: dentro de um palco segue a
  * cena, no papel segue a tinta. A marca vem do contexto do layout.
  */
-export function StoreHeader() {
+export function StoreHeader({ navLabel = "Principal" }: Props) {
   const brand = useBrand();
+  const { links } = useStoreNav();
 
   return (
     <header className="flex h-(--header) items-center px-2 sm:px-6 lg:px-10">
-      <SiteMenu brand={brand} />
+      <SiteMenu brand={brand} links={links} />
       <Link
         href="/"
         aria-label={`${brand.name}, página inicial`}
@@ -27,9 +33,9 @@ export function StoreHeader() {
       >
         <Logo brand={brand} className="text-[1.35rem] sm:text-2xl" />
       </Link>
-      <nav aria-label="Principal" className="ml-8 hidden lg:block">
+      <nav aria-label={navLabel} className="ml-8 hidden lg:block">
         <ul className="flex">
-          {storeLinks.map(({ href, label }) => (
+          {links.map(({ href, label }) => (
             <li key={href}>
               <Link
                 href={href}

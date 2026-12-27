@@ -30,9 +30,9 @@ export function Switch({
 
   return (
     <label
-      className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 ${className}`}
+      className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 max-[19rem]:flex-wrap max-[19rem]:gap-y-1 ${className}`}
     >
-      <span className="min-w-0 wrap-anywhere">
+      <span className="min-w-0 wrap-anywhere max-[19rem]:basis-full">
         <span id={`${id}-nome`} className="block font-semibold">
           {label}
         </span>

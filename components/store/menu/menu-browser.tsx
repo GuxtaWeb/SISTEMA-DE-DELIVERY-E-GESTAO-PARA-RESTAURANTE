@@ -5,6 +5,7 @@ import { AddressReader } from "@/components/store/address-reader";
 import { CartButton } from "@/components/store/header/cart-button";
 import { PaperEdge } from "@/components/store/paper-edge";
 import { Button } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import {
   filterMenu,
   noFilters,
@@ -122,12 +123,15 @@ export function MenuBrowser({ topics, items, header, status }: Props) {
           >
             {shownIds.length} {shownIds.length === 1 ? "opção" : "opções"}
           </p>
-          <ToggleChip
-            isOn={filters.onlyOffers}
-            onClick={() => change({ onlyOffers: !filters.onlyOffers })}
-          >
-            Promoções
-          </ToggleChip>
+          {/* Ligado por um link antigo, continua à vista para desligar. */}
+          {(filters.onlyOffers || entries.some(({ hasOffer }) => hasOffer)) && (
+            <ToggleChip
+              isOn={filters.onlyOffers}
+              onClick={() => change({ onlyOffers: !filters.onlyOffers })}
+            >
+              Promoções
+            </ToggleChip>
+          )}
           <ToggleChip
             isOn={filters.onlyAvailable}
             onClick={() => change({ onlyAvailable: !filters.onlyAvailable })}
@@ -208,7 +212,11 @@ function NothingFound({
           ? `No resto do cardápio tem ${elsewhere === 1 ? "1 opção" : `${elsewhere} opções`}.`
           : "Tente outra palavra ou veja tudo o que tem hoje."}
       </p>
-      <Button size="lg" onClick={isElsewhere ? onSearchAll : onClear}>
+      <Button
+        size="lg"
+        onClick={isElsewhere ? onSearchAll : onClear}
+        className={wrap.button}
+      >
         {isElsewhere ? "Procurar em tudo" : "Ver o cardápio inteiro"}
       </Button>
     </div>

@@ -120,7 +120,7 @@ function CategoryRow({
     <div role="group" aria-labelledby={nameId}>
       <Link
         href={`/admin/categorias/${id}`}
-        className="flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-2"
+        className="flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-2 max-[19rem]:flex-col max-[19rem]:items-start"
       >
         <ScenePot sceneId={sceneId} className="w-16 shrink-0 rounded-md" />
         <span className="min-w-0 wrap-anywhere">

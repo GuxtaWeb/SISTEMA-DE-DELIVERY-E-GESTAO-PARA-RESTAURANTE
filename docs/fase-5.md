@@ -191,8 +191,6 @@ O resto (categoria, região, slide, configurações) é gravado direto na tabela
 - Ao criar, se a resposta se perde, a tela manda conferir a lista, mas não impede de criar de novo. Impedir pede uma chave por envio no banco, como a dos pedidos.
 - Se a queda for entre o servidor e o banco, a tela diz "Não deu para salvar", e pode ter gravado. O conserto é em `services/panel-save.ts`.
 - Foto enviada e não salva fica solta no armazenamento.
-- "Promoções" e "Combos" ficam no menu da loja mesmo sem nenhum, e o carrinho vazio convida ao cardápio mesmo sem produto.
-- Com a letra em 200%, no celular, o ano do campo "Dia" dos pedidos encerrados encosta no ícone, e "Aberto até…" encosta na foto do cardápio.
 
 **Fase 6, financeiro**
 

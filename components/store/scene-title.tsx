@@ -15,8 +15,10 @@ export function SceneTitle({ lines, as: Tag = "h1" }: Props) {
   const widestLine = Math.max(...lines.map(titleWidth));
 
   return (
+    // Com contraste forçado, a tarja que o navegador põe atrás de cada linha
+    // cobriria o pé das letras da linha de cima.
     <Tag
-      className="grid pb-[0.24em] font-display text-[min(9cqh,calc(88cqw/var(--widest-line)))] leading-[1.02] tracking-[-0.012em] text-scene-ink transition-colors duration-(--scene-duration)"
+      className="grid pb-[0.24em] font-display text-[min(9cqh,calc(88cqw/var(--widest-line)))] leading-[1.02] tracking-[-0.012em] text-scene-ink transition-colors duration-(--scene-duration) forced-colors:text-[CanvasText] forced-colors:forced-color-adjust-none"
       style={{ "--widest-line": widestLine.toFixed(2) } as CSSProperties}
     >
       {lines.map((line, index) => (

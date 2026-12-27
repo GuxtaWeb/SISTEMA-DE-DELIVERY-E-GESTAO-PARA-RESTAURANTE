@@ -27,7 +27,7 @@ export function PanelDialog({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-foreground/55" />
-        <Dialog.Popup className="fixed inset-0 z-50 flex scroll-pb-40 flex-col overflow-y-auto overscroll-contain bg-popover text-popover-foreground shadow-xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100dvh-1.5rem)] sm:w-[min(36rem,calc(100vw-1.5rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+        <Dialog.Popup className="fixed inset-0 z-50 flex scroll-pb-40 flex-col overflow-y-auto overscroll-contain bg-popover text-popover-foreground shadow-xl forced-colors:border sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[calc(100dvh-1.5rem)] sm:w-[min(36rem,calc(100vw-1.5rem))] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
           <div className="flex items-start justify-between gap-2 p-[min(1rem,4vw)] pb-0">
             <Dialog.Title className="min-w-0 pt-2 text-xl font-semibold text-pretty wrap-anywhere">
               {title}

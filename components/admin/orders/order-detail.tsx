@@ -68,7 +68,7 @@ export function OrderDetail({
         <h2
           ref={titleRef}
           tabIndex={-1}
-          className="rounded-md font-display text-5xl leading-none md:text-6xl tabular-nums focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="rounded-md font-display text-5xl leading-none max-[19rem]:text-3xl md:text-6xl tabular-nums focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           <span className="sr-only">Pedido </span>
           {order.number}

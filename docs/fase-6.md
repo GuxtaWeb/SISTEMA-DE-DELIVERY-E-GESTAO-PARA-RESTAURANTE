@@ -219,8 +219,6 @@ Uma linha por pedido ou despesa, do mais antigo ao mais novo, sem linha de total
 - O arquivo do resumo não diz dentro dele quais datas foram comparadas. A tela diz.
 - O período vai até um ano, e não há comparação de mais de dois períodos.
 - Não há conta a pagar, despesa repetida, foto de nota nem controle de caixa. Nenhum foi pedido.
-- A tela de clientes ainda escreve as contagens sem ponto de milhar.
-- Com o contraste forçado do sistema ligado, o item atual do menu do painel não se destaca dos outros.
 
 **Fase 7, testes e publicação**
 

@@ -182,6 +182,13 @@
     --clear-bottom: calc(5.25rem + max(0.75rem, env(safe-area-inset-bottom)));
     scroll-padding-block: var(--clear-top) var(--clear-bottom);
   }
+
+  /* Com a letra em 200%, a barra de pedir quebra em duas linhas. */
+  @media (width < 19rem) {
+    html {
+      --clear-bottom: 8.75rem;
+    }
+  }
 }
 
 /*
@@ -289,5 +296,30 @@ img[data-broken] {
   ::view-transition-new(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+}
+
+/*
+ * Com contraste forçado o navegador troca os fundos por um só, e a opção
+ * escolhida ficaria igual às outras: valem as cores do sistema para item
+ * selecionado. Fora das camadas, para vencer as classes de cada tela.
+ */
+@media (forced-colors: active) {
+  :is(a, button):is([aria-current], [aria-pressed="true"]):not(
+      [data-own-contrast]
+    ),
+  label:has(> .sr-only:checked) {
+    border-color: SelectedItem;
+    outline-color: CanvasText;
+    /* A linha do pedido aberto tem um fundo com mais peso que este. */
+    background: SelectedItem !important;
+    color: SelectedItemText;
+    forced-color-adjust: none;
+
+    & * {
+      border-color: currentcolor;
+      background-color: SelectedItem;
+      color: inherit;
+    }
   }
 }
