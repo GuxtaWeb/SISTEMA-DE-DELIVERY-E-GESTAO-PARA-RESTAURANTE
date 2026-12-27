@@ -348,6 +348,24 @@
   animation-play-state: running;
 }
 
+/* Sem os fundos, todos os traços sumiriam: o atual é o mais grosso. */
+@media (forced-colors: active) {
+  .track {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .dot[aria-current] .track {
+    height: 0.625rem;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .fill {
+    background: SelectedItem;
+  }
+}
+
 .arrow {
   display: grid;
   flex: none;

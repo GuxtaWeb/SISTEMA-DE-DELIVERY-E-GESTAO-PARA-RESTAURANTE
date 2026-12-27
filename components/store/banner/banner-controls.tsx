@@ -45,6 +45,8 @@ export function BannerControls({
             type="button"
             aria-label={slide.title.join(" ")}
             aria-current={order === index || undefined}
+            // O traço tem as cores dele no banner.module.css.
+            data-own-contrast
             className={styles.dot}
             onClick={() => onGoTo(order)}
           >

@@ -298,11 +298,12 @@ img[data-broken] {
  * selecionado. Fora das camadas, para vencer as classes de cada tela.
  */
 @media (forced-colors: active) {
-  :is(a, button):is([aria-current], [aria-pressed="true"]),
+  :is(a, button):is([aria-current], [aria-pressed="true"]):not([data-own-contrast]),
   label:has(> .sr-only:checked) {
     border-color: SelectedItem;
     outline-color: CanvasText;
-    background: SelectedItem;
+    /* A linha do pedido aberto tem um fundo com mais peso que este. */
+    background: SelectedItem !important;
     color: SelectedItemText;
     forced-color-adjust: none;
 
