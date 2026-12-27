@@ -51,6 +51,32 @@ describe("presença", () => {
   });
 });
 
+describe("endereço de teste da Vercel", () => {
+  test.each([
+    [address, key],
+    [address, ""],
+    ["", key],
+  ])("recusa o banco, sem repetir o valor", (url, publishableKey) => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    const message = messageFor(url, publishableKey);
+
+    expect(message).toContain("Production");
+    expect(message).not.toContain("exemplo");
+  });
+
+  test("sem as variáveis, é a demonstração", () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+
+    expect(read("", "")).toBeNull();
+  });
+
+  test("a loja publicada usa o banco", () => {
+    vi.stubEnv("VERCEL_ENV", "production");
+
+    expect(read(address, key)?.url).toBe(address);
+  });
+});
+
 describe("endereço", () => {
   test.each([
     [`${address}/`, address],
