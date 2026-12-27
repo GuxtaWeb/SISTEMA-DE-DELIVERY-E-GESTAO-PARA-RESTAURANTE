@@ -39,7 +39,7 @@ export function DayPicker({ day }: { day: ClosedDay }) {
         defaultValue={selected}
         min={MIN_DAY}
         max={today}
-        className="h-11 flex-1"
+        className="h-11 flex-1 max-[19rem]:basis-full max-[19rem]:px-2"
         onChange={({ target: { value } }) => {
           if (value >= MIN_DAY && value <= today) day.onChange(value);
         }}

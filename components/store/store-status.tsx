@@ -7,7 +7,7 @@ import type { Operation } from "@/types/restaurant";
 /** Aberto ou fechado agora, com o horário. Calculado a cada visita. */
 export function StoreStatus({ operation }: { operation: Operation }) {
   return (
-    <span className="inline-flex min-w-36 items-center gap-2 font-semibold">
+    <span className="inline-flex min-w-[min(9rem,100%)] items-center gap-2 font-semibold">
       <Suspense
         fallback={<span className="h-4 w-32 animate-pulse rounded bg-muted" />}
       >
