@@ -140,7 +140,7 @@ Indicadores, despesas, gráficos, relatórios e exportação. Os cards estão em
 
 ### Fase 7: testes e publicação
 
-Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o guia completo de publicação. Entram também a marca, as fotos e a cozinha de verdade no lugar dos exemplos, e a liberação do site para os buscadores (`isProvisional` em `config/brand.ts`).
+Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o guia completo de publicação. Entram também a marca, as fotos e a cozinha de verdade no lugar dos exemplos, e a liberação do site para os buscadores (`isProvisional` em `config/brand.ts`). Os cards estão em [Fase 7](fase-7.md).
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 

@@ -180,6 +180,7 @@ Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 - [Fase 4](docs/fase-4.md): pedidos, Pix, painel, acompanhamento e agendamento, e o que ela deixa para as próximas fases
 - [Fase 5](docs/fase-5.md): cadastros, configurações e primeiro acesso no painel, e o que ela deixa para as próximas fases
 - [Fase 6](docs/fase-6.md): despesas, indicadores, relatórios e arquivos para o Excel, e o que ela deixa para as próximas fases
+- [Fase 7](docs/fase-7.md): a próxima etapa, com segurança, privacidade, testes e publicação
 - [Arquitetura](docs/arquitetura.md): banco, caminho do pedido, dinheiro, segurança, desempenho
 - [Decisões](docs/decisoes.md): o que foi escolhido, o que foi descartado e por quê
 - [Identidade visual](docs/identidade-visual.md): cenas, letras, superfícies e especificação das fotos
