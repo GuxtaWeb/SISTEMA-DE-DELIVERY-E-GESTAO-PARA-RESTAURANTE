@@ -5,7 +5,7 @@ import { OrdersSource } from "@/components/admin/orders/orders-source";
 import { listSetup, type StoreSetup } from "@/lib/panel/setup";
 import type { AdminOrder } from "@/types/order";
 import type { OperationMode } from "@/types/restaurant";
-import type { SalesSummary } from "@/types/sales";
+import type { RecentSale, SalesSummary } from "@/types/sales";
 import { MoneyValue } from "./money-value";
 import { PendingCard } from "./pending-card";
 import { PeriodNumbers } from "./period-numbers";
@@ -113,16 +113,16 @@ test("data recusada: aviso ligado aos campos e o digitado continua", () => {
   expect(html.split(`aria-describedby="${id}"`)).toHaveLength(3);
 });
 
-const sale = {
+const sale: RecentSale = {
   id: "1",
   number: 7,
   customerName: "Ana Souza",
-  fulfillment: "delivery" as const,
+  fulfillment: "delivery",
   totalCents: 5700,
   deliveryFeeCents: 700,
   completedAt: "2026-12-22T22:42:00Z",
 };
-const recent = (sales: (typeof sale)[]) =>
+const recent = (sales: RecentSale[]) =>
   render(
     createElement(RecentList, {
       sales,
@@ -139,6 +139,7 @@ test("a venda recente leva ao pedido e diz a entrega", () => {
   expect(html).toContain("R$ 57,00");
   expect(html).toContain("inclui R$ 7,00 de entrega");
   expect(recent([{ ...sale, deliveryFeeCents: 0 }])).not.toContain("inclui");
+  expect(recent([{ ...sale, customerName: null }])).toContain("Cliente apagado");
 });
 
 test("sem venda recente, diz quando aparece", () => {

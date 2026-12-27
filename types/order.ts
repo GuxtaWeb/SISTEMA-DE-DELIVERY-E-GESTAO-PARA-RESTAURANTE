@@ -64,9 +64,10 @@ export type AdminOrder = OrderTotals & {
   number: number;
   status: OrderStatus;
   fulfillment: OrderFulfillment;
-  customerName: string;
-  customerPhone: string;
-  /** Null na retirada. Campo vazio é "". */
+  /** Nome e telefone são null quando os dados pessoais foram apagados. */
+  customerName: string | null;
+  customerPhone: string | null;
+  /** Null na retirada e quando os dados foram apagados. Campo vazio é "". */
   address: Address | null;
   deliveryZoneName: string | null;
   paymentMethod: PaymentMethod;

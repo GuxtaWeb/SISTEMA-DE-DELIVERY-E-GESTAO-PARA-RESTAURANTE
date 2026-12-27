@@ -3,6 +3,7 @@
 import { useRef, useState, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { customerText } from "@/lib/orders/customer";
 import type { AdminOrder } from "@/types/order";
 
 type Props = {
@@ -60,7 +61,7 @@ export function CancelOrder({
         }}
       >
         <p>
-          É o pedido de {order.customerName}. A pessoa vê o cancelamento na
+          É o pedido de {customerText(order.customerName)}. A pessoa vê o cancelamento na
           página do pedido. Depois dá para reabrir.
         </p>
         {order.paymentStatus === "paid" && (

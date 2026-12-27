@@ -311,3 +311,10 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Decisão.** As variáveis do Supabase ficam só em *Production*, e o build para com uma explicação se o endereço ou a chave publicável chegar a um endereço de teste. `isListed`, em `config/site.ts`, é a única regra dos buscadores: marca definitiva e site de verdade, pelo `VERCEL_ENV`.
 - **Descartado.** Um segundo banco para testes: mais uma conta para pagar e manter em dia, para uma loja só.
 - **Preço.** Mudança que depende do banco é testada no computador, com o banco local. Se as variáveis de sistema da Vercel forem desligadas, a loja some dos buscadores e a trava do banco não age; o [guia](publicacao.md#5-ajustar-o-projeto) manda conferir.
+
+## 45. Apagar os dados de um cliente não apaga os pedidos
+
+- **Problema.** Quem compra pode pedir para apagar os próprios dados. Apagar os pedidos junto mudaria as vendas de meses já fechados.
+- **Decisão.** Uma função do banco, `erase_customer`, só para o administrador, apaga o cadastro e os endereços e tira dos pedidos nome, telefone, endereço, referência e observações. Ficam número, itens, valores, datas, região e forma de pagamento. Pedido em andamento impede, e a trava é a mesma que `create_order` usa: um pedido que entra no mesmo instante ou impede a exclusão, ou nasce em um cadastro novo. O link do pedido continua abrindo para quem o tem, porque já não mostrava nome, telefone nem rua, e agora perde também o bairro e as observações.
+- **Descartado.** Apagar os pedidos; trocar o nome por um texto como "Cliente apagado" no banco, que se confundiria com um nome de verdade; e apagar sozinho depois de um prazo, que é escolha do restaurante e pode ser somado depois.
+- **Preço.** Não dá para desfazer. O pedido apagado não volta de etapa: não há mais para quem ligar nem aonde entregar. As cópias de segurança do banco guardam o dado até vencerem, e o que está no WhatsApp ou no papel é apagado à mão.

@@ -148,7 +148,7 @@ Campos que merecem explicação:
 | `products` | `kind` (simples ou combo), `price_cents`, `promo_price_cents` com início e fim opcionais, `is_active` (aparece?), `is_available` (dá para pedir?), `is_featured`, `is_best_seller`, `badge` |
 | `product_option_groups` | `kind` (tamanho, adicional ou retirar ingrediente), `min_select`, `max_select` |
 | `product_options` | Acréscimo ao preço, `max_quantity` e imagem opcional: o ingrediente que cai no prato quando a escolha muda |
-| `orders` | `number` sequencial para as pessoas, `public_token` para o link, cópia de cliente e endereço, `subtotal_cents`, `discount_cents`, `delivery_fee_cents`, `total_cents`, `status`, `payment_status`, `change_for_cents`, `scheduled_for`, `idempotency_key`, horário de cada etapa |
+| `orders` | `number` sequencial para as pessoas, `public_token` para o link, cópia de cliente e endereço, `subtotal_cents`, `discount_cents`, `delivery_fee_cents`, `total_cents`, `status`, `payment_status`, `change_for_cents`, `scheduled_for`, `idempotency_key`, horário de cada etapa, `personal_data_erased_at` (quando os dados do cliente foram apagados) |
 | `order_items` | Nome, preço unitário, desconto e observação **da época**. O vínculo com o produto vira nulo se ele for excluído |
 | `delivery_zones` | Lista de bairros, faixas de CEP, taxa própria opcional, prazo, mínimo opcional |
 | `restaurant_settings` | Linha única: dados do restaurante, faixas de CEP da cidade, taxa padrão, pedido mínimo, modo (pelo horário, aberto, fechado), retirada, agendamento, Pix |
@@ -271,7 +271,7 @@ Cada operação passa por três travas independentes: validação na Server Acti
 | --- | --- | --- | --- |
 | Categorias, produtos, opções, combos, slides | Lê o que está ativo | Lê e altera | |
 | Regiões, horários, configurações | Lê só as colunas públicas | Lê e altera | |
-| Pedidos, itens, clientes, endereços | **Nada** | Lê; muda status só por função | Cria por `create_order` |
+| Pedidos, itens, clientes, endereços | **Nada** | Lê; muda status e apaga os dados de um cliente só por função | Cria por `create_order` |
 | Despesas | **Nada** | Lê e altera | |
 | Perfis | **Nada** | Lê o próprio | Cria, lê e muda; não apaga |
 | Limite de tentativas | **Nada** | **Nada** | Usa |
@@ -283,7 +283,9 @@ Cada operação passa por três travas independentes: validação na Server Acti
 - **Sessão copiada**: "Sair" encerra a sessão, mas um cookie copiado antes disso vale até vencer, em no máximo 1 hora.
 - **Promoção agendada**: quem souber consultar a API do banco vê o preço antes de ela começar. A loja só o mostra na data.
 - **Pedido do cliente**: a página abre pelo código secreto do link, com 122 bits aleatórios. Ela mostra itens, valores e status, sem telefone nem endereço completo, porque links são repassados.
-- **Endereço salvo** fica só no aparelho do cliente. O sistema nunca devolve um endereço a quem digita um telefone: qualquer um descobriria onde o outro mora.
+- **Apagar os dados de um cliente**: `erase_customer`, só para o administrador, na ficha do cliente. Some o cadastro com os endereços, e os pedidos perdem nome, telefone, endereço, referência e observações; ficam número, itens, valores, datas e região. Pedido em andamento impede. Nos tipos, `customerName` nulo quer dizer "dados apagados", e a tela escreve "Cliente apagado" ([decisão 45](decisoes.md#45-apagar-os-dados-de-um-cliente-não-apaga-os-pedidos)).
+- **Política de privacidade**, em `/privacidade`: diz só o que o sistema faz. Mudou o que a loja coleta, guarda, mostra ou manda a outra empresa? Mude `components/store/privacy/privacy-policy.tsx` na mesma entrega. É rascunho enquanto `config/privacy.ts` não tiver o dia da aprovação.
+- **Endereço** não é guardado no aparelho do cliente: ali ficam só o carrinho, o CEP e o código do envio. O sistema nunca devolve um endereço a quem digita um telefone: qualquer um descobriria onde o outro mora.
 - **Limite de tentativas** por IP, a cada 15 minutos: 10 na entrada do painel e 20 no envio de pedidos. O IP é o último de `x-forwarded-for`, o que a Vercel escreve, e é guardado como resumo feito com a chave secreta, nunca em texto.
 - **Limite das rotas que só leem**: uma regra no firewall da Vercel, criada na publicação ([decisão 42](decisoes.md#42-as-rotas-que-só-leem-têm-o-limite-no-firewall)). Ação *Rate Limit*, janela fixa de 60 segundos, 600 chamadas, chave *IP*, resposta 429. Condições, ligadas por OU: *Request Path* começa com `/api/catalogo`; *Request Path* combina com `^/pedido/[^/]+/agora$`; *Request Path* igual a `/checkout/enviado`.
 - **Cabeçalhos de toda resposta**, em `config/security-headers.ts`: nenhum site abre a loja dentro dele, o navegador não adivinha o tipo do arquivo, câmera, microfone e localização ficam desligados, e outro site só fica sabendo que a visita veio da loja. A partir da página do pedido, nem isso. A CSP só deixa carregar da própria loja e do banco dela ([decisão 43](decisoes.md#43-a-política-de-conteúdo-aceita-os-scripts-da-própria-página)). O HTTPS obrigatório é a Vercel que põe.

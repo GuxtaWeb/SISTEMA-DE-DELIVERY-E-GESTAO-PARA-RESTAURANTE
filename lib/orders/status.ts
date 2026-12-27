@@ -60,6 +60,8 @@ export function needsPixWarning(order: AdminOrder, to: OrderStatus): boolean {
 }
 
 export function previousStatus(order: AdminOrder): OrderStatus | null {
+  // Sem nome nem endereço, não volta à cozinha: o banco também recusa.
+  if (order.customerName === null) return null;
   if (order.status === "cancelled") return lastStep(order);
   const steps = orderSteps(order);
   return steps[steps.indexOf(order.status) - 1] ?? null;

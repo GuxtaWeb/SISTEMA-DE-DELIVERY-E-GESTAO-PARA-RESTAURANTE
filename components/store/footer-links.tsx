@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PRIVACY_PATH } from "@/config/privacy";
 import { useStoreNav } from "./store-nav-context";
 
 type Props = { title: string; links: { href: string; label: string }[] };
@@ -25,7 +26,9 @@ export function FooterLinks({ title, links }: Props) {
   );
 }
 
-/** Os mesmos caminhos do cabeçalho: por isso vêm do contexto. */
+const PRIVACY = { href: PRIVACY_PATH, label: "Privacidade" };
+
+/** Os mesmos caminhos do cabeçalho, que vêm do contexto, e a privacidade. */
 export function StoreFooterLinks() {
-  return <FooterLinks title="Loja" links={useStoreNav().links} />;
+  return <FooterLinks title="Loja" links={[...useStoreNav().links, PRIVACY]} />;
 }

@@ -177,7 +177,7 @@ O resto (categoria, região, slide, configurações) é gravado direto na tabela
 | Reduzir a foto no aparelho | Rápido no 4G, e a Vercel limita o tamanho do que passa por ela | O aparelho muito antigo demora alguns segundos |
 | Tempo de preparo é o tempo de retirada | É a mesma informação, e já aparece na loja | Um valor só, para qualquer produto |
 | A loja nova nasce fechada, e abrir ou seguir os horários exige o essencial, conferido no servidor do painel. Só com retirada, o endereço entra na conta | Loja aberta sem telefone, sem entrega ou sem endereço para retirar só gera pedido perdido | O banco não confere o cadastro. Depois de aberta, apagar o telefone não a fecha: o início avisa |
-| Clientes sem apagar | O pedido guarda histórico | Pedido de exclusão de dados é atendido à mão até a Fase 7, que decide isso com a política de privacidade |
+| Clientes sem apagar | O pedido guarda histórico | Resolvido na Fase 7: apagar os dados mantém os pedidos ([decisão 45](decisoes.md#45-apagar-os-dados-de-um-cliente-não-apaga-os-pedidos)) |
 | A última gravação vale quando duas pessoas editam o mesmo cadastro | É raro em um restaurante só | A segunda sobrescreve a primeira; o card 10 confere que nada fica pela metade |
 
 ## 5. O que fica para as próximas fases

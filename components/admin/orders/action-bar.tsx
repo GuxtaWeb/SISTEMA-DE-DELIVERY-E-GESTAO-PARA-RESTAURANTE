@@ -76,6 +76,11 @@ export function ActionBar({
             {savingTo === next ? "Salvando…" : actionText(next)}
           </Button>
         )}
+        {!previous && !next && (
+          <p className="py-2 text-pretty text-muted-foreground">
+            Este pedido não pode ser reaberto.
+          </p>
+        )}
       </div>
     </div>
   );

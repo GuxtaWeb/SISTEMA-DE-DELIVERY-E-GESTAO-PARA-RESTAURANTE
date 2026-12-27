@@ -81,3 +81,23 @@ test("o horário marcado chega ao painel", () => {
     scheduled_for,
   );
 });
+
+test("com os dados apagados, o pedido fica sem nome, telefone nem endereço", () => {
+  const erased = toAdminOrder({
+    ...row,
+    status: "completed",
+    customer_name: null,
+    customer_phone: null,
+    address_cep: null,
+    address_street: null,
+    address_number: null,
+    address_neighborhood: null,
+  });
+
+  expect(erased).toMatchObject({
+    customerName: null,
+    customerPhone: null,
+    address: null,
+    deliveryZoneName: "Centro",
+  });
+});

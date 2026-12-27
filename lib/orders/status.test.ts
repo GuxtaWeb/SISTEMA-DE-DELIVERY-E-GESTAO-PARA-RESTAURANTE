@@ -40,6 +40,13 @@ test("voltar é a etapa anterior, e não há antes de aguardar", () => {
   expect(back({ status: "completed", fulfillment: "pickup" })).toBe("ready");
 });
 
+test("com os dados do cliente apagados, não volta nem reabre", () => {
+  const erased = { customerName: null, customerPhone: null };
+
+  expect(previousStatus(orderWith({ ...erased, status: "completed" }))).toBeNull();
+  expect(previousStatus(orderWith({ ...erased, status: "cancelled" }))).toBeNull();
+});
+
 test("cancelado volta à última etapa com horário", () => {
   const at = "2026-12-23T23:00:00Z";
   const cancelled = { status: "cancelled", cancelledAt: at } as const;

@@ -13,6 +13,7 @@ import {
 import { countText } from "@/lib/utils/count";
 import { formatPhone, whatsappUrl } from "@/lib/utils/phone";
 import type { CustomerDetail as Customer } from "@/types/customer";
+import { EraseCustomer } from "./erase-customer";
 
 const linkStyle = buttonVariants({
   variant: "outline",
@@ -171,6 +172,12 @@ export function CustomerDetail({
           </nav>
         )}
       </section>
+
+      <EraseCustomer
+        id={customer.id}
+        name={customer.name}
+        ordersTotal={customer.ordersTotal}
+      />
     </div>
   );
 }

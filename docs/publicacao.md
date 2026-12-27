@@ -351,6 +351,7 @@ O cardápio continua no ar com a última cópia. Quem tenta finalizar vê um avi
 - [ ] Domínio com cadeado, com e sem `www`.
 - [ ] Volta à versão anterior treinada uma vez.
 - [ ] Um pedido de verdade feito, recebido no painel e concluído. Para isso, abra a loja no painel por alguns minutos e feche de novo.
+- [ ] Política de privacidade aprovada pelo restaurante, com o dia em `config/privacy.ts`. Sem ele, a página diz que é rascunho.
 - [ ] `isProvisional: false`, e a loja sem `noindex`.
 - [ ] Cópia do banco aparecendo em **Database** > **Backups**.
 

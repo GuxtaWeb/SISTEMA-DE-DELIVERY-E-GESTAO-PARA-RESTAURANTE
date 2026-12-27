@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatBRL } from "@/lib/calculations/money";
+import { customerText } from "@/lib/orders/customer";
 import { formatOrderTime } from "@/lib/orders/time";
 import type { RecentSale } from "@/types/sales";
 import { cardStyle } from "./figure-card";
@@ -33,7 +34,7 @@ export function RecentList({
               Pedido {sale.number}
             </span>{" "}
             <span className="font-semibold">{formatBRL(sale.totalCents)}</span>{" "}
-            <span className="basis-full">{sale.customerName}</span>{" "}
+            <span className="basis-full">{customerText(sale.customerName)}</span>{" "}
             <span className="flex basis-full flex-wrap gap-x-4 text-sm text-muted-foreground">
               <span>{formatOrderTime(sale.completedAt, timeZone, now)}</span>{" "}
               {sale.deliveryFeeCents > 0 && (

@@ -5,7 +5,7 @@ import { orderWith } from "@/lib/orders/fixtures";
 import type { AdminOrder } from "@/types/order";
 import { ActionBar } from "./action-bar";
 
-const asks = (changes: Partial<AdminOrder>) =>
+const render = (changes: Partial<AdminOrder>) =>
   renderToString(
     createElement(ActionBar, {
       order: orderWith(changes),
@@ -14,7 +14,9 @@ const asks = (changes: Partial<AdminOrder>) =>
       notice: null,
       onChange: vi.fn(),
     }),
-  ).includes('aria-haspopup="dialog"');
+  );
+const asks = (changes: Partial<AdminOrder>) =>
+  render(changes).includes('aria-haspopup="dialog"');
 
 test("o botão de avançar avisa que vai perguntar do Pix, e só ele", () => {
   expect(asks({ status: "confirmed" })).toBe(true);
@@ -27,4 +29,11 @@ test("o botão de avançar avisa que vai perguntar do Pix, e só ele", () => {
   // Aqui só dá para voltar.
   expect(asks({ status: "completed" })).toBe(false);
   expect(asks({ status: "cancelled" })).toBe(false);
+});
+
+test("com os dados apagados, diz que não reabre, no lugar do botão", () => {
+  const html = render({ status: "completed", customerName: null });
+
+  expect(html).toContain("Este pedido não pode ser reaberto");
+  expect(html).not.toContain("<button");
 });
