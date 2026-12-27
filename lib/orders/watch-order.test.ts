@@ -101,6 +101,7 @@ test("aba oculta não busca, e busca ao voltar", async () => {
 test.each([
   ["sem rede", () => Promise.reject(new TypeError("offline"))],
   ["com erro", () => Promise.resolve(new Response(null, { status: 503 }))],
+  ["barrada", () => Promise.resolve(new Response(null, { status: 429 }))],
 ])("%s, mantém o que há e tenta de novo", async (_, failure) => {
   request.mockImplementationOnce(failure);
 
