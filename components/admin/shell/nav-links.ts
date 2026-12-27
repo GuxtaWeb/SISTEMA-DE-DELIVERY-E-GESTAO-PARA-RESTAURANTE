@@ -6,6 +6,7 @@ import {
   CreditCard,
   House,
   Map,
+  Receipt,
   Store,
   Tags,
   Truck,
@@ -44,6 +45,7 @@ export const navGroups: NavGroup[] = [
       },
       { href: "/admin/clientes", label: "Clientes", icon: Users },
       { href: "/admin/financeiro", label: "Financeiro", icon: ChartColumn },
+      { href: "/admin/despesas", label: "Despesas", icon: Receipt },
     ],
   },
   {

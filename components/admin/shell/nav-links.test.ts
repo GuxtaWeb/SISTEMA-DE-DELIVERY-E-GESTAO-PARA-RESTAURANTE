@@ -47,7 +47,7 @@ test("no menu de hoje, as configurações ficam em Mais", () => {
   expect(
     more.map(({ label, links }) => [label, links.map((link) => link.label)]),
   ).toEqual([
-    [null, ["Clientes", "Financeiro"]],
+    [null, ["Clientes", "Financeiro", "Despesas"]],
     ["Cardápio", ["Categorias", "Promoções"]],
     [
       "Configurações",
