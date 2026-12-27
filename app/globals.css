@@ -291,3 +291,25 @@ img[data-broken] {
     animation-delay: 0s !important;
   }
 }
+
+/*
+ * Com contraste forçado o navegador troca os fundos por um só, e a opção
+ * escolhida ficaria igual às outras: valem as cores do sistema para item
+ * selecionado. Fora das camadas, para vencer as classes de cada tela.
+ */
+@media (forced-colors: active) {
+  :is(a, button):is([aria-current], [aria-pressed="true"]),
+  label:has(> .sr-only:checked) {
+    border-color: SelectedItem;
+    outline-color: CanvasText;
+    background: SelectedItem;
+    color: SelectedItemText;
+    forced-color-adjust: none;
+
+    & * {
+      border-color: currentcolor;
+      background-color: SelectedItem;
+      color: inherit;
+    }
+  }
+}
