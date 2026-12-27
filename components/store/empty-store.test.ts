@@ -104,16 +104,13 @@ test("escolha sem foto não deixa a sombra de um prato que não existe", () => {
 });
 
 test("carrinho vazio só convida ao cardápio que existe", () => {
-  const notice = (catalog: typeof demoCatalog) =>
-    renderToString(
-      createElement(StoreNavProvider, {
-        nav: storeNav(catalog),
-        children: createElement(CartNotice, {
-          status: "empty",
-          retry: () => {},
-        }),
-      }),
-    );
+  const notice = (catalog: typeof demoCatalog) => {
+    const props = {
+      nav: storeNav(catalog),
+      children: createElement(CartNotice, { status: "empty", retry: () => {} }),
+    };
+    return renderToString(createElement(StoreNavProvider, props));
+  };
 
   expect(notice(demoCatalog)).toContain('href="/cardapio"');
   expect(notice(emptyCatalog)).not.toContain('href="/cardapio"');
