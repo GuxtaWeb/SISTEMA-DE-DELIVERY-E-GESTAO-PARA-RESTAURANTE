@@ -189,7 +189,7 @@ function SlideRow({
     <div role="group" aria-labelledby={nameId}>
       <Link
         href={`/admin/promocoes/banner/${slide.id}`}
-        className="flex min-h-11 items-start gap-3 rounded-md focus-visible:outline-2"
+        className="flex min-h-11 items-start gap-3 rounded-md focus-visible:outline-2 max-[19rem]:flex-col"
       >
         {image ? (
           <span

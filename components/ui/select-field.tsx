@@ -64,7 +64,7 @@ export function SelectField<Value extends string>({
           aria-labelledby={labelId}
           aria-invalid={error !== undefined}
           aria-describedby={describedBy}
-          className={`${inputStyles} flex min-h-12 cursor-pointer items-center justify-between gap-2 py-2 text-left`}
+          className={`${inputStyles} flex min-h-12 cursor-pointer items-center justify-between gap-2 py-2 text-left max-[19rem]:px-[4vw]`}
         >
           <Select.Value
             placeholder={placeholder}
