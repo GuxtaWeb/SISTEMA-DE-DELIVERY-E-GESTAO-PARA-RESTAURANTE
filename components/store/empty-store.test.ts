@@ -3,12 +3,15 @@ import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { demoCatalog } from "@/services/demo/catalog";
 import { toMenuEntry } from "@/lib/catalog/menu-filter";
+import { storeNav } from "@/lib/catalog/store-nav";
 import { demoRestaurant } from "@/services/demo/restaurant";
+import { CartNotice } from "./cart/cart-notice";
 import { CategoryPots } from "./home/category-pots";
 import { MenuBrowser } from "./menu/menu-browser";
 import { MenuStage } from "./menu/menu-stage";
-import { listTopics } from "./menu/menu-topics";
+import { listTopics, NO_MENU } from "./menu/menu-topics";
 import { SiteFooter } from "./site-footer";
+import { StoreNavProvider } from "./store-nav-context";
 
 vi.mock("next/cache", () => ({ io: async () => {} }));
 vi.mock("./header/cart-button", () => ({ CartButton: () => null }));
@@ -98,4 +101,39 @@ test("escolha sem foto não deixa a sombra de um prato que não existe", () => {
   // A sombra vem com o prato, e só ele leva esta marca.
   expect(render([image!])).toContain("data-first");
   expect(render([])).not.toContain("data-first");
+});
+
+test("carrinho vazio só convida ao cardápio que existe", () => {
+  const notice = (catalog: typeof demoCatalog) =>
+    renderToString(
+      createElement(StoreNavProvider, {
+        nav: storeNav(catalog),
+        children: createElement(CartNotice, {
+          status: "empty",
+          retry: () => {},
+        }),
+      }),
+    );
+
+  expect(notice(demoCatalog)).toContain('href="/cardapio"');
+  expect(notice(emptyCatalog)).not.toContain('href="/cardapio"');
+  expect(notice(emptyCatalog)).toContain(NO_MENU);
+});
+
+test("sem promoção, o cardápio não mostra o filtro dela", () => {
+  const [category] = demoCatalog.categories;
+  const browser = (promoPriceCents: number | null) => {
+    const product = { ...demoCatalog.products[0], promoPriceCents };
+    return renderToString(
+      createElement(MenuBrowser, {
+        topics: listTopics({ categories: [category], products: [product] }),
+        items: [{ entry: toMenuEntry(product, category), card: null }],
+        header: null,
+        status: null,
+      }),
+    );
+  };
+
+  expect(browser(1)).toContain("Promoções");
+  expect(browser(null)).not.toContain("Promoções");
 });

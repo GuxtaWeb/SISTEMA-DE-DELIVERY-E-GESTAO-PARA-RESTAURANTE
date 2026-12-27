@@ -122,12 +122,15 @@ export function MenuBrowser({ topics, items, header, status }: Props) {
           >
             {shownIds.length} {shownIds.length === 1 ? "opção" : "opções"}
           </p>
-          <ToggleChip
-            isOn={filters.onlyOffers}
-            onClick={() => change({ onlyOffers: !filters.onlyOffers })}
-          >
-            Promoções
-          </ToggleChip>
+          {/* Ligado por um link antigo, continua à vista para desligar. */}
+          {(filters.onlyOffers || entries.some(({ hasOffer }) => hasOffer)) && (
+            <ToggleChip
+              isOn={filters.onlyOffers}
+              onClick={() => change({ onlyOffers: !filters.onlyOffers })}
+            >
+              Promoções
+            </ToggleChip>
+          )}
           <ToggleChip
             isOn={filters.onlyAvailable}
             onClick={() => change({ onlyAvailable: !filters.onlyAvailable })}

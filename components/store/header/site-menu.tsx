@@ -6,18 +6,20 @@ import { useId, useRef, type MouseEvent } from "react";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { Logo } from "@/components/brand/logo";
 import { buttonVariants } from "@/components/ui/button";
-import { storeLinks } from "@/config/navigation";
 import { sceneStyle } from "@/lib/scenes/scene-style";
 import { scenes } from "@/lib/scenes/scenes";
+import type { StoreNav } from "@/lib/catalog/store-nav";
 import type { Brand } from "@/types/restaurant";
 
-const links = [{ href: "/", label: "Início" }, ...storeLinks];
+const HOME = { href: "/", label: "Início" };
+
+type Props = { brand: Brand; links: StoreNav["links"] };
 
 /**
  * Menu do celular. Com JavaScript é um diálogo modal, que prende o foco; sem
  * ele, o popover do navegador ainda abre.
  */
-export function SiteMenu({ brand }: { brand: Brand }) {
+export function SiteMenu({ brand, links }: Props) {
   const id = useId();
   const menuRef = useRef<HTMLDialogElement>(null);
 
@@ -82,7 +84,7 @@ export function SiteMenu({ brand }: { brand: Brand }) {
         </div>
         <nav>
           <ul className="px-3">
-            {links.map(({ href, label }) => (
+            {[HOME, ...links].map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}

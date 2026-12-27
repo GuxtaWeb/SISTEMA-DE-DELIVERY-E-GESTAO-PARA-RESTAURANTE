@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
+import { unstable_rethrow } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { BrandProvider } from "@/components/brand/brand-context";
 import { BrokenImages } from "@/components/store/broken-images";
 import { CartDrawerSlot } from "@/components/store/cart/cart-drawer-slot";
 import { DemoNotice } from "@/components/store/demo-notice";
+import { StoreNavProvider } from "@/components/store/store-nav-context";
 import { brand } from "@/config/brand";
 import { fontVariables } from "@/config/fonts";
 import { siteUrl } from "@/config/site";
+import { plainNav, storeNav, type StoreNav } from "@/lib/catalog/store-nav";
 import { scenes } from "@/lib/scenes/scenes";
 import { ANNOUNCER_ID } from "@/lib/utils/announce";
+import { getCatalog } from "@/services/catalog";
 import { getBrand, getRestaurant } from "@/services/restaurant";
 import "../globals.css";
 
@@ -34,10 +38,8 @@ export default async function StoreLayout({
 }: {
   children: ReactNode;
 }) {
-  const [{ isDemo, delivery, acceptsPickup }, storeBrand] = await Promise.all([
-    getRestaurant(),
-    getBrand(),
-  ]);
+  const [{ isDemo, delivery, acceptsPickup }, storeBrand, nav] =
+    await Promise.all([getRestaurant(), getBrand(), readNav()]);
 
   return (
     <html lang="pt-BR" data-theme="salao" className={fontVariables}>
@@ -52,12 +54,25 @@ export default async function StoreLayout({
           </p>
         </noscript>
         <BrandProvider brand={storeBrand}>
-          {children}
-          <CartDrawerSlot fulfillment={{ delivery, acceptsPickup }} />
+          <StoreNavProvider nav={nav}>
+            {children}
+            <CartDrawerSlot fulfillment={{ delivery, acceptsPickup }} />
+          </StoreNavProvider>
         </BrandProvider>
         <BrokenImages />
         <p id={ANNOUNCER_ID} aria-live="polite" className="sr-only" />
       </body>
     </html>
   );
+}
+
+/** Sem o cardápio, quem acompanha um pedido ainda vê a tela dele. */
+async function readNav(): Promise<StoreNav> {
+  try {
+    return storeNav(await getCatalog());
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("Não foi possível montar o menu da loja.", error);
+    return plainNav;
+  }
 }
