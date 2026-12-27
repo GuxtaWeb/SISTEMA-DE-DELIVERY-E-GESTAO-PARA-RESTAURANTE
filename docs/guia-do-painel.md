@@ -229,6 +229,17 @@ Em "Mais", toque em "Clientes". Quem faz um pedido entra na lista automaticament
 
 Ao abrir uma pessoa, você vê os pedidos, o total gasto (só pedidos concluídos), os endereços e os botões "Conversar no WhatsApp" e "Ligar". Pedido cancelado não conta: quem só tem cancelados aparece com "Nenhum pedido". São dados pessoais: não passe adiante.
 
+### Apagar os dados de um cliente
+
+Quando a pessoa pedir, confira se é ela mesma: ligue ou responda no telefone do cadastro. Depois, abra a ficha, toque em "Apagar dados" e confirme. Não dá para desfazer.
+
+- **Some:** nome, telefone, endereços e observações, no cadastro e em todos os pedidos dela.
+- **Fica:** os pedidos, com itens, valores e datas, como "Cliente apagado". As vendas e o financeiro não mudam.
+
+Com pedido em andamento não dá para apagar, e o painel diz qual é: conclua ou cancele antes. Um pedido apagado não volta de etapa. Se a pessoa pedir de novo, entra na lista como cliente nova.
+
+O painel não alcança o que está fora dele: apague também as conversas no WhatsApp, os papéis e os contatos do celular.
+
 ## 9. Vendas, despesas e resultado
 
 ### Vendas, no "Início"
