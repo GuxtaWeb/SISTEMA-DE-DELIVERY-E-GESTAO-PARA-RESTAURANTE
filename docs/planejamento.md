@@ -143,7 +143,7 @@ Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o 
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
-**Situação:** em 27 de dezembro de 2026, falta só a publicação, que é feita com o dono. O resto está pronto, provado no banco local e nos motores do Chrome, do Firefox e do Safari, no computador.
+**Situação:** em 27 de dezembro de 2026, a loja está no ar no endereço da Vercel, fechada. Faltam as provas em aparelhos, o Pix real e o domínio, feitos com o dono. O resto está pronto, provado no banco local e nos motores do Chrome, do Firefox e do Safari, no computador.
 
 ## 6. Dados do restaurante
 
@@ -160,7 +160,8 @@ Nada disto foi inventado no sistema. Cardápio, fotos e configurações são pre
 | Faixa de CEP da cidade, bairros, taxas, prazos | Painel, Fase 5 | Regiões de exemplo, com o aviso na tela |
 | Chave Pix, nome do recebedor e cidade | Painel, Fase 5 | Pix só na demonstração |
 | Texto da política de privacidade | Fase 7: o dono aprova | Rascunho em `/privacidade`, e a página diz que é |
-| Conta na Vercel e domínio | Fase 7 | O código está no GitHub; a loja, só no seu computador |
+| Conta na Vercel | Fase 7 | Criada, no plano gratuito |
+| Domínio | Fase 7 | Falta ligar à loja |
 
 Chaves secretas vão direto no arquivo `.env.local` ou no painel da Vercel. Nunca por mensagem, print ou commit.
 

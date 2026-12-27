@@ -2,7 +2,7 @@
 
 A loja sai do computador e vai para a internet, provada em celular de verdade. São sete cards. Os cinco primeiros não dependem do restaurante; o sexto é feito com ele.
 
-**Situação:** cards 1 a 5 e 7 prontos em 27 de dezembro de 2026. Falta o card 6, a publicação.
+**Situação:** cards 1 a 5 e 7 prontos em 27 de dezembro de 2026. O card 6, a publicação, está em andamento: a loja está no ar no endereço da Vercel, fechada, sem domínio.
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
@@ -102,6 +102,16 @@ Ordem: cadastrar, publicar no endereço da Vercel, provar, ligar o domínio e s�
   - um arquivo grande do financeiro baixa inteiro;
   - o limite de chamadas do firewall responde 429 a quem passa dele, sem barrar um pedido sendo acompanhado, e toda resposta sai com os cabeçalhos de segurança;
   - o domínio funciona com cadeado, e a versão anterior foi trazida de volta uma vez, para provar que dá.
+
+**Provado em 27 de dezembro de 2026, no endereço da Vercel:**
+
+- as páginas abrem com cadeado, com o cardápio e as fotos do banco, e saem com os cabeçalhos de segurança;
+- o servidor responde de São Paulo, a região do banco;
+- a entrada no painel funciona, e a mudança de um produto aparece na loja;
+- um pedido em dinheiro, com entrega, chegou ao painel com som, passou pelas etapas e foi cancelado;
+- o firewall deixou passar 600 chamadas e barrou as seguintes com 429, nas três rotas. Falta provar que não barra um pedido sendo acompanhado.
+
+O resto do aceite ainda não foi provado.
 
 ### 7. Documentos (pronto)
 
