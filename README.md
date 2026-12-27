@@ -127,6 +127,7 @@ Para voltar à loja sem banco, apague os valores das três variáveis no `.env.l
 | `npm run db:types` | Atualiza `types/database.ts` depois de mudar uma tabela |
 | `npm run db:test:remoto` | Provas de permissão que não gravam nada, no banco do `.env.local`. Serve para o banco de verdade |
 | `npm run check:bundle` | Prova que a chave secreta não vai ao navegador. Precisa do banco local ligado |
+| `npm run e2e` | Testes de ponta a ponta, em navegadores de verdade. Precisa do banco local só para ele |
 | `npm run criar-admin` | Cria o administrador ou troca a senha dele, no banco do `.env.local` |
 
 Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o banco sem o cardápio de demonstração, e `npx vitest run services/demo/seed.test.ts -u` refaz o `supabase/seed.sql` depois de mudar a demonstração.

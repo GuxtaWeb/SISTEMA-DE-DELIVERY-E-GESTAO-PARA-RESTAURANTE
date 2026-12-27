@@ -86,6 +86,7 @@ export function PanelForm({
 }: Props) {
   const bar = useRef<HTMLDivElement>(null);
   const save = useRef<HTMLButtonElement>(null);
+  const isTyping = useRef(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploads] = useState(() => createUploadGroup(setIsUploading));
   // Foto a caminho também é mudança, mesmo antes de o formulário saber dela.
@@ -109,9 +110,12 @@ export function PanelForm({
    * O navegador acha que o campo atrás da barra está à vista. Espera um quadro,
    * para o teclado ou a rolagem dele já terem acontecido.
    */
-  function reveal(target: Element) {
+  function reveal(field: Element) {
     // Toque em botão não conta: a página pularia debaixo do dedo.
-    if (!target.matches(":focus-visible")) return;
+    // O Safari não dá `:focus-visible` ao rádio escolhido pelas setas.
+    if (!field.matches(":focus-visible") && !isTyping.current) return;
+    // O rádio e a chave são um ponto dentro do cartão: o que se vê é ele.
+    const target = field.closest("label") ?? field;
     requestAnimationFrame(() => {
       const top = bar.current?.getBoundingClientRect().top;
       if (top === undefined) return;
@@ -134,6 +138,8 @@ export function PanelForm({
     >
       <div
         className={styles.content}
+        onKeyDownCapture={() => (isTyping.current = true)}
+        onPointerDownCapture={() => (isTyping.current = false)}
         onFocus={(event) => reveal(event.target)}
         // O texto que cresce desce para trás da barra enquanto se escreve.
         onInput={(event) => reveal(event.target as Element)}

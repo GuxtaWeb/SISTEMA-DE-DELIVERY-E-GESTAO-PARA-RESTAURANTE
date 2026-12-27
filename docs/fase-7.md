@@ -2,7 +2,7 @@
 
 A loja sai do computador e vai para a internet, provada em celular de verdade. São sete cards. Os cinco primeiros não dependem do restaurante; o sexto é feito com ele.
 
-**Situação:** cards 1 a 4 prontos em 27 de dezembro de 2026. Faltam os cards 5 a 7.
+**Situação:** cards 1 a 5 prontos em 27 de dezembro de 2026. Faltam os cards 6 e 7.
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
@@ -71,7 +71,7 @@ Migration `privacidade` e a página da política.
   - a cada envio ao GitHub, testes, tipos, lint e build rodam sozinhos, sem nenhuma chave real;
   - o guia diz como guardar cópia do banco e o que fazer se a loja ou o banco sair do ar.
 
-### 5. Teste de ponta a ponta
+### 5. Teste de ponta a ponta (pronto)
 
 Playwright, com o banco local. É a única dependência nova da fase, só de desenvolvimento, e baixar os navegadores dela pede autorização.
 

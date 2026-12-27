@@ -375,12 +375,23 @@ Regras que garantem isso:
 | Banco, em SQL | pgTAP no Supabase local, em `supabase/tests` | Tabelas, RLS, `create_order`, troca de status e agendamento |
 | Banco, pela API | Vitest, em `tests/db` | Visitante, conta comum e ex-administrador tentam ler pedidos, mudar preços, virar administrador, criar conta, enviar foto e usar cada ação, rota e página do painel. Também o pedido do checkout ao painel, o tempo real e a igualdade entre a conta do SQL e a do TypeScript |
 | Chave secreta | `npm run check:bundle` | Um build com um marcador no lugar da chave, e a busca dele em tudo o que saiu |
-| Fluxos | Playwright, em tela de celular e de computador | Comprar, acompanhar, administrar, adulterar preço |
+| Fluxos | `npm run e2e`: Playwright nos motores do Chrome, do Firefox e do Safari, em 360 px e em computador | Cadastrar, comprar, acompanhar, concluir e ver no financeiro; as recusas; a virada da meia-noite e a renovação do acesso; os detalhes que só um navegador mede |
 | Desempenho e acessibilidade | Lighthouse e axe | Orçamento acima, teclado, contraste |
 
 A cada envio ao GitHub, `.github/workflows/checagens.yml` roda testes, tipos, lint e build, sem banco e sem chave. As provas que precisam do banco ficam no computador.
 
 `npm run db:test` roda as duas provas do banco local. Precisa do banco só para ele: pedido ou despesa criado ao mesmo tempo muda as somas que ele confere. `npm run db:test:remoto` roda, no banco do `.env.local`, só as que não gravam nada mesmo se uma tranca estiver aberta: é a prova que serve para o banco de verdade.
+
+`npm run e2e` faz um build à parte, abre a loja na porta 3280, roda os testes de `tests/e2e` e devolve o banco como estava. Só aceita o banco deste computador, e precisa dele só para si. Na primeira vez, ou quando o Playwright mudar de versão, baixe os navegadores com `npx playwright install chromium firefox webkit`. O que vem depois de `--` segue para o Playwright:
+
+- `npm run e2e -- --project=chromium-360`: um motor e um tamanho só. Os projetos são `chromium`, `firefox` e `webkit`, cada um com `-360` e `-computador`.
+- `npm run e2e -- tests/e2e/recusas.spec.ts`: um arquivo só.
+- `npm run e2e -- --mesmo-build`: guarda o build e o usa na próxima vez. Só serve enquanto o código da loja não mudar.
+- `npm run e2e -- --uma-hora`: inclui a prova que espera 1 hora de verdade com o painel aberto.
+
+Interrompido no meio, o comando seguinte limpa o que sobrou e volta as configurações. O WebKit do Playwright é o motor do Safari, mas não é o Safari de um iPhone: teclado, barra de endereço e gestos se conferem no aparelho. Duas coisas mudam só para ele nos testes: o cookie da entrada vai sem a marca `Secure`, que ele recusa em `http://localhost`, e a letra em 200% é a da página, não a do navegador, então ali a largura da página do produto não é medida.
+
+Se o Firefox não abrir e o Windows falar em "configuração lado a lado", os navegadores foram baixados por um aplicativo que guarda o `AppData` numa cópia dele. Baixe-os por um terminal comum.
 
 Dois arquivos são gerados e conferidos por teste. Mudou a demonstração: `npx vitest run services/demo/seed.test.ts -u` refaz o `supabase/seed.sql`. Mudou o tacho, o símbolo ou a fonte: `npx vitest run lib/share-image/art.test.ts -u` refaz a arte da imagem de compartilhamento.
 

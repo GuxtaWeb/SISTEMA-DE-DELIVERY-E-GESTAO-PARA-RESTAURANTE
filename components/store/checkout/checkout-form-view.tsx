@@ -185,8 +185,9 @@ export function CheckoutFormView({
           className="-mx-5 sm:-mx-8 lg:sticky lg:top-8 lg:mx-0"
         >
           <PaperEdge side="top" className="text-muted" />
-          <div className="bg-muted px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 lg:px-7">
-            <div className="mb-4 flex items-center justify-between gap-4 max-[19rem]:flex-wrap max-[19rem]:gap-y-0">
+          {/* A medida é a da comanda: a da janela não vê a letra ampliada. */}
+          <div className="@container bg-muted px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 lg:px-7">
+            <div className="mb-4 flex items-center justify-between gap-4 @max-[16.5rem]:flex-wrap @max-[16.5rem]:gap-y-0">
               <ReviewTitle id="comanda" />
               <Link
                 href="/carrinho"
@@ -244,7 +245,7 @@ export function CheckoutFormView({
                   </p>
                   <p
                     key={totalCents}
-                    className="animate-roll font-display text-2xl/tight tabular-nums max-[19rem]:text-xl/tight"
+                    className="animate-roll font-display text-2xl/tight tabular-nums @max-[16.5rem]:text-xl/tight"
                   >
                     {formatBRL(totalCents)}
                   </p>
@@ -254,7 +255,7 @@ export function CheckoutFormView({
                   size="lg"
                   // aria-disabled, e não disabled, que tiraria o foco do botão.
                   aria-disabled={isSending || blocker !== null || undefined}
-                  className="grow max-[19rem]:h-auto max-[19rem]:min-h-12 max-[19rem]:shrink max-[19rem]:px-4 max-[19rem]:py-2 max-[19rem]:whitespace-normal aria-disabled:opacity-50 sm:ml-auto sm:grow-0"
+                  className="grow @max-[16.5rem]:h-auto @max-[16.5rem]:min-h-12 @max-[16.5rem]:shrink @max-[16.5rem]:px-4 @max-[16.5rem]:py-2 @max-[16.5rem]:whitespace-normal aria-disabled:opacity-50 sm:ml-auto sm:grow-0"
                 >
                   <ButtonLabel
                     current={isSending ? 1 : isConfirming ? 2 : 0}
