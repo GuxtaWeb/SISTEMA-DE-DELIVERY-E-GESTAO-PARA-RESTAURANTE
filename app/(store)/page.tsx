@@ -75,7 +75,7 @@ export default async function HomePage() {
           data-top-bar
           className="sticky top-0 z-30 border-b border-foreground/8 bg-background"
         >
-          <StoreHeader />
+          <StoreHeader navLabel="Principal, na barra fixa" />
         </div>
         <QuickFacts restaurant={restaurant} />
         <div className="space-y-20 pt-10 sm:space-y-28 sm:pt-14">

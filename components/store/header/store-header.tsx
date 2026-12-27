@@ -9,11 +9,16 @@ import { CartButton } from "./cart-button";
 import { SearchLink } from "./search-link";
 import { SiteMenu } from "./site-menu";
 
+type Props = {
+  /** Só muda onde há dois cabeçalhos na mesma página. */
+  navLabel?: string;
+};
+
 /**
  * Cabeçalho da loja. As cores vêm de onde ele está: dentro de um palco segue a
  * cena, no papel segue a tinta. A marca vem do contexto do layout.
  */
-export function StoreHeader() {
+export function StoreHeader({ navLabel = "Principal" }: Props) {
   const brand = useBrand();
   const { links } = useStoreNav();
 
@@ -28,7 +33,7 @@ export function StoreHeader() {
       >
         <Logo brand={brand} className="text-[1.35rem] sm:text-2xl" />
       </Link>
-      <nav aria-label="Principal" className="ml-8 hidden lg:block">
+      <nav aria-label={navLabel} className="ml-8 hidden lg:block">
         <ul className="flex">
           {links.map(({ href, label }) => (
             <li key={href}>
