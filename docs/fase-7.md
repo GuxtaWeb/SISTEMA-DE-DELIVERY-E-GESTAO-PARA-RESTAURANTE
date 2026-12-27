@@ -2,7 +2,7 @@
 
 A loja sai do computador e vai para a internet, provada em celular de verdade. São sete cards. Os cinco primeiros não dependem do restaurante; o sexto é feito com ele.
 
-**Situação:** cards 1 e 2 prontos em 27 de dezembro de 2026. Faltam os cards 3 a 7.
+**Situação:** cards 1 a 4 prontos em 27 de dezembro de 2026. Faltam os cards 5 a 7.
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
@@ -48,7 +48,7 @@ Os limites conhecidos das fases 5 e 6, e a revisão de acessibilidade e desempen
   - toda tela passa em uma verificação automática de acessibilidade, na loja e no painel, com teclado e pedido de menos movimento;
   - medição da página inicial, do cardápio e do produto em celular simples simulado, com o antes e o depois. Nenhuma cena perde qualidade visual sem o dono ver.
 
-### 3. Privacidade
+### 3. Privacidade (pronto)
 
 Migration `privacidade` e a página da política.
 
@@ -59,7 +59,7 @@ Migration `privacidade` e a página da política.
   - a página da política diz o que é coletado, para quê, quem vê, por quanto tempo e como pedir para apagar. Tudo sai do que o sistema faz de fato, e o texto fica marcado como rascunho até o restaurante aprovar;
   - o checkout e o rodapé levam à política.
 
-### 4. Preparo da publicação
+### 4. Preparo da publicação (pronto)
 
 `docs/publicacao.md` e o que a Vercel precisa encontrar no projeto.
 
@@ -80,10 +80,11 @@ Playwright, com o banco local. É a única dependência nova da fase, só de des
   - as recusas: loja fechada, fora da região, preço mudado no meio, produto esgotado, internet que cai ao enviar, visitante no painel e pedido de outra pessoa;
   - passa nos motores do Chrome, do Firefox e do Safari, em 360 px e em computador;
   - o painel aberto na virada da meia-noite e depois de 1 hora, quando o acesso se renova, continua certo;
-  - quatro detalhes que o card 2 deixou são acertados aqui:
+  - cinco detalhes que os cards 2 e 3 deixaram são acertados aqui:
     - na edição de categoria, a barra de salvar não cobre o cartão de cena que está com o foco do teclado;
     - com a letra em 200%, o número de pedidos não cobre o ícone do menu do painel;
     - também em 200%, o link de voltar do produto não fica por cima da foto;
+    - no checkout em 360 px, com itens e a letra em 200%, o bloco "Confira o pedido" não passa da largura da tela;
     - a loja que só tem retirada não anuncia "Entrega e horários" no menu;
   - cada teste cria e apaga o que usa. Os passos que hoje são roteiros soltos viram testes do projeto.
 
