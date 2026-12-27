@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { brand } from "@/config/brand";
 import { getSource } from "./source";
 
@@ -38,9 +38,23 @@ test("as duas: o banco", () => {
   expect(getSource()).toEqual({ url, publishableKey });
 });
 
-test("a loja de verdade não mostra a demonstração", () => {
-  stub("", "");
-  brand.isProvisional = false;
+describe("marca definitiva, sem banco", () => {
+  test("a loja publicada não mostra a demonstração", () => {
+    stub("", "");
+    vi.stubEnv("VERCEL_ENV", "production");
+    brand.isProvisional = false;
 
-  expect(getSource).toThrow(/demonstração/);
+    expect(getSource).toThrow(/demonstração/);
+  });
+
+  test.each(["preview", undefined])(
+    "o endereço de teste e as checagens mostram (VERCEL_ENV: %s)",
+    (target) => {
+      stub("", "");
+      vi.stubEnv("VERCEL_ENV", target);
+      brand.isProvisional = false;
+
+      expect(getSource()).toBeNull();
+    },
+  );
 });

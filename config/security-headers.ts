@@ -1,6 +1,7 @@
 /* Sem `@/`: o next.config.ts importa este arquivo. */
 import type { NextConfig } from "next";
 import { photoBaseUrl } from "../lib/supabase/storage";
+import { isListed } from "./site";
 
 type HeaderRules = Awaited<ReturnType<NonNullable<NextConfig["headers"]>>>;
 
@@ -50,6 +51,8 @@ export function securityHeaders(
         // Para navegador antigo, que não conhece `frame-ancestors`.
         { key: "X-Frame-Options", value: "DENY" },
         { key: "X-Content-Type-Options", value: "nosniff" },
+        // Vale também para foto e arquivo, que não têm onde pôr o `noindex`.
+        ...(isListed() ? [] : [{ key: "X-Robots-Tag", value: "noindex" }]),
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         {
           key: "Permissions-Policy",

@@ -6,9 +6,8 @@ import { BrokenImages } from "@/components/store/broken-images";
 import { CartDrawerSlot } from "@/components/store/cart/cart-drawer-slot";
 import { DemoNotice } from "@/components/store/demo-notice";
 import { StoreNavProvider } from "@/components/store/store-nav-context";
-import { brand } from "@/config/brand";
 import { fontVariables } from "@/config/fonts";
-import { siteUrl } from "@/config/site";
+import { isListed, siteUrl } from "@/config/site";
 import { plainNav, storeNav, type StoreNav } from "@/lib/catalog/store-nav";
 import { scenes } from "@/lib/scenes/scenes";
 import { ANNOUNCER_ID } from "@/lib/utils/announce";
@@ -23,8 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s · ${name}` },
     description,
     openGraph: { siteName: name, locale: "pt_BR", type: "website" },
-    // Com a marca provisória, o Google não deve guardar nada.
-    robots: brand.isProvisional ? { index: false, follow: false } : undefined,
+    robots: isListed() ? undefined : { index: false, follow: false },
   };
 }
 

@@ -1,0 +1,35 @@
+name: Checagens
+
+# A cada envio, em qualquer ramo. Sem chave nenhuma: a loja sai com a demonstração.
+on: push
+
+# Só lê o código. Nada aqui publica, comenta ou grava.
+permissions:
+  contents: read
+
+# Envio novo no mesmo ramo cancela a checagem do anterior.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checagens:
+    name: Testes, tipos, lint e build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Pelo código exato da versão: uma etiqueta pode ser trocada por outra pessoa.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

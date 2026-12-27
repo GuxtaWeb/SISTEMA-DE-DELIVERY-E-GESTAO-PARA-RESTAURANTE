@@ -16,6 +16,13 @@ export function getSupabaseEnv(): {
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ?? "";
 
   if (!url && !publishableKey) return null;
+  // No navegador esta variável não existe, mas ali já é tarde: o build para aqui.
+  if (process.env.VERCEL_ENV === "preview") {
+    throw new Error(
+      "O endereço de teste não usa o banco de verdade. Na Vercel, deixe as " +
+        "variáveis do Supabase marcadas só em Production.",
+    );
+  }
   if (!url || !publishableKey) {
     throw new Error(`Falta preencher ${url ? KEY_NAME : URL_NAME}.`);
   }

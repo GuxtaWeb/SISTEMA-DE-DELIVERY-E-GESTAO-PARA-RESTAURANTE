@@ -182,9 +182,9 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 ## 26. Marca provisória: os buscadores leem, mas não listam
 
 - **Problema.** Uma loja com pratos de exemplo não pode aparecer no Google. Bloquear a leitura pelo `robots.txt` não resolve: sem ler a página, o buscador não vê o aviso e pode listar o endereço.
-- **Decisão.** A leitura fica liberada, cada página pede para não ser listada e o mapa do site não é anunciado. Mudar `isProvisional` em `config/brand.ts` libera tudo de uma vez.
+- **Decisão.** A leitura fica liberada, toda resposta pede para não ser listada e o mapa do site não é anunciado. Mudar `isProvisional` em `config/brand.ts` libera tudo de uma vez, só no site de verdade ([decisão 44](#44-o-endereço-de-teste-nunca-usa-o-banco-de-verdade)).
 - **Descartado.** Bloquear só pelo `robots.txt`.
-- **Preço.** Esquecer essa mudança deixaria a loja fora do Google. Ela está na lista da Fase 7.
+- **Preço.** Esquecer essa mudança deixaria a loja fora do Google. Ela está na [lista final da publicação](publicacao.md#13-lista-final-antes-de-abrir).
 
 ## 27. A cópia das páginas vence em até uma hora
 
@@ -196,7 +196,7 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 ## 28. Com banco, nunca a demonstração
 
 - **Problema.** Se a leitura do banco falhasse e a loja mostrasse o cardápio de exemplo, alguém poderia pedir um prato que não existe.
-- **Decisão.** `services/source.ts` decide uma vez: sem nenhuma variável do Supabase, demonstração; com as duas, só o banco, e falha é erro; com uma só, erro. Quando a marca deixar de ser provisória, ficar sem banco para o build.
+- **Decisão.** `services/source.ts` decide uma vez: sem nenhuma variável do Supabase, demonstração; com as duas, só o banco, e falha é erro; com uma só, erro. Quando a marca deixar de ser provisória, ficar sem banco para o build do site de verdade. Nos endereços de teste e na checagem do GitHub, sem banco continua a demonstração.
 - **Descartado.** Demonstração como reserva.
 - **Preço.** Uma publicação nova falha se o banco estiver fora do ar. A que está no ar continua.
 
@@ -304,3 +304,10 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Decisão.** A CSP sai do `next.config.ts`, igual para todos, com `'unsafe-inline'` em script e estilo. Script, foto, conexão, formulário e moldura só valem da própria loja e do banco dela. Nenhum outro site abre a loja ou o painel dentro dele.
 - **Descartado.** O código sorteado só no painel: seriam duas políticas, e a entrada do painel também é página pronta. O resumo de cada script (SRI): é experimental no Next.js e não cobre os scripts escritos dentro da página.
 - **Preço.** Se um dia um texto malicioso virar HTML, a CSP não impede o script dele de rodar. Impede que ele carregue código de outro site ou mande dados por conexão, foto ou formulário, mas não que leve a pessoa a outro endereço. A primeira defesa continua sendo o React, que escreve todo texto como texto; o código não usa `dangerouslySetInnerHTML`. Serviço novo no navegador, como medição de visitas ou mapa, só funciona depois de entrar em `config/security-headers.ts`.
+
+## 44. O endereço de teste nunca usa o banco de verdade
+
+- **Problema.** A Vercel monta um endereço para cada ramo. Com as chaves do banco, um teste gravaria pedido na cozinha. E a proteção da Vercel contra buscadores não cobre um domínio próprio ligado a um ramo.
+- **Decisão.** As variáveis do Supabase ficam só em *Production*, e o build para com uma explicação se o endereço ou a chave publicável chegar a um endereço de teste. `isListed`, em `config/site.ts`, é a única regra dos buscadores: marca definitiva e site de verdade, pelo `VERCEL_ENV`.
+- **Descartado.** Um segundo banco para testes: mais uma conta para pagar e manter em dia, para uma loja só.
+- **Preço.** Mudança que depende do banco é testada no computador, com o banco local. Se as variáveis de sistema da Vercel forem desligadas, a loja some dos buscadores e a trava do banco não age; o [guia](publicacao.md#5-ajustar-o-projeto) manda conferir.
