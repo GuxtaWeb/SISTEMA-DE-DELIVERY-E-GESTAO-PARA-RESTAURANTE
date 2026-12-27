@@ -143,7 +143,7 @@ Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o 
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
-**Situação:** em 27 de dezembro de 2026, a loja está no ar no endereço da Vercel, fechada. Faltam as provas em aparelhos, o Pix real e o domínio, feitos com o dono. O resto está pronto, provado no banco local e nos motores do Chrome, do Firefox e do Safari, no computador.
+**Situação:** em 27 de dezembro de 2026, a loja está no ar no endereço da Vercel, fechada. Faltam as provas em aparelhos e o domínio, feitos com o dono. O resto está pronto, provado no banco local e nos motores do Chrome, do Firefox e do Safari, no computador.
 
 ## 6. Dados do restaurante
 

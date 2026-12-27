@@ -12,7 +12,7 @@ O projeto é construído em sete fases.
 - **Fase 4, pronta:** o checkout grava o pedido, o painel o recebe na hora, e o cliente acompanha pelo link, com Pix e agendamento.
 - **Fase 5, pronta:** o restaurante cadastra e configura tudo sozinho pelo painel, do primeiro acesso ao primeiro pedido.
 - **Fase 6, pronta:** despesas, indicadores, comparação de períodos, gráficos e arquivos para o Excel.
-- **Fase 7, publicação em andamento:** segurança, acertos de tela, privacidade, preparo da publicação, testes de ponta a ponta e documentos estão prontos. A loja está no ar no endereço da Vercel, fechada. Faltam as provas em aparelhos, o Pix real e o domínio, feitos com o dono pelo [guia](docs/publicacao.md).
+- **Fase 7, publicação em andamento:** segurança, acertos de tela, privacidade, preparo da publicação, testes de ponta a ponta e documentos estão prontos. A loja está no ar no endereço da Vercel, fechada. Faltam as provas em aparelhos e o domínio, feitos com o dono pelo [guia](docs/publicacao.md).
 
 A loja ainda não está na internet. As tabelas e funções de todas as fases estão no projeto de verdade do Supabase, com alguns produtos de teste. Os pedidos e o tempo real foram provados só no banco local.
 
@@ -177,7 +177,7 @@ Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 
 ## O que ainda é limite
 
-- **Sem prova:** um Pix pago em aplicativo de banco, celular de verdade e leitor de tela. São provas da [publicação](docs/fase-7.md#6-publicação-com-o-dono).
+- **Sem prova:** o fluxo inteiro em Android e iPhone, o aparelho da cozinha e leitor de tela. São provas da [publicação](docs/fase-7.md#6-publicação-com-o-dono).
 - **Pix:** quem confirma é uma pessoa, olhando o banco. O sistema não vê o pagamento nem devolve dinheiro.
 - **Pedido novo:** o aviso só toca com o painel aberto.
 - **Senha esquecida:** não há recuperação na tela. Quem cuida do sistema troca com `npm run criar-admin`.

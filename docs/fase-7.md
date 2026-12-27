@@ -109,6 +109,9 @@ Ordem: cadastrar, publicar no endereço da Vercel, provar, ligar o domínio e s�
 - o servidor responde de São Paulo, a região do banco;
 - a entrada no painel funciona, e a mudança de um produto aparece na loja;
 - um pedido em dinheiro, com entrega, chegou ao painel com som, passou pelas etapas e foi cancelado;
+- dois Pix de valor baixo, com o código da loja, caíram na conta de quem recebe, e o pagamento foi confirmado no painel;
+- o endereço de teste mostra a loja de demonstração, pede a conta da Vercel e fica fora dos buscadores;
+- a volta à versão anterior funcionou, e a versão mais nova foi posta no ar de novo;
 - o firewall deixou passar 600 chamadas e barrou as seguintes com 429, nas três rotas. Falta provar que não barra um pedido sendo acompanhado.
 
 O resto do aceite ainda não foi provado.

@@ -411,7 +411,7 @@ A conta do carrinho existe em dois lugares: TypeScript, para mostrar na hora, e 
 
 O que o sistema não faz, ou faz só até certo ponto. Os que afetam quem usa o painel estão também no [guia](guia-do-painel.md#12-o-que-o-sistema-não-faz).
 
-**Ainda sem prova.** Ficam para a [publicação](fase-7.md#6-publicação-com-o-dono): um Pix pago em aplicativo de banco, Android, iPhone e o aparelho da cozinha com som, leitor de tela, a imagem no WhatsApp, um arquivo grande do financeiro, o domínio, os endereços de teste da Vercel e a volta à versão anterior.
+**Ainda sem prova.** Ficam para a [publicação](fase-7.md#6-publicação-com-o-dono): o fluxo inteiro em Android e iPhone, o aparelho da cozinha com som, leitor de tela, a imagem no WhatsApp, um arquivo grande do financeiro e o domínio.
 
 **Entrada e dados**
 
