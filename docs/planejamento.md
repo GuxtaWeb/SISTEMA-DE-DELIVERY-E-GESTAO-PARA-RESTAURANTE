@@ -42,6 +42,7 @@ São decisões minhas. Todas são baratas de mudar agora e caras depois; se algu
 | Onde o dono edita o banner | Em "Combos e promoções". O menu pedido não previa um lugar. |
 | "Mais vendido" é marcado ou calculado? | Na loja, é a marca que o dono liga no produto. No painel, é calculado pelas vendas. |
 | Status clicado por engano | Dá para voltar uma etapa e reabrir um pedido cancelado. |
+| Reembolso de um pedido já concluído | Cancela-se o pedido, e a venda sai do dia em que foi concluído. O dinheiro é devolvido fora do sistema. |
 | Excluir um produto que já foi vendido | Ele sai do cardápio. Os pedidos antigos guardam nome e preço da época e não mudam. |
 | Agendamento | Vem desligado. Ligado, o cliente escolhe um horário dentro do funcionamento, até dois dias à frente. O restaurante pode mudar esse limite, de 1 a 14 dias. |
 | Aviso de pedido novo | Alerta na tela, contador no menu e som opcional. O navegador só libera som depois de um toque, então o painel terá um botão "Ativar som". |
@@ -143,7 +144,7 @@ Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o 
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
-**Situação:** em 27 de dezembro de 2026, a loja está no ar no endereço da Vercel, fechada. Faltam as provas em aparelhos, o Pix real e o domínio, feitos com o dono. O resto está pronto, provado no banco local e nos motores do Chrome, do Firefox e do Safari, no computador.
+**Situação:** em 27 de dezembro de 2026, a loja está no ar no endereço da Vercel, fechada. Faltam as provas em aparelhos e o domínio, feitos com o dono. O resto está pronto, provado no banco local e nos motores do Chrome, do Firefox e do Safari, no computador.
 
 ## 6. Dados do restaurante
 

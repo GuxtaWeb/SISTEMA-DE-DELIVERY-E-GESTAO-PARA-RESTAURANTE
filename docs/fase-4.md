@@ -163,7 +163,7 @@ pix {key, name, city} ou null     só com Pix pendente, pedido não cancelado e 
 | Confirmado | Em preparação |
 | Em preparação | Pronto para retirada, na retirada; Saiu para entrega, na entrega |
 | Pronto para retirada, Saiu para entrega | Concluído |
-| Qualquer um, menos Concluído | Cancelado |
+| Qualquer um (o Concluído, desde a [decisão 47](decisoes.md)) | Cancelado |
 | Qualquer um, menos Aguardando e Cancelado | A etapa anterior |
 | Cancelado | A última etapa por que passou |
 

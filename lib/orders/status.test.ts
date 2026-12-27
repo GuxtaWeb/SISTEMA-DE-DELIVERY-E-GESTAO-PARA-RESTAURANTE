@@ -4,6 +4,7 @@ import {
   actionText,
   backText,
   canCancel,
+  isRefund,
   needsPixWarning,
   nextStatus,
   previousStatus,
@@ -60,13 +61,25 @@ test("cancelado volta à última etapa com horário", () => {
   expect(
     previousStatus(orderWith({ ...cancelled, confirmedAt: at, outAt: at })),
   ).toBe("out");
+  expect(
+    previousStatus(orderWith({ ...cancelled, outAt: at, completedAt: at })),
+  ).toBe("completed");
 });
 
-test("só não se cancela o concluído e o já cancelado", () => {
+test("só não se cancela o já cancelado", () => {
   expect(canCancel("pending")).toBe(true);
   expect(canCancel("out")).toBe(true);
-  expect(canCancel("completed")).toBe(false);
+  expect(canCancel("completed")).toBe(true);
   expect(canCancel("cancelled")).toBe(false);
+});
+
+test("reembolso é cancelar o concluído que já foi pago", () => {
+  const refund = (changes: Parameters<typeof orderWith>[0]) =>
+    isRefund(orderWith(changes));
+
+  expect(refund({ status: "completed", paymentStatus: "paid" })).toBe(true);
+  expect(refund({ status: "completed" })).toBe(false);
+  expect(refund({ status: "out", paymentStatus: "paid" })).toBe(false);
 });
 
 describe("aviso do Pix sem confirmação", () => {

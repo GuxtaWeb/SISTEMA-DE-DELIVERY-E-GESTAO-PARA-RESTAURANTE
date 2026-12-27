@@ -191,6 +191,8 @@ select is(public.set_order_status(pg_temp.id(23), 'cancelled', 'confirmed'),
   '{"result":"not_allowed","status":"cancelled"}', 'cancelado sem dono não reabre');
 select is(public.set_order_status(pg_temp.id(24), 'completed', 'out') ->> 'result', 'ok', 'com dono, volta como antes');
 select is(public.set_payment_status(pg_temp.id(21), 'paid') ->> 'result', 'ok', 'o pagamento ainda muda');
+select is(public.set_order_status(pg_temp.id(21), 'completed', 'cancelled') ->> 'result', 'ok', 'concluído sem dono ainda se cancela, para o reembolso');
+select is(public.set_order_status(pg_temp.id(21), 'cancelled', 'completed') ->> 'result', 'not_allowed', 'e não reabre');
 reset role;
 select isnt(public.get_public_order((select public_token from public.orders where id = pg_temp.id(21))), null,
   'o link do pedido ainda abre');

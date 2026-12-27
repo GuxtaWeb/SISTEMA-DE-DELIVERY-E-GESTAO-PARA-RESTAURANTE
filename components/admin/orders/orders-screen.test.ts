@@ -2,7 +2,7 @@ import { createElement, type ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { orderWith } from "@/lib/orders/fixtures";
-import { OrdersScreen } from "./orders-screen";
+import { closedDay, OrdersScreen } from "./orders-screen";
 import { OrdersSource } from "./orders-source";
 
 vi.mock("next/navigation", async (original) => ({
@@ -28,6 +28,23 @@ const render = (props: Partial<Props> = {}) =>
     ),
     // O React separa texto e valor com um comentário.
   ).replaceAll("<!-- -->", "");
+
+test("o reembolsado fica no dia do cancelamento, como na busca", () => {
+  const day = { today: "2026-12-27" } as Parameters<typeof closedDay>[2];
+  const on = (changes: Parameters<typeof orderWith>[0]) =>
+    closedDay(orderWith(changes), "America/Sao_Paulo", day);
+  const completedAt = "2026-12-20T15:00:00Z";
+
+  expect(on({ status: "completed", completedAt })).toBe("2026-12-20");
+  expect(
+    on({
+      status: "cancelled",
+      completedAt,
+      cancelledAt: "2026-12-26T15:00:00Z",
+    }),
+  ).toBe("2026-12-26");
+  expect(on({ status: "cancelled", completedAt })).toBe("2026-12-27");
+});
 
 test("o selo de leitura falhando vence o de tempo real", () => {
   expect(render({ isLive: false })).toContain("Sem tempo real");

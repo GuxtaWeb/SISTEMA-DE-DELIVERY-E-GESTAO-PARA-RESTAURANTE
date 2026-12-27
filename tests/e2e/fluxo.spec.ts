@@ -131,6 +131,28 @@ test("do cadastro do produto ao financeiro", async ({ page, browser }) => {
     });
   });
 
+  await test.step("cancelar e reembolsar o concluído tira a venda, e reabrir a devolve", async () => {
+    const stored = () => sql(`select status from public.orders where id = '${first.id}';`);
+    const completedAt = () => sql(`select completed_at from public.orders where id = '${first.id}';`);
+    const soldAt = completedAt();
+    await panel.goto(`/admin/pedidos?pedido=${sql(`select number from public.orders where id = '${first.id}';`)}`);
+    await act(panel, "Cancelar e reembolsar");
+    const dialog = panel.getByRole("alertdialog").or(panel.getByRole("dialog"));
+    await expect(dialog).toContainText("O sistema não devolve dinheiro");
+    await dialog.getByRole("button", { name: "Cancelar e reembolsar" }).click();
+    await expect.poll(stored).toBe("cancelled");
+    expect(await readFinance(panel)).toEqual({
+      gross: before.gross + PRICE_CENTS,
+      completed: before.completed + 1,
+      fees: before.fees,
+    });
+
+    await panel.goBack();
+    await act(panel, "Voltar para Concluído");
+    await expect.poll(stored).toBe("completed");
+    expect(completedAt()).toBe(soldAt);
+  });
+
   await test.step("apagar o produto", async () => {
     await panel.goto(`/admin/produtos/${product.id}`);
     await panel.getByRole("button", { name: "Apagar produto" }).click();

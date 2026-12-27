@@ -220,9 +220,10 @@ stateDiagram-v2
     preparing --> cancelled
     ready --> cancelled
     out --> cancelled
+    completed --> cancelled : reembolso
 ```
 
-O caminho depende do tipo: retirada nunca "sai para entrega". O administrador pode voltar uma etapa, para corrigir clique errado. A mudança informa o status de onde partiu; se outro aparelho já mudou o pedido, ela é recusada e a tela se atualiza.
+O caminho depende do tipo: retirada nunca "sai para entrega". O administrador pode voltar uma etapa, para corrigir clique errado. Cancelar um concluído tira a venda do dia da conclusão; reabri-lo a devolve à mesma data ([decisão 47](decisoes.md)). A mudança informa o status de onde partiu; se outro aparelho já mudou o pedido, ela é recusada e a tela se atualiza.
 
 ## 6. Dinheiro
 
@@ -411,7 +412,7 @@ A conta do carrinho existe em dois lugares: TypeScript, para mostrar na hora, e 
 
 O que o sistema não faz, ou faz só até certo ponto. Os que afetam quem usa o painel estão também no [guia](guia-do-painel.md#12-o-que-o-sistema-não-faz).
 
-**Ainda sem prova.** Ficam para a [publicação](fase-7.md#6-publicação-com-o-dono): um Pix pago em aplicativo de banco, Android, iPhone e o aparelho da cozinha com som, leitor de tela, a imagem no WhatsApp, um arquivo grande do financeiro, o domínio, os endereços de teste da Vercel e a volta à versão anterior.
+**Ainda sem prova.** Ficam para a [publicação](fase-7.md#6-publicação-com-o-dono): o fluxo inteiro em Android e iPhone, o aparelho da cozinha com som, leitor de tela, a imagem no WhatsApp, um arquivo grande do financeiro e o domínio.
 
 **Entrada e dados**
 
