@@ -57,6 +57,7 @@ São decisões minhas. Todas são baratas de mudar agora e caras depois; se algu
 | `/checkout` | `/admin/categorias` |
 | `/pedido/[id]` acompanhamento | `/admin/promocoes` combos, promoções e banner |
 | | `/admin/financeiro` |
+| | `/admin/financeiro/relatorios` |
 | | `/admin/despesas` |
 | | `/admin/clientes` |
 | | `/admin/configuracoes` |
@@ -104,11 +105,11 @@ Supabase, migrations, políticas de acesso, Storage, login do administrador e o 
 
 **Pronto quando:** a loja lê do banco; testes provam que um visitante não lê pedidos nem escreve preços; nenhuma chave secreta aparece no código enviado ao navegador.
 
-**Situação:** pronta no banco local em 23 de dezembro de 2026. Falta ligar o projeto de verdade no Supabase, que depende da [lista do dono](fase-3.md#6-o-que-só-o-dono-pode-fazer).
+**Situação:** pronta no banco local em 23 de dezembro de 2026. O projeto de verdade no Supabase foi ligado depois, com a [lista do dono](fase-3.md#6-o-que-só-o-dono-pode-fazer), e a entrada no painel funciona com ele.
 
 ### Fase 4: pedidos
 
-Pronta no banco local. Falta levá-la ao Supabase de verdade.
+Pronta, com as tabelas e funções no Supabase de verdade. Falta fazer um pedido com ele.
 
 Checkout funcional, criação no servidor, Pix, troca de status, tempo real, tela de pedidos no painel e acompanhamento pelo cliente. Os cards e os contratos entre eles estão em [Fase 4](fase-4.md).
 
@@ -127,13 +128,15 @@ Os cards e os contratos entre eles estão em [Fase 5](fase-5.md).
 
 **Pronto quando:** partindo de um banco vazio, uma pessoa sem conhecimento técnico cadastra um produto com foto pelo celular, configura o restaurante e recebe o primeiro pedido, sem ajuda e sem mexer no código.
 
-**Situação:** pronta no banco local em 26 de dezembro de 2026, conferida em navegador de computador com tela de celular simulada. Falta levá-la ao Supabase de verdade. O uso está no [guia do painel](guia-do-painel.md).
+**Situação:** pronta no banco local em 26 de dezembro de 2026, conferida em navegador de computador com tela de celular simulada. As tabelas e funções já estão no Supabase de verdade. O uso está no [guia do painel](guia-do-painel.md).
 
 ### Fase 6: financeiro
 
-Em andamento. Indicadores, despesas, gráficos, relatórios e exportação. Os cards estão em [Fase 6](fase-6.md).
+Indicadores, despesas, gráficos, relatórios e exportação. Os cards estão em [Fase 6](fase-6.md).
 
 **Pronto quando:** os totais batem com um exemplo conferido à mão; o CSV abre no Excel em português com acentos e vírgulas certos.
+
+**Situação:** pronta em 26 de dezembro de 2026, no banco local e com a tabela no Supabase de verdade. Os totais batem com um mês somado à mão. Falta a conferência no Excel de verdade.
 
 ### Fase 7: testes e publicação
 

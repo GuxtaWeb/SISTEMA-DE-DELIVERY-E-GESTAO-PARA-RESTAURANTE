@@ -2,6 +2,8 @@
 
 O dono vê quanto vendeu, quanto gastou e o que sobrou, compara com outro período e leva os números para o Excel. São oito cards, todos no banco local.
 
+**Situação:** pronta em 26 de dezembro de 2026, com a migration `financeiro` já no Supabase de verdade. Os totais batem com um mês somado à mão. Falta abrir os três arquivos no Excel de verdade ([seção 5](#5-o-que-fica-para-as-próximas-fases)).
+
 **Pronto quando:** os totais batem com um exemplo conferido à mão; o CSV abre no Excel em português com acentos e vírgulas certos.
 
 ## 1. Como trabalhar
@@ -209,3 +211,22 @@ Uma linha por pedido ou despesa, do mais antigo ao mais novo, sem linha de total
 | O arquivo de vendas não leva nome nem telefone do cliente | Ele sai do sistema e costuma ser repassado | Quem precisar do nome abre o pedido pelo número |
 | A semana começa na segunda | Deixa o fim de semana, que é o forte do restaurante, junto | Difere do calendário que começa no domingo |
 | Três arquivos, e não um só | Cada um vira uma tabela limpa no Excel | Três toques para baixar tudo |
+
+## 5. O que fica para as próximas fases
+
+**Para fechar esta fase, com o dono**
+
+- Abrir os três arquivos no Excel em português. O conteúdo já bate com as somas feitas à mão, mas nenhum outro programa prova o que o Excel faz com ele.
+
+**Limites conhecidos**
+
+- O arquivo do resumo não diz dentro dele quais datas foram comparadas. A tela diz.
+- O período vai até um ano, e não há comparação de mais de dois períodos.
+- Não há conta a pagar, despesa repetida, foto de nota nem controle de caixa. Nenhum foi pedido.
+- A tela de clientes ainda escreve as contagens sem ponto de milhar.
+- Com o contraste forçado do sistema ligado, o item atual do menu do painel não se destaca dos outros.
+
+**Fase 7, testes e publicação**
+
+- Baixar um arquivo grande com a loja na Vercel, onde valem os limites de tempo e de tamanho.
+- Ainda sem prova: celular de verdade, leitor de tela, Safari e Firefox.

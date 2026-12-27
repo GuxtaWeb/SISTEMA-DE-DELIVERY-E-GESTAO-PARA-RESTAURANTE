@@ -262,3 +262,31 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Decisão.** Ela nasce fechada e só abre quando alguém escolhe "Abrir agora" ou "Seguir os horários", o que o painel recusa com o cadastro incompleto. Com tudo pronto, o início diz que falta abrir e como. A migration muda só a loja ainda sem nome e sem telefone.
 - **Descartado.** Abrir sozinha assim que o cadastro ficasse completo.
 - **Preço.** Um toque a mais na estreia. O botão diz só "Fechado", sem contar se foi alguém que fechou.
+
+## 38. A venda conta quando é concluída, paga ou não
+
+- **Problema.** Contar só o que foi marcado como pago esconderia vendas entregues que ninguém lembrou de marcar. Contar pela data do pedido poria no dia errado o que foi agendado.
+- **Decisão.** Entra o pedido concluído, pela data de conclusão, no fuso do restaurante, com o pagamento "a receber" ou não. É a mesma regra no início do painel, no financeiro e nos arquivos. O arquivo de vendas diz a situação do pagamento de cada pedido.
+- **Descartado.** Uma segunda conta, do dinheiro recebido: pediria a data de cada pagamento e conferência com o banco.
+- **Preço.** A receita não é o que há no caixa. Corrigir um pedido antigo e concluí-lo de novo o leva para o dia novo.
+
+## 39. "Resultado operacional estimado", e não "lucro"
+
+- **Problema.** O sistema só conhece as vendas e as despesas lançadas. Chamar a diferença de lucro induziria decisões erradas.
+- **Decisão.** O nome é sempre "Resultado operacional estimado", com a conta à vista e a frase de que não inclui impostos nem custos não lançados. Resultado negativo é dito em palavras, e não só pela cor. Quando o período anterior foi zero ou negativo, a tela diz isso no lugar da porcentagem.
+- **Descartado.** "Lucro" com um aviso no rodapé, e uma porcentagem qualquer para não deixar vazio.
+- **Preço.** Um nome comprido, que ocupa mais espaço no celular.
+
+## 40. O arquivo falha em vez de sair incompleto
+
+- **Problema.** O banco devolve no máximo 1.000 linhas por vez, e a Vercel limita o tamanho da resposta. Um arquivo cortado parece certo e soma errado.
+- **Decisão.** A rota lê em lotes, continuando da última linha recebida, e envia aos poucos. Se um lote falhar, o download é interrompido, e o navegador acusa.
+- **Descartado.** Montar o arquivo inteiro na memória, e terminar com um aviso na última linha: ele passaria despercebido e entraria na planilha.
+- **Preço.** Uma falha no fim obriga a baixar tudo de novo.
+
+## 41. Texto de fórmula ganha um apóstrofo no arquivo
+
+- **Problema.** Uma despesa chamada `=1+1` viraria conta no Excel. Um texto malicioso poderia fazer mais do que isso.
+- **Decisão.** Texto que o Excel leria como fórmula sai com `'` na frente. Quem monta a linha diz o que é texto e o que é número, então `-12,50` continua somando.
+- **Descartado.** Recusar esses nomes na tela, ou gerar `.xlsx`, que pediria mais uma dependência.
+- **Preço.** O `'` aparece na célula.

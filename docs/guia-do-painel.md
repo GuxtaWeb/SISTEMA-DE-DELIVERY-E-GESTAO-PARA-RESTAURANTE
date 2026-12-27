@@ -15,7 +15,7 @@ A conta é criada por quem cuida do sistema. A tela não tem opção de recupera
 **Onde fica cada coisa:**
 
 - Na barra do alto: "Início", "Pedidos", "Produtos" e "Mais".
-- Em "Mais": "Clientes", "Categorias", "Promoções", "Restaurante", "Horários", "Entrega e retirada", "Regiões de entrega" e "Pagamento".
+- Em "Mais": "Clientes", "Financeiro", "Despesas", "Categorias", "Promoções", "Restaurante", "Horários", "Entrega e retirada", "Regiões de entrega" e "Pagamento".
 - O número ao lado de "Pedidos" mostra quantos esperam a sua confirmação.
 - O botão da sua conta tem "Ir para a loja" e "Sair".
 - Logo abaixo da barra fica o botão que diz se a loja está aberta ou fechada.
@@ -229,15 +229,66 @@ Em "Mais", toque em "Clientes". Quem faz um pedido entra na lista automaticament
 
 Ao abrir uma pessoa, você vê os pedidos, o total gasto (só pedidos concluídos), os endereços e os botões "Conversar no WhatsApp" e "Ligar". Pedido cancelado não conta: quem só tem cancelados aparece com "Nenhum pedido". São dados pessoais: não passe adiante.
 
-## 9. Vendas
+## 9. Vendas, despesas e resultado
 
-O "Início" mostra "Faturamento de hoje", "Faturamento do mês" e quantos pedidos estão "Aguardando confirmação".
+### Vendas, no "Início"
 
-Para outro período, toque em "Hoje", "Ontem", "7 dias", "30 dias", "Este mês" ou "Escolher datas". Aparecem o faturamento, os pedidos concluídos, o ticket médio (o valor médio de cada pedido), as taxas de entrega e os produtos que mais venderam.
+O "Início" mostra "Receita de vendas de hoje", "Receita de vendas do mês" e quantos pedidos estão "Aguardando confirmação".
 
-- Só entra na conta o pedido concluído. Conclua os pedidos no mesmo dia.
-- O faturamento já tem o desconto e não inclui a taxa de entrega.
-- Um pedido concluído entra na conta mesmo que o pagamento esteja "a receber". Para conferir o dinheiro, olhe também o banco e o caixa.
+Para outro período, toque em "Hoje", "Ontem", "7 dias", "30 dias", "Este mês" ou "Escolher datas". Aparecem a receita de vendas, os pedidos concluídos, o ticket médio (o valor médio de cada pedido), as taxas de entrega e os produtos que mais venderam.
+
+**O que entra na conta, aqui e no financeiro:**
+
+- Só o pedido concluído, no dia em que você tocou em "Concluir pedido". Conclua os pedidos no mesmo dia.
+- A receita de vendas já tem o desconto e não inclui a taxa de entrega.
+- Um pedido concluído conta mesmo que o pagamento esteja "a receber". Para conferir o dinheiro, olhe também o banco e o caixa.
+- Se você voltar a etapa de um pedido concluído, ele sai da conta. Ao concluir de novo, entra no dia da nova conclusão, e não no antigo.
+- Pedido cancelado não soma em nenhum valor. O financeiro só diz quantos foram, pelo dia do cancelamento.
+
+### Despesas
+
+O sistema só conhece os gastos que você lança. Em "Mais", toque em "Despesas" e em "Nova despesa".
+
+1. Escreva o "Nome". **Exemplo:** Conta de luz.
+2. Escolha a "Categoria": "Ingredientes", "Embalagens", "Funcionários", "Aluguel", "Energia", "Água", "Marketing" ou "Outros".
+3. Escreva o "Valor".
+4. Confira a "Data do gasto". Já vem com o dia de hoje. Data que ainda não chegou não é aceita: lance a conta no dia em que pagar.
+5. Se quiser, preencha a "Descrição". Toque em "Lançar despesa".
+
+Para continuar, toque em "Lançar outra": a data e a categoria ficam como estavam. Despesa que se repete, como o aluguel, precisa ser lançada todo mês.
+
+A lista mostra este mês, da mais recente para a mais antiga. Mude o período ou a "Categoria" para ver outras: o total acompanha a escolha. Para corrigir, toque na despesa, mude e toque em "Salvar". "Apagar despesa" pede confirmação, porque muda o resultado daquele período e não dá para desfazer.
+
+### Financeiro
+
+Em "Mais", toque em "Financeiro". Escolha o período, que também pode ser "Mês passado". Em "A conta do período", a tela faz a conta como no papel:
+
+| Conta | **Exemplo** |
+| --- | --- |
+| "Faturamento bruto" | R$ 10.000,00 |
+| − "Descontos" | R$ 500,00 |
+| = "Receita de vendas" | R$ 9.500,00 |
+| + "Taxas de entrega" | R$ 800,00 |
+| − "Despesas" | R$ 7.000,00 |
+| = "Resultado operacional estimado" | R$ 3.300,00 |
+
+**O resultado é uma estimativa, e não o seu lucro.** Ele não inclui impostos nem custos que você não lançou. Se faltar lançar o aluguel, o resultado aparece maior do que é.
+
+**Comparar.** O período é comparado com o anterior, e a tela diz as datas dos dois. "Este mês" é comparado com os mesmos dias do mês passado. Para escolher outro, toque em "Outras datas", preencha "Comparar de" e "Comparar até" e toque em "Comparar". Quando aparece "antes era zero" ou "antes era negativo", não há porcentagem que faça sentido: olhe a diferença em reais.
+
+**Gráficos.** Mais abaixo ficam a receita "Por dia", "Por semana" ou "Por mês", os produtos mais vendidos, as formas de pagamento e as despesas por categoria. "Por dia" aparece em períodos de até 62 dias. "Ver os números" abre cada gráfico em tabela.
+
+### Arquivos para o Excel
+
+No "Financeiro", toque em "Relatórios e arquivos". As abas "Vendas" e "Despesas" listam o que entrou no período, e o número de cada venda abre o pedido.
+
+Em "Arquivos para o Excel" há três botões:
+
+- **"Baixar vendas":** uma linha por pedido concluído, sem o nome nem o telefone de quem comprou.
+- **"Baixar despesas":** uma linha por despesa.
+- **"Baixar resumo":** os indicadores do período ao lado dos da comparação. A tela diz com que datas ele compara; o arquivo, não.
+
+O arquivo traz o período inteiro, mesmo que a lista tenha várias páginas. Um texto que começa com `=`, `+`, `-` ou `@` sai com um `'` na frente. É de propósito: impede que o Excel trate o texto como fórmula.
 
 ## 10. Abrir e fechar a loja
 
@@ -261,6 +312,10 @@ Toque no botão da loja, abaixo da barra. Ele aparece em todas as telas.
 | "Sem conexão. Os pedidos podem estar desatualizados." | Resolva a internet logo: pedido novo pode não aparecer. |
 | "Sem tempo real. Conferindo a cada 30 segundos." | Pode continuar. Os pedidos só demoram um pouco mais a aparecer. |
 | "Outro aparelho já mudou este pedido." | Alguém mexeu antes. Veja a etapa atual e siga dela. |
+| "Não deu para ler o financeiro" | Confira a internet e abra a tela de novo. Nada foi perdido. |
+| O resultado do mês parece alto demais | Veja se todas as despesas do mês foram lançadas, com a data certa. |
+| Falta uma venda no financeiro | Veja se o pedido foi concluído, e em que dia. Só pedido concluído entra na conta. |
+| O arquivo não baixa, ou vem com erro | Baixe de novo. Se a conexão cair no meio, use só o arquivo que terminou de baixar. |
 | O produto não aparece na loja | Veja se "Aparece no cardápio" está ligado no produto e na categoria. |
 | O produto continua esgotado | Desligue "Esgotado hoje". Se for combo, confira os produtos dele. |
 | A loja não entrega em um endereço | Use "Testar um CEP" em "Regiões de entrega". Se usa bairros, confira os "CEPs da cidade". |

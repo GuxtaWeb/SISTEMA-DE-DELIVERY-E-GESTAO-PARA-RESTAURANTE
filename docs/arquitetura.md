@@ -78,7 +78,6 @@ components/
   store/              uma pasta por parte da loja                  1 → 2
   ui/                 base do shadcn/ui e campos de formulário     1 → 2
   admin/              entrada e telas do painel                    3 a 6
-  charts/                                                          6
 config/               marca, fontes, menu e endereço do site       1 → 2
 hooks/                o que a tela precisa saber do navegador      2
 lib/
@@ -92,7 +91,7 @@ lib/
   validations/        esquemas Zod usados no formulário e no servidor   2
   share-image/        imagem de compartilhamento de cada prato     3
   supabase/           conexões: pública, com sessão e secreta      3
-  utils/                                                           1 → 2
+  utils/              peças pequenas, como o gerador de CSV            1 → 6
 services/             única camada que fala com o banco            2 → 6
   source.ts           escolhe entre banco e demonstração           3
   db/                 lê o banco e converte para os tipos da loja  3
@@ -133,7 +132,7 @@ erDiagram
     products |o--o{ order_items : "originou"
 ```
 
-A tabela de despesas chega na Fase 6. Além das 14 tabelas pedidas, entram quatro:
+A tabela `expenses`, das despesas, não se liga a nenhuma outra: guarda nome, categoria, valor, dia e descrição ([contrato](fase-6.md#tabela-expenses)). Além das 14 tabelas pedidas, entram quatro:
 
 | Tabela | Motivo |
 | --- | --- |
@@ -155,7 +154,7 @@ Campos que merecem explicação:
 | `restaurant_settings` | Linha única: dados do restaurante, faixas de CEP da cidade, taxa padrão, pedido mínimo, modo (pelo horário, aberto, fechado), retirada, agendamento, Pix |
 | `featured_slides` | Produto ou categoria de destino, textos, cena, imagem, migalhas e lista de ingredientes, do mais importante ao menos. Quem escolhe o lugar de cada um é o banner ([decisão 18](decisoes.md)); o slide só ajusta tamanho e giro, se precisar |
 
-Índices: pedidos por status e data, por data de conclusão e por link; itens por pedido; produtos por categoria e ordem; clientes por telefone; despesas por data.
+Índices: pedidos por status e data, por data de conclusão, por data de cancelamento e por link; itens por pedido; produtos por categoria e ordem; clientes por telefone; despesas por data.
 
 ## 5. Como um pedido nasce
 
@@ -230,7 +229,7 @@ total     = subtotal − desconto + taxa de entrega
 
 Exemplo: 2 lanches de R$ 30,00 em promoção por R$ 25,00, cada um com bacon de R$ 5,00, entrega de R$ 8,00. Subtotal R$ 70,00, desconto R$ 10,00, taxa R$ 8,00, total **R$ 68,00**.
 
-**No financeiro**, só com pedidos concluídos, pela data de conclusão:
+**No financeiro**, só com pedidos concluídos, pela data de conclusão, com o pagamento marcado ou não ([decisão 38](decisoes.md)). O cancelado só é contado, pela data do cancelamento, e a despesa entra pelo dia do gasto:
 
 | Indicador | Conta | No exemplo |
 | --- | --- | --- |
@@ -238,8 +237,15 @@ Exemplo: 2 lanches de R$ 30,00 em promoção por R$ 25,00, cada um com bacon de 
 | Descontos | soma dos descontos | R$ 10,00 |
 | Receita de vendas | bruto − descontos | R$ 60,00 |
 | Taxas de entrega | soma das taxas | R$ 8,00 |
-| Ticket médio | receita de vendas ÷ vendas concluídas | R$ 60,00 |
-| Resultado operacional estimado | receita + taxas − despesas | R$ 68,00 − despesas |
+| Vendas concluídas | quantidade de pedidos concluídos | 1 |
+| Pedidos cancelados | quantidade; não entram em nenhum valor | 0 |
+| Ticket médio | receita de vendas ÷ vendas concluídas; sem venda, não há | R$ 60,00 |
+| Despesas | soma do que foi lançado, supondo R$ 40,00 | R$ 40,00 |
+| Resultado operacional estimado | receita + taxas − despesas | R$ 28,00 |
+
+O banco soma, em `financial_summary`, e `lib/calculations/finance.ts` tira das somas a receita, o ticket, o resultado e a comparação. Nenhuma tela refaz conta. Os mesmos casos rodam no SQL e no TypeScript, e o teste falha se divergirem.
+
+Os arquivos para o Excel saem de `/admin/financeiro/exportar`, com o período inteiro, lidos e enviados aos poucos ([decisão 40](decisoes.md)). O formato está no [contrato](fase-6.md#csv).
 
 Os servidores da Vercel usam o fuso UTC. Por isso todo corte por dia usa o fuso do restaurante (`America/Sao_Paulo`, configurável); sem isso, as vendas depois das 21h cairiam no dia seguinte.
 
@@ -365,7 +371,7 @@ Regras que garantem isso:
 | Fluxos | Playwright, em tela de celular e de computador | Comprar, acompanhar, administrar, adulterar preço |
 | Desempenho e acessibilidade | Lighthouse e axe | Orçamento acima, teclado, contraste |
 
-`npm run db:test` roda as duas provas do banco local. `npm run db:test:remoto` roda, no banco do `.env.local`, só as que não gravam nada mesmo se uma tranca estiver aberta: é a prova que serve para o banco de verdade.
+`npm run db:test` roda as duas provas do banco local. Precisa do banco só para ele: pedido ou despesa criado ao mesmo tempo muda as somas que ele confere. `npm run db:test:remoto` roda, no banco do `.env.local`, só as que não gravam nada mesmo se uma tranca estiver aberta: é a prova que serve para o banco de verdade.
 
 Dois arquivos são gerados e conferidos por teste. Mudou a demonstração: `npx vitest run services/demo/seed.test.ts -u` refaz o `supabase/seed.sql`. Mudou o tacho, o símbolo ou a fonte: `npx vitest run lib/share-image/art.test.ts -u` refaz a arte da imagem de compartilhamento.
 

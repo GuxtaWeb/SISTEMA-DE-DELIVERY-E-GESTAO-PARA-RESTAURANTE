@@ -185,8 +185,7 @@ Cada etapa grava o próprio horário. Voltar apaga o horário da etapa desfeita.
 
 **Antes de abrir a loja, com o dono**
 
-- Levar as migrations `criar_pedido`, `andamento` e `agendamento` ao Supabase de verdade, com a autorização dele. Antes, conferir se o Realtime está ligado: sem `realtime.messages`, a migration `andamento` falha; sem `realtime.send`, passa, mas nenhum sinal sai.
-- Entrar no painel e fazer um pedido com o banco de verdade.
+- Fazer um pedido com o banco de verdade e ver o aviso chegar ao painel. As migrations `criar_pedido`, `andamento` e `agendamento` já estão lá; o tempo real pela internet ainda não foi provado.
 - Um Pix de valor baixo com a chave real. O código foi conferido por outro leitor, nunca por um aplicativo de banco.
 
 **Fase 5, painel**

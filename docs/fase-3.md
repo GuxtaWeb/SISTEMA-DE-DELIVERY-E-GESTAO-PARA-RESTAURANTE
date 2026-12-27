@@ -2,7 +2,7 @@
 
 O cardápio passa a vir do Supabase, e só um administrador entra no painel. São 15 cards.
 
-**Situação em 23 de dezembro de 2026:** cards 1 a 14 prontos. No 15, o projeto na internet tem as tabelas, o cadastro público está desligado, há um administrador e passam as 50 provas que não gravam. Falta testar a entrada no painel com ele. O cardápio não é mais carregado por nós ([decisão 33](decisoes.md)).
+**Situação em 23 de dezembro de 2026:** cards 1 a 14 prontos. No 15, o projeto na internet tem as tabelas, o cadastro público está desligado, há um administrador e passam as 50 provas que não gravam. A entrada no painel com ele foi testada em 26 de dezembro. O cardápio não é mais carregado por nós ([decisão 33](decisoes.md)).
 
 **Pronto quando:** a loja lê do banco; testes provam que um visitante não lê pedidos nem escreve preços; nenhuma chave secreta aparece no código enviado ao navegador.
 

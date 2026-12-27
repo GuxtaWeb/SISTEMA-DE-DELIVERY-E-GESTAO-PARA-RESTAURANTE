@@ -8,10 +8,13 @@ O projeto é construído em sete fases.
 
 - **Fase 1, pronta:** planejamento, arquitetura, identidade visual e as regras de dinheiro, horário e região de entrega.
 - **Fase 2, pronta:** a loja, com banner, cardápio, produto, carrinho e checkout.
-- **Fase 3, quase pronta:** banco de dados, permissões, fotos, entrada do administrador e a loja lendo do banco. O projeto de verdade no Supabase tem as tabelas e as permissões, ainda sem cardápio; falta testar a entrada no painel com ele.
-- **Fase 4, pronta no banco local:** o checkout grava o pedido, o painel o recebe na hora, e o cliente acompanha pelo link, com Pix e agendamento. Falta levar as tabelas e funções novas ao Supabase de verdade.
-- **Fase 5, pronta no banco local:** o restaurante cadastra e configura tudo sozinho pelo painel, do primeiro acesso ao primeiro pedido. Também falta levá-la ao Supabase de verdade.
-- **Fase 6, em andamento:** o financeiro.
+- **Fase 3, pronta:** banco de dados, permissões, fotos, entrada do administrador e a loja lendo do banco.
+- **Fase 4, pronta:** o checkout grava o pedido, o painel o recebe na hora, e o cliente acompanha pelo link, com Pix e agendamento.
+- **Fase 5, pronta:** o restaurante cadastra e configura tudo sozinho pelo painel, do primeiro acesso ao primeiro pedido.
+- **Fase 6, pronta:** despesas, indicadores, comparação de períodos, gráficos e arquivos para o Excel. Falta abrir os arquivos no Excel de verdade.
+- **Fase 7, a próxima:** testes de ponta a ponta, revisão de segurança e publicação.
+
+As tabelas e funções de todas as fases estão no projeto de verdade do Supabase, ainda sem cardápio. Os pedidos e o tempo real foram provados só no banco local, e a loja ainda não está publicada.
 
 O cardápio é de **demonstração**, e um aviso diz isso em todas as páginas. Sem banco ligado, a loja abre, mas não aceita pedidos. Para usar o painel, siga o [guia](docs/guia-do-painel.md). O que entra em cada fase está em [docs/planejamento.md](docs/planejamento.md).
 
@@ -120,7 +123,7 @@ Para voltar à loja sem banco, apague os valores das três variáveis no `.env.l
 | `npm run lint` | Confere o estilo do código |
 | `npm run db:start`, `db:stop` | Liga e desliga o banco local |
 | `npm run db:reset` | Recria o banco local, com a demonstração e as fotos |
-| `npm run db:test` | Provas do banco local: tabelas, permissões, fotos, limite de tentativas e pedidos. Rode sozinho e sem pedidos de teste no banco |
+| `npm run db:test` | Provas do banco local: tabelas, permissões, fotos, limite de tentativas, pedidos e financeiro. Precisa do banco só para ele: rode sozinho e sem pedidos nem despesas de teste |
 | `npm run db:types` | Atualiza `types/database.ts` depois de mudar uma tabela |
 | `npm run db:test:remoto` | Provas de permissão que não gravam nada, no banco do `.env.local`. Serve para o banco de verdade |
 | `npm run check:bundle` | Prova que a chave secreta não vai ao navegador. Precisa do banco local ligado |
@@ -139,12 +142,12 @@ Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o ban
 | `components/brand` | Símbolo, logotipo e o tacho |
 | `components/animations` | Fundo das cenas, vapor, explosão do banner e o prato que voa até o carrinho |
 | `components/store` | As telas da loja, uma pasta por parte: `banner`, `home`, `menu`, `product`, `cart`, `checkout`, `order` |
-| `components/admin` | As telas do painel |
+| `components/admin` | As telas do painel, uma pasta por parte: `orders`, `products`, `finance`, `expenses`, `reports` e outras |
 | `components/ui` | Base do shadcn/ui e campos de formulário |
 | `config` | Marca, fontes, menu e endereço do site |
 | `hooks` | O que a tela precisa saber do navegador |
-| `lib` | Regras de negócio, com testes ao lado: dinheiro, horário, entrega, cardápio, carrinho, checkout, pedidos e Pix. Em `lib/supabase`, as conexões com o banco |
-| `services` | De onde vêm os dados: `services/db` lê o banco, `services/demo` é o cardápio de exemplo, `services/orders.ts` cria o pedido e `services/panel-orders.ts` lê os do painel |
+| `lib` | Regras de negócio, com testes ao lado: dinheiro, horário, entrega, cardápio, carrinho, checkout, pedidos, Pix e financeiro. Em `lib/supabase`, as conexões com o banco; em `lib/utils`, o gerador de CSV e outras peças pequenas |
+| `services` | De onde vêm os dados: `services/db` lê o banco, `services/demo` é o cardápio de exemplo, `services/orders.ts` cria o pedido e os `services/panel-*.ts` leem e gravam o que é do painel |
 | `scripts` | Os comandos do banco, do administrador e da chave |
 | `supabase` | Tabelas e permissões (`migrations`), a demonstração (`seed.sql`) e as provas em SQL (`tests`) |
 | `tests/db` | Provas do banco pela API, como um visitante ou um invasor faria |
@@ -163,7 +166,7 @@ Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o ban
 
 ## O que falta configurar
 
-- **Supabase de verdade.** O passo a passo do dono está na [Fase 3](docs/fase-3.md#6-o-que-só-o-dono-pode-fazer).
+- **Supabase de verdade.** Para montar outro, o passo a passo está na [Fase 3](docs/fase-3.md#6-o-que-só-o-dono-pode-fazer).
 - **Marca.** "Tacho" é um nome provisório, em `config/brand.ts`. Enquanto for, o site pede aos buscadores que não o indexem.
 - **Todo o resto** (fotos, cardápio, horários, bairros, Pix, domínio): a lista, com a fase em que cada item faz falta, está no [planejamento](docs/planejamento.md#6-dados-do-restaurante).
 
@@ -176,7 +179,7 @@ Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 - [Fase 3](docs/fase-3.md): banco, login e segurança, em cards, e o que ela deixa para as próximas fases
 - [Fase 4](docs/fase-4.md): pedidos, Pix, painel, acompanhamento e agendamento, e o que ela deixa para as próximas fases
 - [Fase 5](docs/fase-5.md): cadastros, configurações e primeiro acesso no painel, e o que ela deixa para as próximas fases
-- [Fase 6](docs/fase-6.md): a etapa em andamento: despesas, indicadores e relatórios
+- [Fase 6](docs/fase-6.md): despesas, indicadores, relatórios e arquivos para o Excel, e o que ela deixa para as próximas fases
 - [Arquitetura](docs/arquitetura.md): banco, caminho do pedido, dinheiro, segurança, desempenho
 - [Decisões](docs/decisoes.md): o que foi escolhido, o que foi descartado e por quê
 - [Identidade visual](docs/identidade-visual.md): cenas, letras, superfícies e especificação das fotos

@@ -2,7 +2,7 @@
 
 O restaurante cadastra e configura tudo sozinho, sem conhecimento técnico e sem mexer no código. São onze cards, todos no banco local.
 
-**Situação:** pronta no banco local em 26 de dezembro de 2026. Falta levar as tabelas e funções das Fases 4 e 5 ao Supabase de verdade ([seção 5](#5-o-que-fica-para-as-próximas-fases)).
+**Situação:** pronta no banco local em 26 de dezembro de 2026. As tabelas e funções das Fases 4 e 5 já estão no Supabase de verdade. O que falta provar com ele está na [seção 5](#5-o-que-fica-para-as-próximas-fases).
 
 **Pronto quando:** partindo de um banco vazio, uma pessoa sem conhecimento técnico cadastra um produto com foto pelo celular, configura o restaurante e recebe o primeiro pedido, sem ajuda.
 
@@ -184,8 +184,7 @@ O resto (categoria, região, slide, configurações) é gravado direto na tabela
 
 **Antes de abrir a loja, com o dono**
 
-- Levar ao Supabase de verdade as migrations das Fases 4 e 5, com a autorização dele: `criar_pedido`, `andamento`, `agendamento`, `painel`, `indicadores` e `loja_nasce_fechada`. A conferência do Realtime está na [Fase 4](fase-4.md#6-o-que-fica-para-as-próximas-fases).
-- Entrar no painel com o banco de verdade e seguir o [guia](guia-do-painel.md), de preferência em um celular.
+- Cadastrar o restaurante no painel com o banco de verdade, seguindo o [guia](guia-do-painel.md), de preferência em um celular.
 
 **Limites conhecidos**
 
