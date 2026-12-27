@@ -167,7 +167,7 @@ Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o ban
 ## O que falta configurar
 
 - **Supabase de verdade.** Para montar outro, o passo a passo está na [Fase 3](docs/fase-3.md#6-o-que-só-o-dono-pode-fazer).
-- **Marca.** "Tacho" é um nome provisório, em `config/brand.ts`. Enquanto for, o site pede aos buscadores que não o indexem.
+- **Marca.** "Tacho" é um nome provisório, em `config/brand.ts`. Enquanto for, o site pede aos buscadores que não o indexem. O que mostra a marca provisória e o passo que libera a loja estão no [guia da publicação](docs/publicacao.md#10-aparecer-nos-buscadores).
 - **Todo o resto** (fotos, cardápio, horários, bairros, Pix, domínio): a lista, com a fase em que cada item faz falta, está no [planejamento](docs/planejamento.md#6-dados-do-restaurante).
 
 Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
@@ -175,6 +175,7 @@ Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 ## Documentos
 
 - [Guia do painel](docs/guia-do-painel.md): para quem cuida da loja, do primeiro acesso ao dia a dia
+- [Guia da publicação](docs/publicacao.md): pôr a loja no ar, conferir, voltar atrás, guardar cópia e o que fazer se algo cair
 - [Planejamento](docs/planejamento.md): fases, telas, lacunas do pedido, custos e riscos
 - [Fase 3](docs/fase-3.md): banco, login e segurança, em cards, e o que ela deixa para as próximas fases
 - [Fase 4](docs/fase-4.md): pedidos, Pix, painel, acompanhamento e agendamento, e o que ela deixa para as próximas fases

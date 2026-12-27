@@ -294,10 +294,12 @@ Variáveis de ambiente, com modelo em `.env.example`:
 
 | Variável | Vai ao navegador? |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Sim |
+| `NEXT_PUBLIC_SITE_URL` | Sim. Vazia na Vercel, vale o endereço de produção do projeto |
 | `NEXT_PUBLIC_SUPABASE_URL` | Sim |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sim. Só alcança o que a RLS libera |
 | `SUPABASE_SECRET_KEY` | **Nunca.** Passa por cima da RLS. Precisa existir também no build, porque a tela de entrada já sai pronta dele |
+
+Na Vercel, as quatro ficam só em *Production*: endereço de teste não usa o banco de verdade ([decisão 44](decisoes.md#44-o-endereço-de-teste-nunca-usa-o-banco-de-verdade)). O passo a passo está em [publicacao.md](publicacao.md).
 
 A chave secreta é a sucessora da antiga `service_role`, que o Supabase [aposenta no início de 2027](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys).
 
@@ -373,6 +375,8 @@ Regras que garantem isso:
 | Chave secreta | `npm run check:bundle` | Um build com um marcador no lugar da chave, e a busca dele em tudo o que saiu |
 | Fluxos | Playwright, em tela de celular e de computador | Comprar, acompanhar, administrar, adulterar preço |
 | Desempenho e acessibilidade | Lighthouse e axe | Orçamento acima, teclado, contraste |
+
+A cada envio ao GitHub, `.github/workflows/checagens.yml` roda testes, tipos, lint e build, sem banco e sem chave. As provas que precisam do banco ficam no computador.
 
 `npm run db:test` roda as duas provas do banco local. Precisa do banco só para ele: pedido ou despesa criado ao mesmo tempo muda as somas que ele confere. `npm run db:test:remoto` roda, no banco do `.env.local`, só as que não gravam nada mesmo se uma tranca estiver aberta: é a prova que serve para o banco de verdade.
 
