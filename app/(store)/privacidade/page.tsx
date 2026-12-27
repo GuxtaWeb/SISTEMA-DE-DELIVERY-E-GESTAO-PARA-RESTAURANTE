@@ -23,7 +23,7 @@ export default async function PrivacyPage() {
     <>
       <StoreHeader />
       <main className="section min-h-svh pb-16 lg:pb-24">
-        <h1 className="pt-6 pb-2 font-display text-[clamp(2rem,8vw,3.25rem)]/[1.05] tracking-[-0.012em] wrap-anywhere max-[19rem]:text-[12vw]/[1.05] lg:pt-10 lg:pb-4">
+        <h1 className="pt-6 pb-2 font-display text-[clamp(2rem,8vw,3.25rem)]/[1.05] tracking-[-0.012em] wrap-anywhere max-[19rem]:text-[11vw]/[1.05] lg:pt-10 lg:pb-4">
           Política de privacidade
         </h1>
         <PrivacyPolicy

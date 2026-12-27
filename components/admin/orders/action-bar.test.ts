@@ -31,9 +31,9 @@ test("o botão de avançar avisa que vai perguntar do Pix, e só ele", () => {
   expect(asks({ status: "cancelled" })).toBe(false);
 });
 
-test("com os dados apagados, diz por que não há botão", () => {
+test("com os dados apagados, diz que não reabre, no lugar do botão", () => {
   const html = render({ status: "completed", customerName: null });
 
-  expect(html).toContain("Os dados do cliente foram apagados");
+  expect(html).toContain("Este pedido não pode ser reaberto");
   expect(html).not.toContain("<button");
 });

@@ -18,7 +18,7 @@ export function PrivacyPolicy({ restaurant, approvedOn }: Props) {
   const chat = whatsappUrl(whatsapp);
 
   return (
-    <div className="max-w-[65ch] text-pretty wrap-anywhere">
+    <div className="mt-3 max-w-[65ch] text-pretty wrap-anywhere">
       {approvedOn ? (
         <p className="text-muted-foreground">
           Aprovada pelo restaurante em{" "}
@@ -31,7 +31,7 @@ export function PrivacyPolicy({ restaurant, approvedOn }: Props) {
         </p>
       )}
       <p className="mt-4">
-        Aqui está o que a loja de {name} guarda quando você faz um pedido, para
+        Aqui está o que a loja {name} guarda quando você faz um pedido, para
         quê, e como pedir para apagar.
       </p>
 
