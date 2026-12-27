@@ -65,7 +65,9 @@ export function PotNotice({
       >
         <CopperPot className="mt-6 w-[84%]" />
       </div>
-      <p className="font-display text-2xl/tight text-balance max-[19rem]:text-[10vw]/tight">{title}</p>
+      <p className="font-display text-2xl/tight text-balance max-[19rem]:text-[10vw]/tight">
+        {title}
+      </p>
       <p className="mt-2 mb-6 text-muted-foreground last:mb-0">{text}</p>
       {children}
     </div>
