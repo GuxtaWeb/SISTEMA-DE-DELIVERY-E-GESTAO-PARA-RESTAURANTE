@@ -110,11 +110,15 @@ function divideHalfUp(dividend: number, divisor: number): number {
   return remainder * 2 >= divisor ? quotient + 1 : quotient;
 }
 
+/** Quantos dias tem o período, contando os dois. */
+export const countDays = ({ from, to }: DayRange): number =>
+  (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+
 /** A mesma quantidade de dias, logo antes. */
-export function previousDays({ from, to }: DayRange): DayRange {
-  const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
-  return { from: nextDay(from, -days), to: nextDay(from, -1) };
-}
+export const previousDays = (range: DayRange): DayRange => ({
+  from: nextDay(range.from, -countDays(range)),
+  to: nextDay(range.from, -1),
+});
 
 /**
  * Os mesmos dias do mês anterior, para um período que começa no dia 1 e não sai

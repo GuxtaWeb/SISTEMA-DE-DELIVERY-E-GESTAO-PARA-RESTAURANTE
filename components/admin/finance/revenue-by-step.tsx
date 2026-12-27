@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { SalesChartSlot } from "@/components/admin/dashboard/sales-chart-slot";
 import { financeReport } from "@/lib/calculations/finance";
 import { formatBRL } from "@/lib/calculations/money";
-import { stepLabel } from "@/lib/panel/dashboard-text";
+import { crossesYear, stepLabel } from "@/lib/panel/dashboard-text";
 import type { FinancialSummary, FinanceStep } from "@/types/finance";
 import { ChartCard } from "./chart-card";
 import { NumbersTable } from "./numbers-table";
@@ -23,11 +24,15 @@ const STEP = {
 export function RevenueByStep({
   summary: { completedOrders, points },
   step,
+  controls,
 }: {
   summary: FinancialSummary;
   step: FinanceStep;
+  /** A escolha do passo, na tela que tem uma. */
+  controls?: ReactNode;
 }) {
   const { name, column, note } = STEP[step];
+  const hasYear = crossesYear(points);
   const rows = points.map((point) => ({
     ...point,
     salesCents: financeReport({
@@ -42,6 +47,7 @@ export function RevenueByStep({
       title="Receita de vendas"
       empty={completedOrders === 0 && "Nenhuma venda neste período"}
     >
+      {controls}
       <p className="text-sm text-muted-foreground">
         Por {name}, já com desconto e sem a taxa de entrega.
         {note && ` ${note}`}
@@ -52,7 +58,7 @@ export function RevenueByStep({
         caption={`Receita de vendas por ${name}`}
         columns={[column, "Pedidos", "Bruto", "Descontos", "Receita"]}
         rows={rows.map((row) => [
-          stepLabel(row.at, step),
+          stepLabel(row.at, step, hasYear),
           row.orders,
           formatBRL(row.grossCents),
           formatBRL(row.discountCents),

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { formatBRL } from "@/lib/calculations/money";
-import { soldText, stepLabel } from "@/lib/panel/dashboard-text";
+import { crossesYear, soldText, stepLabel } from "@/lib/panel/dashboard-text";
 import type { SalesSummary } from "@/types/sales";
 import { cardStyle, FigureCard, gridStyle } from "./figure-card";
 import { figureStyle } from "./money-value";
@@ -24,11 +24,13 @@ export function PeriodNumbers({
   summary: SalesSummary;
   chart?: ReactNode;
 }) {
+  const hasYear = crossesYear(points);
+
   return (
     <div className="flex flex-col gap-4">
       <ul className={gridStyle}>
         <FigureCard
-          label="Faturamento"
+          label="Receita de vendas"
           note="já com desconto, sem a taxa de entrega"
         >
           <p className={figureStyle}>{formatBRL(salesCents)}</p>
@@ -101,7 +103,7 @@ export function PeriodNumbers({
                   {points.map((point) => (
                     <tr key={point.at} className="border-b last:border-0">
                       <th scope="row" className={`${cell} font-normal`}>
-                        {stepLabel(point.at, step)}
+                        {stepLabel(point.at, step, hasYear)}
                       </th>
                       <td className={cell}>{point.orders}</td>
                       <td className={cell}>{formatBRL(point.salesCents)}</td>

@@ -38,6 +38,12 @@ test("é enfeite para o leitor de tela, sem nada focável", () => {
     maxBarSize: 40,
     isAnimationActive: true,
   });
+  // A cor do texto em volta: o contraste forçado a troca, e a letra segue legível.
+  for (const axis of [drawn.props.XAxis, drawn.props.YAxis]) {
+    expect(axis).toMatchObject({ tick: { fill: "currentColor" } });
+  }
+  // O lugar das datas acompanha a letra; na de sempre, é o padrão do Recharts.
+  expect(drawn.props.XAxis).toMatchObject({ height: 30, tickMargin: 2 });
 });
 
 test("quem pede menos movimento não vê animação", () => {

@@ -1,3 +1,5 @@
+import { ScrollBox } from "./scroll-box";
+
 const cell = "px-[min(0.5rem,1.5vw)] py-2 align-top";
 
 /** O mesmo conteúdo do desenho. A primeira coluna de cada linha a nomeia. */
@@ -19,12 +21,7 @@ export function NumbersTable({
         Ver os números<span className="sr-only"> {about}</span>
       </summary>
       {/* Rola de lado em vez de partir um valor no meio. */}
-      <div
-        role="region"
-        aria-label={caption}
-        tabIndex={0}
-        className="overflow-x-auto focus-visible:outline-2"
-      >
+      <ScrollBox>
         <table className="w-full text-left text-sm wrap-normal tabular-nums">
           <caption className="sr-only">{caption}</caption>
           <thead>
@@ -52,7 +49,7 @@ export function NumbersTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </details>
   );
 }

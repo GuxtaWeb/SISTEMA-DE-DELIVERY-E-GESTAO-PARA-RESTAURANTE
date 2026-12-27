@@ -42,12 +42,12 @@ export function Dashboard({
     <DashboardFrame>
       {setup}
       <ul aria-label="Agora" className={gridStyle}>
-        <FigureCard label="Faturamento de hoje">
+        <FigureCard label="Receita de vendas de hoje">
           <Suspense fallback={<BlockSkeleton className="h-8" />}>
             <Revenue reading={sales(today, today)} />
           </Suspense>
         </FigureCard>
-        <FigureCard label="Faturamento do mês">
+        <FigureCard label="Receita de vendas do mês">
           <Suspense fallback={<BlockSkeleton className="h-8" />}>
             <Revenue reading={sales(`${today.slice(0, 8)}01`, today)} />
           </Suspense>

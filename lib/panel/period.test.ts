@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { periodTitle, readPeriod } from "./period";
+import { financePeriodOptions, periodTitle, readPeriod } from "./period";
 
 const TODAY = "2026-12-24";
 const read = (periodo?: string, de?: string, ate?: string) =>
@@ -72,6 +72,26 @@ describe("personalizado", () => {
     expect(
       readPeriod({ periodo: ["hoje", "ontem"], de: ["a", "b"] }, TODAY),
     ).toEqual({ key: "hoje", from: TODAY, to: TODAY });
+  });
+});
+
+describe("mês passado, só no financeiro", () => {
+  const lastMonth = (today: string) =>
+    readPeriod({ periodo: "mes-passado" }, today, financePeriodOptions);
+
+  test.each([
+    ["2026-12-24", "2026-11-01", "2026-11-30"],
+    ["2027-01-01", "2026-12-01", "2026-12-31"],
+    ["2028-03-31", "2028-02-01", "2028-02-29"],
+  ])("em %s, vai de %s a %s", (today, from, to) => {
+    expect(lastMonth(today)).toEqual({ key: "mes-passado", from, to });
+  });
+
+  test("tem título, e o início do painel não o conhece", () => {
+    expect(periodTitle(lastMonth(TODAY))).toBe(
+      "Mês passado, de 01/11/2026 a 30/11/2026",
+    );
+    expect(read("mes-passado")).toMatchObject({ key: "hoje" });
   });
 });
 

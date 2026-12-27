@@ -8,10 +8,16 @@ export function DashboardFrame({ children }: { children: ReactNode }) {
   );
 }
 
-export function BlockSkeleton({ className }: { className: string }) {
+export function BlockSkeleton({
+  className,
+  text = "Carregando as vendas",
+}: {
+  className: string;
+  text?: string;
+}) {
   return (
     <div>
-      <p className="sr-only">Carregando as vendas</p>
+      <p className="sr-only">{text}</p>
       <div aria-hidden="true" className={`rounded-lg bg-muted ${className}`} />
     </div>
   );

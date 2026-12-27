@@ -1,7 +1,7 @@
 import { isLocalDateTime } from "@/lib/calculations/local-time";
 import { nextDay } from "@/lib/orders/day";
 
-/* Os períodos do início do painel. Dias "AAAA-MM-DD", no fuso do restaurante. */
+/* Os períodos do painel. Dias "AAAA-MM-DD", no fuso do restaurante. */
 
 export const periodOptions = [
   { key: "hoje", label: "Hoje" },
@@ -12,7 +12,16 @@ export const periodOptions = [
   { key: "personalizado", label: "Escolher datas" },
 ] as const;
 
-export type PeriodKey = (typeof periodOptions)[number]["key"];
+/** Os do financeiro: despesa costuma ser vista por mês fechado. */
+export const financePeriodOptions = [
+  ...periodOptions.slice(0, 5),
+  { key: "mes-passado", label: "Mês passado" },
+  ...periodOptions.slice(5),
+] as const;
+
+export type PeriodKey = (typeof financePeriodOptions)[number]["key"];
+
+export type PeriodOptions = readonly { key: PeriodKey; label: string }[];
 
 export type Period = {
   key: PeriodKey;
@@ -26,14 +35,19 @@ export type Period = {
 /** O mesmo teto de `sales_summary`, no banco. */
 const MAX_DAYS = 366;
 
-type Param = string | string[] | undefined;
+export type Param = string | string[] | undefined;
 
-const text = (value: Param) => (typeof value === "string" ? value.trim() : "");
+export const text = (value: Param) => (typeof value === "string" ? value.trim() : "");
 
 /** Um dia que existe, de 2000 em diante. */
 const isDay = (day: string) => isLocalDateTime(`${day}T00:00`);
 
-function refusal(from: string, to: string, today: string): string | null {
+/** Por que as duas datas digitadas não servem. Null quando servem. */
+export function refusal(
+  from: string,
+  to: string,
+  today: string,
+): string | null {
   if (!from || !to) return "Escolha a data de início e a de fim.";
   if (!isDay(from) || !isDay(to)) {
     return "Uma das datas não existe. Confira o dia e o mês.";
@@ -46,12 +60,14 @@ function refusal(from: string, to: string, today: string): string | null {
   return null;
 }
 
-/** O período pedido no endereço da página. Um que não existe é hoje. */
+/** O período pedido no endereço da página. Um que a tela não tem é hoje. */
 export function readPeriod(
   query: { periodo?: Param; de?: Param; ate?: Param },
   today: string,
+  options: PeriodOptions = periodOptions,
 ): Period {
-  switch (text(query.periodo)) {
+  const asked = text(query.periodo);
+  switch (options.find((option) => option.key === asked)?.key) {
     case "ontem": {
       const yesterday = nextDay(today, -1);
       return { key: "ontem", from: yesterday, to: yesterday };
@@ -62,6 +78,14 @@ export function readPeriod(
       return { key: "30-dias", from: nextDay(today, -29), to: today };
     case "mes":
       return { key: "mes", from: `${today.slice(0, 8)}01`, to: today };
+    case "mes-passado": {
+      const lastDay = nextDay(`${today.slice(0, 8)}01`, -1);
+      return {
+        key: "mes-passado",
+        from: `${lastDay.slice(0, 8)}01`,
+        to: lastDay,
+      };
+    }
     case "personalizado": {
       const from = text(query.de);
       const to = text(query.ate);
@@ -81,5 +105,6 @@ export function periodTitle({ key, from, to }: Period): string {
       ? formatDay(from)
       : `de ${formatDay(from)} a ${formatDay(to)}`;
   if (key === "personalizado") return days.replace(/^de/, "De");
-  return `${periodOptions.find((option) => option.key === key)!.label}, ${days}`;
+  const { label } = financePeriodOptions.find((option) => option.key === key)!;
+  return `${label}, ${days}`;
 }
