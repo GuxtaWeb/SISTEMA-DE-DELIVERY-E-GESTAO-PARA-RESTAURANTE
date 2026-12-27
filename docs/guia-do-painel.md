@@ -333,3 +333,18 @@ Toque no botão da loja, abaixo da barra. Ele aparece em todas as telas.
 | A loja está fechada no horário certo | Veja se ficou em "Fechar agora" e confira os turnos do dia. |
 | "Este aparelho não abre fotos HEIC." | Envie pelo próprio iPhone ou salve a foto como JPG antes. |
 | A pessoa diz que pagou, mas o Pix não caiu | Não marque como pago. Confira o banco e fale com ela pelo telefone do pedido. |
+
+## 12. O que o sistema não faz
+
+Vale saber antes de contar com ele:
+
+- **Avisar com o painel fechado.** Pedido novo só toca com o painel aberto e o som ligado.
+- **Conferir o Pix ou devolver dinheiro.** As duas coisas são feitas no aplicativo do seu banco.
+- **Trocar senha esquecida.** Peça a quem cuida do sistema.
+- **Cupom de desconto.** O desconto é o preço promocional do produto ou do combo.
+- **Mais de um endereço.** O sistema é de um restaurante só.
+- **Conta a pagar, despesa que se repete e controle de caixa.** Cada despesa é lançada à mão, no dia em que foi paga.
+- **Juntar mudanças de duas pessoas.** Se duas editam o mesmo cadastro ao mesmo tempo, fica a última que salvar.
+- **Guardar as fotos originais.** Deixe uma cópia delas numa pasta sua.
+
+O número do pedido às vezes pula. Não quer dizer que um pedido se perdeu.

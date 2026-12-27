@@ -12,11 +12,11 @@ O projeto é construído em sete fases.
 - **Fase 4, pronta:** o checkout grava o pedido, o painel o recebe na hora, e o cliente acompanha pelo link, com Pix e agendamento.
 - **Fase 5, pronta:** o restaurante cadastra e configura tudo sozinho pelo painel, do primeiro acesso ao primeiro pedido.
 - **Fase 6, pronta:** despesas, indicadores, comparação de períodos, gráficos e arquivos para o Excel.
-- **Fase 7, a próxima:** testes de ponta a ponta, revisão de segurança e publicação.
+- **Fase 7, falta publicar:** segurança, acertos de tela, privacidade, preparo da publicação, testes de ponta a ponta e documentos estão prontos. A publicação é feita com o dono, pelo [guia](docs/publicacao.md).
 
-As tabelas e funções de todas as fases estão no projeto de verdade do Supabase, ainda sem cardápio. Os pedidos e o tempo real foram provados só no banco local, e a loja ainda não está publicada.
+A loja ainda não está na internet. As tabelas e funções de todas as fases estão no projeto de verdade do Supabase, com alguns produtos de teste. Os pedidos e o tempo real foram provados só no banco local.
 
-O cardápio é de **demonstração**, e um aviso diz isso em todas as páginas. Sem banco ligado, a loja abre, mas não aceita pedidos. Para usar o painel, siga o [guia](docs/guia-do-painel.md). O que entra em cada fase está em [docs/planejamento.md](docs/planejamento.md).
+Sem banco ligado, a loja mostra um cardápio de **demonstração**, com um aviso em todas as páginas, e não aceita pedidos. Com banco, mostra o que está cadastrado nele; o banco local já vem com a mesma demonstração. Para usar o painel, siga o [guia](docs/guia-do-painel.md). O que entra em cada fase está em [docs/planejamento.md](docs/planejamento.md).
 
 ## Ver a loja
 
@@ -127,7 +127,7 @@ Para voltar à loja sem banco, apague os valores das três variáveis no `.env.l
 | `npm run db:types` | Atualiza `types/database.ts` depois de mudar uma tabela |
 | `npm run db:test:remoto` | Provas de permissão que não gravam nada, no banco do `.env.local`. Serve para o banco de verdade |
 | `npm run check:bundle` | Prova que a chave secreta não vai ao navegador. Precisa do banco local ligado |
-| `npm run e2e` | Testes de ponta a ponta, em navegadores de verdade. Precisa do banco local só para ele |
+| `npm run e2e` | Testes de ponta a ponta, em navegadores de verdade. Precisa do banco local só para ele e, na primeira vez, [dos navegadores](docs/arquitetura.md#12-testes) |
 | `npm run criar-admin` | Cria o administrador ou troca a senha dele, no banco do `.env.local` |
 
 Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o banco sem o cardápio de demonstração, e `npx vitest run services/demo/seed.test.ts -u` refaz o `supabase/seed.sql` depois de mudar a demonstração.
@@ -142,18 +142,20 @@ Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o ban
 | `app/api/catalogo` | O cardápio em JSON, para o carrinho |
 | `components/brand` | Símbolo, logotipo e o tacho |
 | `components/animations` | Fundo das cenas, vapor, explosão do banner e o prato que voa até o carrinho |
-| `components/store` | As telas da loja, uma pasta por parte: `banner`, `home`, `menu`, `product`, `cart`, `checkout`, `order` |
+| `components/store` | As telas da loja, uma pasta por parte: `banner`, `home`, `menu`, `product`, `cart`, `checkout`, `order` e outras |
 | `components/admin` | As telas do painel, uma pasta por parte: `orders`, `products`, `finance`, `expenses`, `reports` e outras |
 | `components/ui` | Base do shadcn/ui e campos de formulário |
-| `config` | Marca, fontes, menu e endereço do site |
+| `config` | Marca, fontes, menu, endereço do site, cabeçalhos de segurança e o dia em que a política de privacidade foi aprovada |
 | `hooks` | O que a tela precisa saber do navegador |
 | `lib` | Regras de negócio, com testes ao lado: dinheiro, horário, entrega, cardápio, carrinho, checkout, pedidos, Pix e financeiro. Em `lib/supabase`, as conexões com o banco; em `lib/utils`, o gerador de CSV e outras peças pequenas |
 | `services` | De onde vêm os dados: `services/db` lê o banco, `services/demo` é o cardápio de exemplo, `services/orders.ts` cria o pedido e os `services/panel-*.ts` leem e gravam o que é do painel |
-| `scripts` | Os comandos do banco, do administrador e da chave |
+| `scripts` | Os comandos do banco, do administrador, da chave e dos testes de ponta a ponta |
 | `supabase` | Tabelas e permissões (`migrations`), a demonstração (`seed.sql`) e as provas em SQL (`tests`) |
 | `tests/db` | Provas do banco pela API, como um visitante ou um invasor faria |
+| `tests/e2e` | Testes de ponta a ponta, com a configuração em `playwright.config.ts` |
 | `types` | Tipos do domínio e do banco |
 | `proxy.ts` | Renova a sessão do painel e leva à entrada quem não entrou |
+| `.github/workflows` | Testes, tipos, lint e build a cada envio ao GitHub |
 
 ## Convenções
 
@@ -173,6 +175,16 @@ Dois comandos menos usados: `npx supabase db reset --no-seed --yes` recria o ban
 
 Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 
+## O que ainda é limite
+
+- **Sem prova:** a loja publicada, um pedido pela internet, um Pix pago em aplicativo de banco, celular de verdade e leitor de tela. São provas da [publicação](docs/fase-7.md#6-publicação-com-o-dono).
+- **Pix:** quem confirma é uma pessoa, olhando o banco. O sistema não vê o pagamento nem devolve dinheiro.
+- **Pedido novo:** o aviso só toca com o painel aberto.
+- **Senha esquecida:** não há recuperação na tela. Quem cuida do sistema troca com `npm run criar-admin`.
+- **Tamanho:** é feito para um restaurante só, com um endereço.
+
+A lista completa está na [arquitetura](docs/arquitetura.md#13-limites-conhecidos), e a de quem usa o painel, no [guia](docs/guia-do-painel.md#12-o-que-o-sistema-não-faz).
+
 ## Documentos
 
 - [Guia do painel](docs/guia-do-painel.md): para quem cuida da loja, do primeiro acesso ao dia a dia
@@ -182,7 +194,7 @@ Senhas e chaves nunca vão para o Git, para mensagens nem para prints.
 - [Fase 4](docs/fase-4.md): pedidos, Pix, painel, acompanhamento e agendamento, e o que ela deixa para as próximas fases
 - [Fase 5](docs/fase-5.md): cadastros, configurações e primeiro acesso no painel, e o que ela deixa para as próximas fases
 - [Fase 6](docs/fase-6.md): despesas, indicadores, relatórios e arquivos para o Excel, e o que ela deixa para as próximas fases
-- [Fase 7](docs/fase-7.md): a próxima etapa, com segurança, privacidade, testes e publicação
+- [Fase 7](docs/fase-7.md): segurança, privacidade, testes e publicação, e o que falta fazer com o dono
 - [Arquitetura](docs/arquitetura.md): banco, caminho do pedido, dinheiro, segurança, desempenho
 - [Decisões](docs/decisoes.md): o que foi escolhido, o que foi descartado e por quê
 - [Identidade visual](docs/identidade-visual.md): cenas, letras, superfícies e especificação das fotos
