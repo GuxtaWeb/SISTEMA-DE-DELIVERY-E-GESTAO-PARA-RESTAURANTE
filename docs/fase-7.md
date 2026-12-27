@@ -2,6 +2,8 @@
 
 A loja sai do computador e vai para a internet, provada em celular de verdade. São sete cards. Os cinco primeiros não dependem do restaurante; o sexto é feito com ele.
 
+**Situação:** cards 1 e 2 prontos em 27 de dezembro de 2026. Faltam os cards 3 a 7.
+
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
 ## 1. Como trabalhar
@@ -25,7 +27,7 @@ A loja sai do computador e vai para a internet, provada em celular de verdade. S
 | D | **6. Publicação, com o dono** | GP e dono | 4 e 5 | Não usa |
 | E | **7. Documentos** | GP | 6 | Não usa |
 
-### 1. Segurança
+### 1. Segurança (pronto)
 
 - **Aceite:**
   - as rotas públicas que só leem têm limite de chamadas: `/api/catalogo`, `/api/catalogo/agora` e `/pedido/[id]/agora`. O card escolhe entre o banco e o firewall da Vercel, com o custo de cada um, e registra a decisão. O acompanhamento normal de um pedido, com várias pessoas na mesma rede, nunca é barrado;
@@ -34,7 +36,7 @@ A loja sai do computador e vai para a internet, provada em celular de verdade. S
   - revisão das três travas (validação, permissão, RLS) em toda ação e rota, com a lista do que foi olhado. Cada furo ganha um teste;
   - `npm audit` sem falha alta ou crítica que alcance quem usa a loja.
 
-### 2. Acertos de tela
+### 2. Acertos de tela (pronto)
 
 Os limites conhecidos das fases 5 e 6, e a revisão de acessibilidade e desempenho.
 
@@ -62,7 +64,7 @@ Migration `privacidade` e a página da política.
 `docs/publicacao.md` e o que a Vercel precisa encontrar no projeto.
 
 - **Aceite:**
-  - guia para quem nunca publicou: ligar o GitHub à Vercel, escolher a região do servidor perto do banco, preencher as quatro variáveis, publicar, conferir, ligar o domínio e voltar à versão anterior;
+  - guia para quem nunca publicou: ligar o GitHub à Vercel, escolher a região do servidor perto do banco, preencher as quatro variáveis, criar a regra de limite no firewall ([arquitetura, seção 8](arquitetura.md#8-segurança)), publicar, conferir, ligar o domínio e voltar à versão anterior;
   - o endereço de teste que a Vercel cria a cada ramo não mexe no banco de verdade nem aparece nos buscadores;
   - uma lista do que ainda mostra a marca provisória ou conteúdo de exemplo com o banco de verdade ligado. O que o painel já resolve fica de fora;
   - deixar de ser provisório e aparecer nos buscadores é um passo só, escrito no guia;
@@ -78,6 +80,11 @@ Playwright, com o banco local. É a única dependência nova da fase, só de des
   - as recusas: loja fechada, fora da região, preço mudado no meio, produto esgotado, internet que cai ao enviar, visitante no painel e pedido de outra pessoa;
   - passa nos motores do Chrome, do Firefox e do Safari, em 360 px e em computador;
   - o painel aberto na virada da meia-noite e depois de 1 hora, quando o acesso se renova, continua certo;
+  - quatro detalhes que o card 2 deixou são acertados aqui:
+    - na edição de categoria, a barra de salvar não cobre o cartão de cena que está com o foco do teclado;
+    - com a letra em 200%, o número de pedidos não cobre o ícone do menu do painel;
+    - também em 200%, o link de voltar do produto não fica por cima da foto;
+    - a loja que só tem retirada não anuncia "Entrega e horários" no menu;
   - cada teste cria e apaga o que usa. Os passos que hoje são roteiros soltos viram testes do projeto.
 
 ### 6. Publicação, com o dono
@@ -91,6 +98,7 @@ Ordem: cadastrar, publicar no endereço da Vercel, provar, ligar o domínio e s�
   - Android, iPhone e o aparelho da cozinha, com o som do pedido novo; leitor de tela nas telas de comprar;
   - a imagem de compartilhamento aparece no WhatsApp;
   - um arquivo grande do financeiro baixa inteiro;
+  - o limite de chamadas do firewall responde 429 a quem passa dele, sem barrar um pedido sendo acompanhado, e toda resposta sai com os cabeçalhos de segurança;
   - o domínio funciona com cadeado, e a versão anterior foi trazida de volta uma vez, para provar que dá.
 
 ### 7. Documentos
