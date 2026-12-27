@@ -43,7 +43,7 @@ São decisões minhas. Todas são baratas de mudar agora e caras depois; se algu
 | "Mais vendido" é marcado ou calculado? | Na loja, é a marca que o dono liga no produto. No painel, é calculado pelas vendas. |
 | Status clicado por engano | Dá para voltar uma etapa e reabrir um pedido cancelado. |
 | Excluir um produto que já foi vendido | Ele sai do cardápio. Os pedidos antigos guardam nome e preço da época e não mudam. |
-| Agendamento | Vem desligado. Ligado, o cliente escolhe um horário dentro do funcionamento, até dois dias à frente. |
+| Agendamento | Vem desligado. Ligado, o cliente escolhe um horário dentro do funcionamento, até dois dias à frente. O restaurante pode mudar esse limite, de 1 a 14 dias. |
 | Aviso de pedido novo | Alerta na tela, contador no menu e som opcional. O navegador só libera som depois de um toque, então o painel terá um botão "Ativar som". |
 
 ## 3. Telas
@@ -56,7 +56,7 @@ São decisões minhas. Todas são baratas de mudar agora e caras depois; se algu
 | `/carrinho` | `/admin/produtos` |
 | `/checkout` | `/admin/categorias` |
 | `/pedido/[id]` acompanhamento | `/admin/promocoes` combos, promoções e banner |
-| | `/admin/financeiro` |
+| `/privacidade` política de privacidade | `/admin/financeiro` |
 | | `/admin/financeiro/relatorios` |
 | | `/admin/despesas` |
 | | `/admin/clientes` |
@@ -73,8 +73,7 @@ Cada um existe uma vez só. A pasta diz quem pode usar.
 | `components/brand` | Símbolo, logotipo, tacho de cobre (também substitui a foto que faltar) |
 | `components/animations` | Fundo de cena, vapor, explosão de ingredientes, voo até o carrinho, salto do ingrediente |
 | `components/store` | Palco e título, cabeçalho e menu, banner e seus comandos, aberto/fechado, busca e filtros, tachos das categorias, card de produto, preço, etiqueta, seletor de opções, barra de pedir, gaveta e linha do carrinho, resumo de valores, etapas do checkout, linha do tempo do pedido, informações de entrega, rodapé |
-| `components/admin` | Menu lateral, cabeçalho, indicador, filtro de período, tabela que vira lista no celular, selo de status, cartão e detalhe do pedido, alerta de pedido novo, editores de produto, opções, slide, região e horário |
-| `components/charts` | Vendas no tempo, comparação entre períodos, mais vendidos, formas de pagamento |
+| `components/admin` | Menu lateral, cabeçalho, indicador, filtro de período, tabela que vira lista no celular, selo de status, cartão e detalhe do pedido, alerta de pedido novo, editores de produto, opções, slide, região e horário, e os gráficos: vendas no tempo, comparação entre períodos, mais vendidos, formas de pagamento |
 | `components/ui` | Base do shadcn/ui: botão, gaveta, campo com erro, cartão de escolha, quantidade. Entram com o painel: diálogo, menu, abas, seletor, aviso, envio de imagem |
 
 O resumo de valores, por exemplo, é o mesmo no carrinho, no checkout, no acompanhamento e no detalhe do pedido no painel.
@@ -109,11 +108,11 @@ Supabase, migrations, políticas de acesso, Storage, login do administrador e o 
 
 ### Fase 4: pedidos
 
-Pronta, com as tabelas e funções no Supabase de verdade. Falta fazer um pedido com ele.
-
 Checkout funcional, criação no servidor, Pix, troca de status, tempo real, tela de pedidos no painel e acompanhamento pelo cliente. Os cards e os contratos entre eles estão em [Fase 4](fase-4.md).
 
 **Pronto quando:** um pedido com preço adulterado é gravado com o preço certo; clicar duas vezes cria um pedido só; loja fechada não aceita pedido; o status muda na tela do cliente sem recarregar.
+
+**Situação:** pronta no banco local em 23 de dezembro de 2026, com as tabelas e funções no Supabase de verdade. Falta fazer um pedido com ele.
 
 ### Fase 5: painel
 
@@ -144,6 +143,8 @@ Testes de ponta a ponta, revisão de segurança, desempenho, acessibilidade e o 
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
+**Situação:** em 27 de dezembro de 2026, falta só a publicação, que é feita com o dono. O resto está pronto, provado no banco local e nos motores do Chrome, do Firefox e do Safari, no computador.
+
 ## 6. Dados do restaurante
 
 Nada disto foi inventado no sistema. Cardápio, fotos e configurações são preenchidos pelo próprio restaurante, no [painel](guia-do-painel.md). Até lá, a coluna da direita vale.
@@ -158,7 +159,7 @@ Nada disto foi inventado no sistema. Cardápio, fotos e configurações são pre
 | Telefone, WhatsApp, endereço, horários | Painel, Fase 5 | Telefone e endereço vazios; horário de exemplo |
 | Faixa de CEP da cidade, bairros, taxas, prazos | Painel, Fase 5 | Regiões de exemplo, com o aviso na tela |
 | Chave Pix, nome do recebedor e cidade | Painel, Fase 5 | Pix só na demonstração |
-| Texto da política de privacidade | Fase 7 | Sem publicação |
+| Texto da política de privacidade | Fase 7: o dono aprova | Rascunho em `/privacidade`, e a página diz que é |
 | Conta na Vercel e domínio | Fase 7 | O código está no GitHub; a loja, só no seu computador |
 
 Chaves secretas vão direto no arquivo `.env.local` ou no painel da Vercel. Nunca por mensagem, print ou commit.

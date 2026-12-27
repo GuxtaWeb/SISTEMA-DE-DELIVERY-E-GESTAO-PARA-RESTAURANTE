@@ -62,7 +62,9 @@ app/
   (store)/            loja, com layout e tema próprios             1
     page.tsx          início                                       1 → 2
     cardapio/  produto/[slug]/  carrinho/  checkout/               2
+    checkout/enviado/ acha o pedido de um envio sem resposta        4
     pedido/[id]/      confirmação e acompanhamento                 4
+    privacidade/      política de privacidade                      7
     pedido-exemplo/   a mesma página, só em desenvolvimento        4
     identidade/       quadro da identidade, só em desenvolvimento  1
   admin/              painel, com layout e tema próprios           3
@@ -71,14 +73,13 @@ app/
   api/catalogo/       o cardápio em JSON, para o carrinho          2
     agora/            o mesmo, lido do banco na hora               3
   painel-exemplo/     o painel com dados inventados, idem          4
-  api/webhooks/       reservado para pagamento automático          futuro
 components/
   brand/              símbolo, logotipo, tacho                     1
   animations/         fundo de cena, explosão do banner, voo       1 → 2
   store/              uma pasta por parte da loja                  1 → 2
   ui/                 base do shadcn/ui e campos de formulário     1 → 2
   admin/              entrada e telas do painel                    3 a 6
-config/               marca, fontes, menu e endereço do site       1 → 2
+config/               marca, menu, etiquetas do cache, cabeçalhos  1 → 7
 hooks/                o que a tela precisa saber do navegador      2
 lib/
   calculations/       dinheiro, totais, horário, entrega           1 → 6
@@ -88,6 +89,11 @@ lib/
   cart/               regras do carrinho e gravação no aparelho    2
   checkout/           troco, endereço e o que impede de finalizar  2
   restaurant/         horário e entrega em palavras                2
+  brand/              nome e logotipo que cabem no lugar           5
+  orders/             etapas, listas, avisos e acompanhamento      4
+  panel/              regras das telas do painel                   5 → 6
+  photos/             reduzir e enviar fotos                       5
+  pix/                código e chave Pix                           4
   validations/        esquemas Zod usados no formulário e no servidor   2
   share-image/        imagem de compartilhamento de cada prato     3
   supabase/           conexões: pública, com sessão e secreta      3
@@ -100,7 +106,10 @@ services/             única camada que fala com o banco            2 → 6
 types/                tipos do domínio; tipos gerados do banco     1 → 3
 supabase/             migrations, demonstração e provas em SQL     3
 tests/db/             provas do banco pela API                     3
-scripts/              comandos do banco, do administrador e da chave 3
+tests/e2e/            testes de ponta a ponta, em navegadores      7
+scripts/              banco, administrador, chave e ponta a ponta  3 → 7
+.github/workflows/    checagens a cada envio                       7
+playwright.config.ts  navegadores e tamanhos de tela dos testes    7
 proxy.ts              renova a sessão do painel                    3
 docs/
 ```
@@ -353,6 +362,7 @@ Regras que garantem isso:
 
 | Falha | O que o cliente ou o dono vê |
 | --- | --- |
+| Toque antes de a página ficar pronta | No produto e na busca do cardápio, vale ([decisão 46](decisoes.md#46-o-toque-dado-antes-da-hora-vale)). No botão "+" dos cards, não acontece nada: é preciso tocar de novo |
 | Banco fora do ar | O cardápio continua no ar. Finalizar mostra o aviso e o telefone do restaurante; o carrinho fica guardado |
 | Banco fora do ar com o painel aberto | A tela fica como está, avisa e se acerta sozinha quando ele volta |
 | Banco fora do ar ao publicar | A publicação nova falha, e a que está no ar continua |
@@ -376,7 +386,7 @@ Regras que garantem isso:
 | Banco, pela API | Vitest, em `tests/db` | Visitante, conta comum e ex-administrador tentam ler pedidos, mudar preços, virar administrador, criar conta, enviar foto e usar cada ação, rota e página do painel. Também o pedido do checkout ao painel, o tempo real e a igualdade entre a conta do SQL e a do TypeScript |
 | Chave secreta | `npm run check:bundle` | Um build com um marcador no lugar da chave, e a busca dele em tudo o que saiu |
 | Fluxos | `npm run e2e`: Playwright nos motores do Chrome, do Firefox e do Safari, em 360 px e em computador | Cadastrar, comprar, acompanhar, concluir e ver no financeiro; as recusas; a virada da meia-noite e a renovação do acesso; os detalhes que só um navegador mede |
-| Desempenho e acessibilidade | Lighthouse e axe | Orçamento acima, teclado, contraste |
+| Desempenho e acessibilidade | À mão, no navegador | Orçamento acima, teclado, contraste forçado. Têm teste próprio as cores das cenas, a letra em 200% e alguns casos de foco |
 
 A cada envio ao GitHub, `.github/workflows/checagens.yml` roda testes, tipos, lint e build, sem banco e sem chave. As provas que precisam do banco ficam no computador.
 
@@ -397,7 +407,35 @@ Dois arquivos são gerados e conferidos por teste. Mudou a demonstração: `npx 
 
 A conta do carrinho existe em dois lugares: TypeScript, para mostrar na hora, e SQL, que é a que vale. O teste de igualdade roda os mesmos casos nas duas.
 
-## 13. Especialidades usadas
+## 13. Limites conhecidos
+
+O que o sistema não faz, ou faz só até certo ponto. Os que afetam quem usa o painel estão também no [guia](guia-do-painel.md#12-o-que-o-sistema-não-faz).
+
+**Ainda sem prova.** Ficam para a [publicação](fase-7.md#6-publicação-com-o-dono): o sistema na Vercel, o aviso de pedido chegando pela internet, um Pix pago em aplicativo de banco, Android, iPhone e o aparelho da cozinha com som, leitor de tela, a imagem no WhatsApp, um arquivo grande do financeiro e a regra do firewall.
+
+**Entrada e dados**
+
+- Não há recuperação de senha: quem cuida do sistema troca com `npm run criar-admin`. Também não há comando para tirar o papel de administrador, nem para encerrar na hora uma sessão copiada ([seção 8](#8-segurança)).
+- O Supabase limita as entradas por IP, e na Vercel todas saem pelos IPs dela. Um ataque à tela de entrada pode fazer o dono ver "Muitas tentativas" sem ter errado.
+- O preço de uma promoção agendada é visível para quem consulta a API do banco.
+- Foto enviada e não salva fica solta no Storage. Nada a apaga.
+- O plano gratuito do Supabase pausa o banco parado e não faz cópia. Nenhum plano copia as fotos ([guia da publicação](publicacao.md#11-cópia-do-banco)).
+
+**Loja e pedidos**
+
+- Um restaurante, com um endereço. Não há cupom: desconto é preço promocional ([decisão 9](decisoes.md#9-desconto-é-preço-promocional)).
+- O Pix é confirmado por uma pessoa, e o sistema não devolve dinheiro.
+- O aviso de pedido novo depende do painel aberto. Não há notificação com ele fechado.
+- O número do pedido pode pular. É só um nome para as pessoas, não uma contagem.
+
+**Painel**
+
+- Ao criar um cadastro, se a resposta se perde, a tela manda conferir a lista, mas não impede de criar de novo.
+- Se a queda for entre o servidor e o banco, a tela diz "Não deu para salvar", e pode ter gravado. O conserto é em `services/panel-save.ts`.
+- Com dois administradores no mesmo cadastro, vale a última gravação.
+- O financeiro vai até um ano por vez e não tem conta a pagar, despesa repetida, foto de nota nem controle de caixa. O arquivo do resumo não diz com que datas comparou.
+
+## 14. Especialidades usadas
 
 As dez skills citadas no pedido estão instaladas neste ambiente. Nenhuma skill de UI/UX ou de motion para web está; as disponíveis de animação são para vídeo.
 

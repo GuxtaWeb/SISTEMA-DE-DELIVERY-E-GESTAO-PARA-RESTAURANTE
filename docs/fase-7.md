@@ -2,7 +2,7 @@
 
 A loja sai do computador e vai para a internet, provada em celular de verdade. São sete cards. Os cinco primeiros não dependem do restaurante; o sexto é feito com ele.
 
-**Situação:** cards 1 a 5 prontos em 27 de dezembro de 2026. Faltam os cards 6 e 7.
+**Situação:** cards 1 a 5 e 7 prontos em 27 de dezembro de 2026. Falta o card 6, a publicação.
 
 **Pronto quando:** o fluxo inteiro passa em Android e iPhone, e o site está no domínio do restaurante.
 
@@ -103,9 +103,11 @@ Ordem: cadastrar, publicar no endereço da Vercel, provar, ligar o domínio e s�
   - o limite de chamadas do firewall responde 429 a quem passa dele, sem barrar um pedido sendo acompanhado, e toda resposta sai com os cabeçalhos de segurança;
   - o domínio funciona com cadeado, e a versão anterior foi trazida de volta uma vez, para provar que dá.
 
-### 7. Documentos
+### 7. Documentos (pronto)
 
 README, arquitetura, decisões e guia do painel como o sistema ficou, com o que ainda é limite.
+
+Foi feito antes do card 6. O que só a publicação prova está na [lista de limites](arquitetura.md#13-limites-conhecidos): cada item sai dela quando for provado.
 
 ## 3. O que só o dono pode fazer
 

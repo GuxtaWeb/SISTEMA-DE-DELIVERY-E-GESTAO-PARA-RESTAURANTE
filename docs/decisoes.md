@@ -2,7 +2,17 @@
 
 Cada registro diz o problema, a escolha, o que foi descartado e o preço que se paga. Quando uma decisão mudar, o registro antigo recebe "Substituída por" e o novo entra no fim.
 
-Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2. Da 27 em diante, **aceitas em 23/12/2026**, na Fase 3.
+Todas estão **aceitas**, em dezembro de 2026:
+
+| Decisões | Fase | Dia |
+| --- | --- | --- |
+| 1 a 16 | 1 | 22 |
+| 17 a 26 | 2 | 22 |
+| 27 a 33 | 3 | 23 |
+| 34 e 35 | 4 | 23 |
+| 36 e 37 | 5 | 26 |
+| 38 a 41 | 6 | 26 |
+| 42 a 46 | 7 | 27 |
 
 ## 1. Um aplicativo só para loja e painel
 
@@ -49,7 +59,8 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 ## 7. Dois canais de tempo real
 
 - **Problema.** O painel precisa dos dados do pedido na hora; o cliente só pode saber do seu.
-- **Decisão.** O administrador escuta a tabela, sob a RLS. O cliente escuta um canal com o código do pedido, que só diz "mudou"; os dados vêm do servidor. As duas telas também consultam a cada 30 s.
+- **Decisão.** O administrador escuta um canal só dele, e o cliente, um com o código do pedido. Os dois só dizem "mudou"; os dados vêm do servidor. As duas telas também consultam a cada 30 s.
+- **Mudou na Fase 4.** O plano era o administrador escutar a tabela, sob a RLS. Com o sinal vazio, a permissão fica em um lugar só ([escolhas da Fase 4](fase-4.md#5-escolhas)).
 - **Descartado.** Abrir a tabela de pedidos para visitantes com filtro por código: um erro na política vazaria todos os pedidos.
 - **Preço.** Uma consulta extra por mudança.
 
@@ -90,7 +101,7 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 
 ## 13. Limite de tentativas no próprio banco
 
-- **Problema.** Pedido, login e consulta de região são públicos e podem ser abusados.
+- **Problema.** O envio de pedido e a entrada do painel são públicos e podem ser abusados.
 - **Decisão.** Uma tabela e uma função no Postgres contam tentativas por visitante e janela de tempo.
 - **Descartado.** Contar na memória do servidor: na Vercel cada visita pode cair em outra máquina. Redis: mais uma conta e mais uma mensalidade.
 - **Preço.** Uma escrita a mais por operação sensível. Não segura ataque de grande volume; esse é papel do firewall da Vercel.
@@ -212,7 +223,7 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Problema.** O cardápio do carrinho é uma cópia de até 1 hora. Um prato recém-criado pareceria ter saído do cardápio e seria apagado do carrinho.
 - **Decisão.** Quando um prato falta, está esgotado ou mudou de opções, o carrinho pergunta a `/api/catalogo/agora`, que lê o banco na hora. Sem resposta, nada é tirado.
 - **Descartado.** Ler sempre na hora: tornaria a loja lenta e dependente do banco a cada visita.
-- **Preço.** Uma rota pública que consulta o banco e ainda não tem limite de chamadas. Entra na Fase 7.
+- **Preço.** Uma rota pública que consulta o banco. O limite de chamadas dela fica no firewall ([item 42](#42-as-rotas-que-só-leem-têm-o-limite-no-firewall)).
 
 ## 31. A entrada não diz por que recusou
 
@@ -233,7 +244,7 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Problema.** O cardápio, as fotos e as configurações dependeriam de alguém técnico, na estreia e a cada mudança de preço.
 - **Decisão.** Tudo o que é do restaurante fica no painel, inclusive nome, logotipo, entrega e chave Pix. O banco de verdade começa vazio, e o primeiro acesso mostra o que falta para abrir.
 - **Descartado.** Carregar o cardápio por nós, em uma transação só, como a Fase 3 previa.
-- **Preço.** A loja de verdade só abre depois da Fase 5. Chaves do Supabase, domínio e conta de cada administrador continuam com quem cuida do sistema.
+- **Preço.** A loja de verdade teve de esperar a Fase 5. Chaves do Supabase, domínio e conta de cada administrador continuam com quem cuida do sistema.
 
 ## 34. Horário marcado segue os turnos, e não o botão
 
@@ -318,3 +329,10 @@ Da 1 à 26, **aceitas em 22/12/2026**: até a 16 na Fase 1, as outras na Fase 2.
 - **Decisão.** Uma função do banco, `erase_customer`, só para o administrador, apaga o cadastro e os endereços e tira dos pedidos nome, telefone, endereço, referência e observações. Ficam número, itens, valores, datas, região e forma de pagamento. Pedido em andamento impede, e a trava é a mesma que `create_order` usa: um pedido que entra no mesmo instante ou impede a exclusão, ou nasce em um cadastro novo. O link do pedido continua abrindo para quem o tem, porque já não mostrava nome, telefone nem rua, e agora perde também o bairro e as observações.
 - **Descartado.** Apagar os pedidos; trocar o nome por um texto como "Cliente apagado" no banco, que se confundiria com um nome de verdade; e apagar sozinho depois de um prazo, que é escolha do restaurante e pode ser somado depois.
 - **Preço.** Não dá para desfazer. O pedido apagado não volta de etapa: não há mais para quem ligar nem aonde entregar. As cópias de segurança do banco guardam o dado até vencerem, e o que está no WhatsApp ou no papel é apagado à mão.
+
+## 46. O toque dado antes da hora vale
+
+- **Problema.** A página do produto e a do cardápio aparecem prontas antes de o JavaScript chegar. No celular com internet lenta, dava para tocar em "Adicionar" e ver a página recarregar sem o item, ou marcar um tamanho que não entrava no preço.
+- **Decisão.** "Adicionar" e a busca são formulários com uma função em `action`: o React guarda o envio feito cedo e o entrega quando a página fica pronta. O que já estava marcado ou digitado é lido da própria tela nesse momento. `tests/e2e/toque-cedo.spec.ts` prova isso segurando o JavaScript.
+- **Descartado.** Deixar os botões desligados até a página ficar pronta: em internet lenta, a loja pareceria quebrada.
+- **Preço.** O campo e a tela precisam se acertar uma vez ao abrir, e quem mexer neles tem de manter isso. O botão "+" dos cards ficou de fora: tocado cedo, não faz nada, e a pessoa toca de novo.
