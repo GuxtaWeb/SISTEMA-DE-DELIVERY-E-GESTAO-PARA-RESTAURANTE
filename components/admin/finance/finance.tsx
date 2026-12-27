@@ -1,3 +1,5 @@
+import { FileText } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 import {
   BlockSkeleton,
@@ -5,6 +7,8 @@ import {
 } from "@/components/admin/dashboard/dashboard-skeletons";
 import { PeriodPicker } from "@/components/admin/dashboard/period-picker";
 import { ReadFailed } from "@/components/admin/dashboard/read-failed";
+import { buttonVariants } from "@/components/ui/button";
+import wrap from "@/components/ui/wrap.module.css";
 import {
   financeReport,
   type DayRange,
@@ -19,6 +23,7 @@ import {
   type FinanceView,
 } from "@/lib/panel/finance-view";
 import { financePeriodOptions, periodTitle } from "@/lib/panel/period";
+import { reportsHref } from "@/lib/panel/reports";
 import type { FinanceStep, FinancialSummary } from "@/types/finance";
 import type { SalesSummary } from "@/types/sales";
 import { ComparisonPicker } from "./comparison-picker";
@@ -60,7 +65,20 @@ export function Finance({
       />
       {!period.error && (
         <>
-          <h2 className="text-lg font-semibold">{periodTitle(period)}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">{periodTitle(period)}</h2>
+            <Link
+              href={reportsHref(view)}
+              className={buttonVariants({
+                variant: "outline",
+                size: "lg",
+                className: wrap.button,
+              })}
+            >
+              <FileText strokeWidth={1.75} aria-hidden="true" />
+              Relatórios e arquivos
+            </Link>
+          </div>
           {/* A chave faz o esqueleto voltar quando o período muda. */}
           <Suspense
             key={`${period.from} ${period.to}`}

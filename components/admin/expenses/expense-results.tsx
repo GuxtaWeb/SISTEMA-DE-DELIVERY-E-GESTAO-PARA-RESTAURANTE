@@ -16,12 +16,15 @@ export async function ExpenseResults({
   filter,
   readTotal,
   readPage,
+  pageHref,
 }: {
   filter: ExpenseFilter;
   readTotal: (asked: Asked) => Promise<Cents>;
   readPage: (
     asked: Asked & { page: number },
   ) => Promise<{ expenses: Expense[]; count: number; page: number }>;
+  /** O endereço de outra página, quando a lista está em outra tela. */
+  pageHref?: (page: number) => string;
 }) {
   const { period, category, page } = filter;
   const asked = { from: period.from, to: period.to, category };
@@ -54,6 +57,7 @@ export async function ExpenseResults({
           expenses={list.expenses}
           count={list.count}
           filter={{ ...filter, page: list.page }}
+          pageHref={pageHref}
         />
       ) : (
         <ReadFailed text="Não deu para ler as despesas" />

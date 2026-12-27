@@ -111,6 +111,8 @@ test("lê o período e o anterior, e diz as datas dos dois", async () => {
   expect(html).toContain("Atual: 01/12/2026 a 26/12/2026");
   expect(html).toContain("Anterior: 01/11/2026 a 26/11/2026");
   expect(html).toContain("X-salada");
+  // O caminho até os relatórios leva o mesmo período.
+  expect(html).toContain('href="/admin/financeiro/relatorios?periodo=mes');
 });
 
 test("outras datas: o formulário leva o resto do endereço", async () => {
