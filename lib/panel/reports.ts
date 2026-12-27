@@ -1,3 +1,4 @@
+import { countText } from "@/lib/utils/count";
 import { FINANCE_PATH, periodKeep, type FinanceView } from "./finance-view";
 import { text, type Param, type Period } from "./period";
 
@@ -78,4 +79,4 @@ export const salePageCount = (count: number) =>
   Math.max(1, Math.ceil(count / SALES_PER_PAGE));
 
 export const saleCountText = (count: number) =>
-  count === 1 ? "1 venda" : `${count.toLocaleString("pt-BR")} vendas`;
+  count === 1 ? "1 venda" : `${countText(count)} vendas`;

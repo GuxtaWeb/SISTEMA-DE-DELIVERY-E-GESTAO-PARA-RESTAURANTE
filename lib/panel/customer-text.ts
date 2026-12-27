@@ -1,10 +1,11 @@
 import { CUSTOMERS_PER_PAGE } from "@/lib/validations/customers";
+import { countText } from "@/lib/utils/count";
 import { maskCep } from "@/lib/utils/masks";
 import type { Address } from "@/types/checkout";
 
 export function orderCountText(count: number): string {
   if (count === 0) return "Nenhum pedido";
-  return count === 1 ? "1 pedido" : `${count} pedidos`;
+  return count === 1 ? "1 pedido" : `${countText(count)} pedidos`;
 }
 
 /** "24/12/2026", no fuso do restaurante. */

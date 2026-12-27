@@ -11,6 +11,7 @@ test.each([
   [0, "Nenhum pedido"],
   [1, "1 pedido"],
   [3, "3 pedidos"],
+  [1234, "1.234 pedidos"],
 ])("%i pedidos", (count, text) => expect(orderCountText(count)).toBe(text));
 
 test("o dia é o do fuso do restaurante, não o da máquina", () => {

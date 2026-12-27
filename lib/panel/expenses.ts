@@ -1,4 +1,5 @@
 import { expenseCategories } from "@/lib/validations/expense";
+import { countText } from "@/lib/utils/count";
 import type { Expense, ExpenseCategory, ExpenseForm } from "@/types/finance";
 import { readPeriod, type Period } from "./period";
 
@@ -51,7 +52,7 @@ export const expensePageCount = (count: number) =>
   Math.max(1, Math.ceil(count / EXPENSES_PER_PAGE));
 
 export const expenseCountText = (count: number) =>
-  count === 1 ? "1 despesa" : `${count.toLocaleString("pt-BR")} despesas`;
+  count === 1 ? "1 despesa" : `${countText(count)} despesas`;
 
 export const newExpenseForm = (today: string): ExpenseForm => ({
   name: "",

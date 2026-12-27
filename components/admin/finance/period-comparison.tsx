@@ -8,6 +8,7 @@ import {
 } from "@/lib/calculations/finance";
 import { formatBRL } from "@/lib/calculations/money";
 import { changeText, rangeText, signedBRL } from "@/lib/panel/finance-text";
+import { countText } from "@/lib/utils/count";
 import type { Cents } from "@/types/order";
 import { ChartCard } from "./chart-card";
 import { NumbersTable } from "./numbers-table";
@@ -78,9 +79,9 @@ export function PeriodComparison({
     const difference = now - before;
     return [
       name,
-      String(now),
-      String(before),
-      `${difference > 0 ? "+" : ""}${difference}`,
+      countText(now),
+      countText(before),
+      `${difference > 0 ? "+" : ""}${countText(difference)}`,
       changeText(now, before),
     ];
   };

@@ -2,6 +2,7 @@ import { formatBRL } from "@/lib/calculations/money";
 import { soldText } from "@/lib/panel/dashboard-text";
 import { EXPENSE_CATEGORY, shareText } from "@/lib/panel/finance-text";
 import { METHOD } from "@/lib/orders/payment";
+import { countText } from "@/lib/utils/count";
 import type { FinancialSummary } from "@/types/finance";
 import type { Cents } from "@/types/order";
 import type { SalesSummary } from "@/types/sales";
@@ -44,7 +45,7 @@ export function TopProducts({
         columns={["Produto", "Quantidade", "Valor", "% da receita"]}
         rows={products.map((product) => [
           product.name,
-          product.quantity,
+          countText(product.quantity),
           formatBRL(product.salesCents),
           shareText(product.salesCents, salesCents) ?? "—",
         ])}
@@ -85,7 +86,7 @@ export function PaymentMethods({
         columns={["Forma", "Pedidos", "Valor", "% do total"]}
         rows={sorted.map((payment) => [
           METHOD[payment.method],
-          payment.orders,
+          countText(payment.orders),
           formatBRL(payment.totalCents),
           shareText(payment.totalCents, totalCents) ?? "—",
         ])}

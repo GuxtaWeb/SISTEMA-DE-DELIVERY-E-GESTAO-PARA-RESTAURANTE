@@ -6,6 +6,7 @@ import {
 import { figureStyle } from "@/components/admin/dashboard/money-value";
 import type { FinanceReport } from "@/lib/calculations/finance";
 import { formatBRL } from "@/lib/calculations/money";
+import { countText } from "@/lib/utils/count";
 import type { Cents } from "@/types/order";
 import { ChartCard } from "./chart-card";
 
@@ -17,9 +18,11 @@ export function FinanceFigures({ report }: { report: FinanceReport }) {
         {formatBRL(report.grossCents)}
       </Figure>
       <Figure label="Descontos">{formatBRL(report.discountCents)}</Figure>
-      <Figure label="Vendas concluídas">{report.completedOrders}</Figure>
+      <Figure label="Vendas concluídas">
+        {countText(report.completedOrders)}
+      </Figure>
       <Figure label="Pedidos cancelados" note="não entram em nenhum valor">
-        {report.cancelledOrders}
+        {countText(report.cancelledOrders)}
       </Figure>
       <Figure label="Ticket médio" note="receita de vendas por venda concluída">
         {report.averageTicketCents === null ? (
