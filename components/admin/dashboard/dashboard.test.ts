@@ -46,6 +46,8 @@ test("os números do período, os mais vendidos e a tabela", () => {
   const html = render(createElement(PeriodNumbers, { summary }));
 
   expect(html).toContain("R$ 50,00");
+  expect(html).toContain("Receita de vendas");
+  expect(html).not.toContain("Faturamento");
   expect(html).toContain("já com desconto, sem a taxa de entrega");
   expect(html).toContain("R$ 25,00");
   expect(html).toContain("R$ 7,00");

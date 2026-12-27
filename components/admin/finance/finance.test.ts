@@ -155,7 +155,86 @@ test("sem base de comparação não há porcentagem", () => {
 
   expect(table(zero)).toContain("antes era zero");
   expect(table(negative)).toContain("antes era negativo");
-  expect(zero + negative).not.toMatch(/Infinity|NaN|100%</);
+  // "-100%" é queda de verdade (um cancelado virou nenhum); "100%" não existe.
+  expect(zero + negative).not.toMatch(/Infinity|NaN|[^-]100%</);
+});
+
+test("a variação aparece sem abrir a tabela, e sem cor de bom ou ruim", () => {
+  const html = comparison({ ...sums, expenseCents: 3000 }, sums);
+  const drawing = html.split("<details")[0];
+
+  expect(drawing).toMatch(/Despesas[\s\S]*Variação: \+50%/);
+  expect(comparison(sums, nothing).split("<details")[0]).toContain(
+    "Variação: antes era zero",
+  );
+});
+
+test("a tabela compara todos os indicadores", () => {
+  const html = table(comparison(sums, { ...sums, completedOrders: 1 }));
+
+  expect(html).toMatch(/Faturamento bruto[\s\S]*Descontos/);
+  expect(html).toMatch(/Vendas concluídas[\s\S]*>2<[\s\S]*>1<[\s\S]*>\+1<[\s\S]*\+100%/);
+  expect(html).toContain("Pedidos cancelados");
+  expect(html).toMatch(/Ticket médio[\s\S]*R\$ 30,00[\s\S]*R\$ 60,00[\s\S]*-50%/);
+  expect(table(comparison(sums, nothing))).toMatch(
+    /Ticket médio[\s\S]*R\$ 30,00[\s\S]*sem venda[\s\S]*falta venda para comparar/,
+  );
+});
+
+test("avisa quando os períodos têm quantidades de dias diferentes", () => {
+  const compared = (from: string, to: string) =>
+    render(
+      createElement(PeriodComparison, {
+        current: { range, sums },
+        previous: { range: { from, to }, sums },
+      }),
+    );
+
+  expect(compared("2026-11-30", "2026-11-30")).toContain(
+    "quantidades de dias diferentes: 26 dias no atual e 1 dia no período anterior.",
+  );
+  expect(compared("2026-11-01", "2026-11-26")).not.toContain("diferentes");
+});
+
+test("com datas à escolha, nada é chamado de anterior", () => {
+  const html = render(
+    createElement(PeriodComparison, {
+      current: { range, sums },
+      previous: {
+        range: { from: "2025-12-01", to: "2025-12-26" },
+        sums: { ...sums, expenseCents: 13_600 },
+      },
+      isChosen: true,
+    }),
+  );
+
+  expect(html).toContain("Outras datas: 01/12/2025 a 26/12/2025");
+  expect(html).toContain("Resultado negativo nas outras datas: faltaram");
+  expect(html).not.toMatch(/anterior/i);
+});
+
+test("semanas de dois anos trazem o ano", () => {
+  const html = render(
+    createElement(RevenueByStep, {
+      summary: {
+        ...summary,
+        points: [
+          { ...summary.points[0], at: "2026-12-28" },
+          { ...summary.points[0], at: "2027-01-04" },
+        ],
+      },
+      step: "week",
+    }),
+  );
+
+  expect(table(html)).toMatch(/28\/12\/26[\s\S]*04\/01\/27/);
+});
+
+test("o nome da tabela é dito uma vez, e sem rolagem ela não para o Tab", () => {
+  const html = comparison(sums, sums);
+
+  expect(html).not.toContain('role="region"');
+  expect(html).not.toContain("tabindex");
 });
 
 test("dois períodos zerados viram frase; só despesa já compara", () => {
@@ -163,6 +242,7 @@ test("dois períodos zerados viram frase; só despesa já compara", () => {
   const spent = comparison({ ...nothing, expenseCents: 500 }, nothing);
 
   expect(empty).toContain("Nenhuma venda nem despesa nos dois períodos");
+  expect(empty).toContain("26/12/2026, e 01/11/2026");
   expect(empty).not.toContain("<table");
   expect(spent).toContain("<table");
 });

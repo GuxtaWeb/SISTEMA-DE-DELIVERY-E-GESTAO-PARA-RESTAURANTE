@@ -1,5 +1,6 @@
 import {
   BadgePercent,
+  ChartColumn,
   ClipboardList,
   Clock,
   CreditCard,
@@ -42,6 +43,7 @@ export const navGroups: NavGroup[] = [
         isMain: true,
       },
       { href: "/admin/clientes", label: "Clientes", icon: Users },
+      { href: "/admin/financeiro", label: "Financeiro", icon: ChartColumn },
     ],
   },
   {

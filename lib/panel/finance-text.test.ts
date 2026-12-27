@@ -11,6 +11,18 @@ test("a semana é dita pela segunda-feira, no eixo e na tabela", () => {
   ).toEqual([{ label: "21/12", orders: 1, salesCents: 100 }]);
 });
 
+test("dias de dois anos levam o ano; os de um só, não", () => {
+  const labels = (...days: string[]) =>
+    chartData(
+      days.map((at) => ({ at, orders: 0, salesCents: 0 })),
+      "day",
+    ).map(({ label }) => label);
+
+  expect(labels("2026-12-31", "2027-01-01")).toEqual(["31/12/26", "01/01/27"]);
+  expect(labels("2026-12-30", "2026-12-31")).toEqual(["30/12", "31/12"]);
+  expect(labels()).toEqual([]);
+});
+
 test("porcentagem com uma casa, e o que é pouco não vira zero", () => {
   expect(shareText(1, 3)).toBe("33,3%");
   expect(shareText(1, 1_000_000)).toBe("menos de 0,1%");
