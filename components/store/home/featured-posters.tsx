@@ -57,7 +57,7 @@ function Poster({ product }: { product: Product }) {
         )}
       </div>
       <div className="relative flex flex-col p-6 pt-7 max-[19rem]:px-[5vw]">
-        <h3 className="font-display text-[1.75rem]/[1.1] text-balance wrap-anywhere max-[19rem]:text-[11vw]/[1.1] xl:text-[2.1rem]/[1.08]">
+        <h3 className="font-display text-[1.75rem]/[1.1] text-balance wrap-anywhere max-[19rem]:text-[9.4vw]/[1.1] xl:text-[2.1rem]/[1.08]">
           <Link
             href={`/produto/${slug}`}
             className="after:absolute after:-inset-x-0 after:-top-72 after:bottom-0 after:rounded-[1.75rem]"

@@ -17,7 +17,10 @@ export function CartBar() {
   if (count === 0) return null;
 
   return (
-    <div className="contents [--bar:calc(4.25rem+max(0.75rem,env(safe-area-inset-bottom)))] lg:hidden">
+    <aside
+      aria-label="Carrinho"
+      className="contents [--bar:calc(4.25rem+max(0.75rem,env(safe-area-inset-bottom)))] lg:hidden"
+    >
       {/* O alvo do voo é a moldura parada: o de dentro ainda está subindo. */}
       <div
         data-cart-target
@@ -48,6 +51,6 @@ export function CartBar() {
        * na presa deixaria a barra subir sobre o que está antes.
        */}
       <div className="-mt-(--bar) h-(--bar) bg-[#170b07]" />
-    </div>
+    </aside>
   );
 }
