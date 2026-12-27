@@ -1,5 +1,5 @@
 import type { FinanceSums } from "@/lib/calculations/finance";
-import type { Cents } from "./order";
+import type { Cents, OrderFulfillment, PaymentStatus } from "./order";
 import type { PaymentMethod } from "./restaurant";
 
 export type ExpenseCategory =
@@ -49,4 +49,18 @@ export type ExpenseForm = {
   amountCents: Cents | null;
   spentOn: string;
   description: string;
+};
+
+/** Uma venda nos relatórios. Sem o cliente: o arquivo sai do sistema. */
+export type SoldOrder = {
+  id: string;
+  number: number;
+  completedAt: string;
+  fulfillment: OrderFulfillment;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+  grossCents: Cents;
+  discountCents: Cents;
+  deliveryFeeCents: Cents;
+  totalCents: Cents;
 };

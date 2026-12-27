@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { cardStyle } from "@/components/admin/dashboard/figure-card";
+import { PageLinks } from "@/components/admin/page-links";
 import { buttonVariants } from "@/components/ui/button";
 import wrap from "@/components/ui/wrap.module.css";
 import { formatBRL } from "@/lib/calculations/money";
@@ -70,37 +71,13 @@ export function ExpenseList({
           </li>
         ))}
       </PageList>
-      {pages > 1 && (
-        <nav
-          aria-label="Páginas de despesas"
-          className="flex flex-wrap items-center justify-between gap-2"
-        >
-          <PageLink href={page > 1 ? pageHref(page - 1) : null}>
-            Anterior
-          </PageLink>
-          <span>
-            Página {page} de {pages}
-          </span>
-          <PageLink href={page < pages ? pageHref(page + 1) : null}>
-            Próxima
-          </PageLink>
-        </nav>
-      )}
+      <PageLinks
+        label="Páginas de despesas"
+        page={page}
+        pages={pages}
+        pageHref={pageHref}
+      />
     </div>
-  );
-}
-
-/** Sem endereço, é a ponta da lista. */
-function PageLink({ href, children }: { href: string | null; children: string }) {
-  const style = buttonVariants({ variant: "outline", size: "lg", className: wrap.button });
-  return href ? (
-    <Link href={href} className={style}>
-      {children}
-    </Link>
-  ) : (
-    <span aria-hidden="true" className={`${style} opacity-50`}>
-      {children}
-    </span>
   );
 }
 
