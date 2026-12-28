@@ -29,7 +29,7 @@ test("os hambúrgueres trocam pela aba e pela seta, e levam ao cardápio", async
   await tab(opening, "Bacon").click();
   await expectCurrent(opening, "Bacon");
   await opening.getByRole("button", { name: "Próximo hambúrguer" }).click();
-  await expectCurrent(opening, "Horta");
+  await expectCurrent(opening, "Black");
   // Os outros três não ficam para trás, nem para quem ouve a página.
   await expect(opening.getByRole("img")).toHaveCount(1);
   expect(await clashes(opening)).toEqual([]);

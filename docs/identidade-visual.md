@@ -95,7 +95,8 @@ Enquanto elas não chegam, a loja usa pratos e ingredientes em 3D feitos para es
 **Abertura, quatro hambúrgueres**
 
 - As imagens ficam em `public/images/opening`; nomes, descrições e posições, em `lib/opening/acts.ts`. Um teste confere se cada arquivo existe e tem o tamanho declarado.
-- As de hoje são desenhos em 3D, com a luz do fogo e o contraste postos depois, e os nomes Duplo, Bacon, Horta e Combo são exemplos. A página avisa "Imagens ilustrativas". Antes de abrir a loja, elas dão lugar às fotos e aos nomes do que o restaurante vende.
+- As de hoje são fotos de banco de imagens, recortadas e com a luz do fogo posta depois. Não retratam a comida do restaurante, e os nomes Duplo, Bacon, Black e Combo são exemplos. A página avisa "Imagens ilustrativas". Antes de abrir a loja, elas dão lugar às fotos e aos nomes do que o restaurante vende.
+- As fotos vêm da Unsplash, com a [licença gratuita](https://unsplash.com/license) deles, que permite uso comercial: Duplo, de [Eiliv Aceron](https://unsplash.com/photos/pu6b4yIlQF4); Bacon e Black, de David Foodphototasty ([Bacon](https://unsplash.com/photos/E94j3rMcxlw), [Black](https://unsplash.com/photos/X92WLoaQ1_o)); Combo, de [sk](https://unsplash.com/photos/uVPV_nV17Tw); ingredientes soltos, de [Pablo Merchán Montes](https://unsplash.com/photos/hyIE90CN6b0).
 - Cada hambúrguer tem dois arquivos na mesma moldura: o recorte e a luz que o fogo joga nele. O segundo treme junto com as chamas.
 - Os pedaços soltos seguem as regras dos ingredientes. Dois deles ficam grandes e fora de foco nos cantos, como em uma lente.
 
