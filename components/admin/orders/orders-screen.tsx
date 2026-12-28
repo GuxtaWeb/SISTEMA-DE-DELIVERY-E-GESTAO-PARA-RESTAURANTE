@@ -284,7 +284,8 @@ function Orders() {
                         isSaving={savingSelected === "cancelled"}
                         isBusy={savingSelected !== null}
                         afterRef={titleRef}
-                        onConfirm={() => move(selected, "cancelled")}
+                        // Já respondeu à pergunta: não é um toque duplo.
+                        onConfirm={() => void source.move(selected, "cancelled")}
                       />
                     )
                   }

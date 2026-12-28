@@ -11,6 +11,7 @@ import {
   sendButton,
   sql,
   test,
+  untilReady,
 } from "./support";
 
 const cents = (text: string) => Number(text.replace(/\D/g, ""));
@@ -36,8 +37,11 @@ async function readFinance(page: Page) {
 
 /** Aperta a ação do pedido aberto; o painel ignora toques logo após uma mudança. */
 async function act(panel: Page, name: string) {
+  const button = panel.getByRole("button", { name, exact: true });
+  // Conta a partir da tela pronta: numa máquina lenta, ela demora mais que a espera.
+  await untilReady(button);
   await panel.waitForTimeout(700);
-  await panel.getByRole("button", { name, exact: true }).click();
+  await button.click();
 }
 
 test("do cadastro do produto ao financeiro", async ({ page, browser }) => {
