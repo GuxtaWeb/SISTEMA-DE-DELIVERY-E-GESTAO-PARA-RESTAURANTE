@@ -175,6 +175,8 @@ Se um produto do combo estiver escondido ou esgotado, o combo inteiro aparece co
 
 São os destaques grandes do alto da página inicial. Cada um se chama slide.
 
+Enquanto nenhum slide aparece na loja, a página inicial abre com quatro hambúrgueres no meio do fogo e o botão "Ver o cardápio". São imagens de exemplo, que não mudam pelo painel. Com o primeiro slide no ar, o banner toma o lugar deles.
+
 1. Toque em "Ver o banner" e em "Novo slide".
 2. Em "Para onde leva", escolha "Um produto ou combo" ou "Uma categoria". Escreva o "Texto do botão".
 3. Preencha "Etiqueta", "Título" e "Descrição", todos obrigatórios. O título tem até 16 letras por linha.

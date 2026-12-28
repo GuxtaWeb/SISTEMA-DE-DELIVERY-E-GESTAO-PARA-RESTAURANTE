@@ -10,12 +10,11 @@ import { FeaturedPosters } from "@/components/store/home/featured-posters";
 import { OffersBand } from "@/components/store/home/offers-band";
 import { QuickFacts } from "@/components/store/home/quick-facts";
 import { VisitInfo } from "@/components/store/home/visit-info";
-import { INVITE, NO_MENU } from "@/components/store/menu/menu-topics";
+import { NO_MENU } from "@/components/store/menu/menu-topics";
+import { Opening } from "@/components/store/opening/opening";
 import { PaperEdge } from "@/components/store/paper-edge";
 import { SiteFooter } from "@/components/store/site-footer";
-import { StageMessage } from "@/components/store/stage-message";
 import { buttonVariants } from "@/components/ui/button";
-import { nameLines } from "@/lib/brand/name-lines";
 import { viewPrice } from "@/lib/catalog/price-view";
 import { getCatalog } from "@/services/catalog";
 import { getRestaurant } from "@/services/restaurant";
@@ -37,10 +36,7 @@ export default async function HomePage() {
   return (
     <>
       <main>
-        {/* Sem banner, o título do aviso já é o h1 da página. */}
-        {slides.length > 0 && (
-          <h1 className="sr-only">{restaurant.name}: cardápio, pedidos e entrega</h1>
-        )}
+        <h1 className="sr-only">{restaurant.name}: cardápio, pedidos e entrega</h1>
         {/* Por cima da barra do carrinho, que taparia os botões daqui. */}
         <div data-above-bars className="relative z-45">
           {slides.length > 0 ? (
@@ -52,21 +48,18 @@ export default async function HomePage() {
               header={<StoreHeader />}
             />
           ) : (
-            <StageMessage
-              scene="brasa"
-              title={nameLines(restaurant.name, { fits: 9 })}
-              text={hasMenu ? INVITE : NO_MENU}
-              action={
-                hasMenu && (
-                  <Link
-                    href="/cardapio"
-                    className={buttonVariants({ variant: "scene", size: "lg" })}
-                  >
-                    Ver o cardápio
-                  </Link>
-                )
-              }
-            />
+            <Opening header={<StoreHeader />}>
+              {hasMenu ? (
+                <Link
+                  href="/cardapio"
+                  className={buttonVariants({ variant: "scene", size: "lg" })}
+                >
+                  Ver o cardápio
+                </Link>
+              ) : (
+                <p>{NO_MENU}</p>
+              )}
+            </Opening>
           )}
           <PaperEdge side="top" className="text-background" />
         </div>

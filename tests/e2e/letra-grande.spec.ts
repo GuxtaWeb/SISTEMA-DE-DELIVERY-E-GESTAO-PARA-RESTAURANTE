@@ -1,6 +1,6 @@
 // As telas com a letra do navegador em dobro, no celular.
 import type { Page } from "@playwright/test";
-import { boxOf, checkProduct, overlaps } from "./medidas";
+import { boxOf, checkProduct, clashes, overlaps } from "./medidas";
 import {
   addToCart,
   createProduct,
@@ -66,6 +66,14 @@ test("o link de voltar não fica por cima da foto do produto", async ({ page, br
   // No WebKit só a letra da página cresce, e as media queries em `rem` que
   // desmontam as linhas não ligam: a largura não vale como medida.
   checkProduct(await enlarge(page), { checkWidth: browserName !== "webkit" }));
+
+test("as abas e o convite da abertura não se embolam", async ({ page, opening }) => {
+  await enlarge(page);
+  await page.goto("/");
+  await expect(opening.getByRole("link", { name: "Ver o cardápio" })).toBeVisible();
+  expect(await clashes(opening)).toEqual([]);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
 
 test("a comanda do checkout cabe na tela", async ({ page, browser }) => {
   const product = await createProduct(await openPanel(browser));

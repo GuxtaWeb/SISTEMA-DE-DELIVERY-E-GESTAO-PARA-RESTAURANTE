@@ -38,3 +38,33 @@ export async function checkProduct(page: Page, { checkWidth = true } = {}) {
   expect(overlaps(text, await boxOf(media))).toBe(false);
   if (checkWidth) expect(await overflow(page)).toBeLessThanOrEqual(0);
 }
+
+/** Na abertura, os textos e botões que ficam um por cima do outro. O cabeçalho é uma peça só. */
+export const clashes = (opening: Locator) =>
+  opening.evaluate((root) => {
+    const found: { name: string; box: DOMRect }[] = [];
+    const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const text = texts.currentNode;
+      // O nome atrás do hambúrguer é para ficar encoberto mesmo.
+      if (!text.textContent?.trim() || text.parentElement?.closest("[data-act], header")) continue;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      found.push({ name: text.textContent, box: range.getBoundingClientRect() });
+    }
+    for (const part of root.querySelectorAll("header, button[aria-label]")) {
+      if (part.parentElement?.closest("header")) continue;
+      if (!part.checkVisibility({ visibilityProperty: true })) continue;
+      found.push({ name: part.ariaLabel ?? part.tagName, box: part.getBoundingClientRect() });
+    }
+    return found.flatMap((a, order) =>
+      found
+        .slice(order + 1)
+        .filter(
+          (b) =>
+            Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left) > 1 &&
+            Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) > 1,
+        )
+        .map((b) => `${a.name} × ${b.name}`),
+    );
+  });

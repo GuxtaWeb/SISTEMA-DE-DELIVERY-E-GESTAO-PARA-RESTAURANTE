@@ -1,0 +1,622 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  container: stage / size;
+  background: #050302;
+  color: var(--scene-ink);
+  touch-action: pan-y pinch-zoom;
+}
+
+/*
+ * Quem mede tudo. Em cima ficam o cabeçalho e as abas; embaixo, o convite; o
+ * que sobra é da cena. `--u` é a unidade das posições de lib/opening/acts.ts.
+ */
+.set {
+  --top: calc(var(--header) + 3.25rem);
+  --bottom: 5.75rem;
+  --free: calc(100cqh - var(--top) - var(--bottom));
+  --mid: calc(var(--top) + var(--free) / 2);
+  --u: min(100cqw / 1440, var(--free) / 676);
+  position: absolute;
+  inset: 0;
+}
+
+.plane,
+.window,
+.layer,
+.fire,
+.lens,
+.backdrop,
+.beams {
+  position: absolute;
+  inset: 0;
+}
+
+.plane,
+.fire,
+.lens,
+.embers {
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- Os atos */
+
+.plane {
+  isolation: isolate;
+}
+
+.window {
+  overflow: clip;
+}
+
+.window[data-state="away"] {
+  visibility: hidden;
+}
+
+.window:not([data-state="away"]),
+.window:not([data-state="away"]) .layer {
+  will-change: transform;
+}
+
+.placed {
+  position: absolute;
+  left: calc(50% + var(--wide-x) * var(--u));
+  top: calc(var(--mid) + var(--wide-y) * var(--u));
+  width: calc(var(--wide-width) * var(--u));
+  translate: -50% -50%;
+}
+
+.placed img,
+.corner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* Contraluz na cor da cena, fundo quase preto. */
+.backdrop {
+  background:
+    radial-gradient(
+      ellipse 74% 78% at 50% 48%,
+      transparent 55%,
+      rgb(0 0 0 / 0.62) 100%
+    ),
+    radial-gradient(
+      ellipse 27cqw 36cqh at 50% 56%,
+      color-mix(in oklab, var(--scene-glow) 62%, transparent),
+      color-mix(in oklab, var(--scene-glow) 20%, transparent) 52%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 58cqw 66cqh at 50% 52%,
+      color-mix(in oklab, var(--scene-backdrop) 78%, transparent),
+      color-mix(in oklab, var(--scene-backdrop) 26%, transparent) 55%,
+      transparent 100%
+    ),
+    color-mix(in oklab, var(--scene-stage) 34%, #020101);
+}
+
+/* Refletores no alto, à esquerda: a mesma luz que bate nas imagens. */
+.beams {
+  background: conic-gradient(
+    from 112deg at 14% -14%,
+    transparent 0deg,
+    rgb(255 220 176 / 0.13) 7deg,
+    rgb(255 220 176 / 0.03) 14deg,
+    rgb(255 220 176 / 0.1) 22deg,
+    rgb(255 220 176 / 0.02) 31deg,
+    rgb(255 220 176 / 0.06) 39deg,
+    transparent 52deg
+  );
+  mask-image: linear-gradient(to bottom, #000 8%, transparent 82%);
+}
+
+.word {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--mid) - 191 * var(--u));
+  translate: -50% -50%;
+  font-family: var(--font-dela);
+  font-size: min(370 * var(--u), 1400 * var(--u) / var(--em));
+  line-height: 1;
+  white-space: nowrap;
+  /* Creme em cima, e o clarão do fogo subindo pelas letras. */
+  background: linear-gradient(
+    to bottom,
+    var(--scene-ink) 30%,
+    #ffd7a3 48%,
+    #ff9a3f 70%,
+    #ee5a12 92%
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* O chão embaixo do hambúrguer: sombra de contato e o fogo refletido. */
+.shadow::before,
+.shadow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50% 50%;
+}
+
+.shadow::before {
+  bottom: 4%;
+  width: 170%;
+  aspect-ratio: 6;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 122 34 / 0.5),
+    transparent
+  );
+}
+
+.shadow::after {
+  bottom: 5%;
+  width: 112%;
+  aspect-ratio: 9;
+  background: radial-gradient(
+    closest-side,
+    rgb(0 0 0 / 0.92) 30%,
+    transparent
+  );
+}
+
+.firelight {
+  position: absolute;
+  inset: 0;
+  animation: flicker 1.9s infinite alternate;
+}
+
+.floating {
+  animation: bob var(--pace) var(--phase) ease-in-out infinite alternate;
+}
+
+.corner {
+  position: absolute;
+  width: calc(255 * var(--u));
+}
+
+.corner[data-corner="bottom-left"] {
+  left: calc(-26 * var(--u));
+  top: calc(var(--mid) + 268 * var(--u));
+  translate: 0 -50%;
+}
+
+.corner[data-corner="top-right"] {
+  width: calc(205 * var(--u));
+  right: calc(-52 * var(--u));
+  top: calc(var(--mid) - 232 * var(--u));
+  translate: 0 -50%;
+}
+
+/* ----------------------------------------------------------------- O fogo */
+
+/* O clarão sem placa de vídeo; com o fogo aceso, vira só a luz dele. */
+.embers {
+  --heat: 1;
+  position: absolute;
+  inset: auto 0 0;
+  height: 70%;
+  background:
+    radial-gradient(
+      ellipse 62% 78% at 50% 104%,
+      rgb(255 118 26 / calc(0.62 * var(--heat))),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 34% 62% at 12% 108%,
+      rgb(255 92 12 / calc(0.55 * var(--heat))),
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 34% 62% at 88% 108%,
+      rgb(255 92 12 / calc(0.55 * var(--heat))),
+      transparent 100%
+    );
+  animation: flicker 2.3s infinite alternate;
+}
+
+.stage[data-lit] .embers {
+  --heat: 0.5;
+}
+
+.fire {
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+
+.fire canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage[data-lit] .fire {
+  opacity: 1;
+}
+
+/* Sombra para o cabeçalho se ler e granulado de filme. */
+.lens {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .07 -.018'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E")
+      0 0 / 220px,
+    linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.62),
+      transparent calc(var(--top) + 1rem)
+    );
+}
+
+/* ------------------------------------------------------------ Os controles */
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.tabs {
+  position: absolute;
+  top: var(--header);
+  left: 50%;
+  width: min(33rem, 100% - 1.25rem);
+  translate: -50%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) 3rem;
+}
+
+.tab {
+  min-height: 3rem;
+  cursor: pointer;
+  font-weight: 600;
+  opacity: 0.68;
+  transition: opacity 240ms;
+}
+
+.tab:hover,
+.tab[aria-current] {
+  opacity: 1;
+}
+
+.pause {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* O pavio: desliza até a aba da vez e queima até a próxima. */
+.wick {
+  position: absolute;
+  bottom: 0.375rem;
+  left: 0;
+  width: calc((100% - 3rem) / 4);
+  height: 2px;
+  padding-inline: 1.25rem;
+  transform: translateX(calc(var(--index) * 100%));
+  transition: transform 600ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.wick::before,
+.burnt {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.wick::before {
+  content: "";
+  background: color-mix(in oklab, currentColor 32%, transparent);
+}
+
+.burnt {
+  margin-top: -2px;
+  background: linear-gradient(to right, #ff7a1f, #ffc66b);
+  transform-origin: left;
+}
+
+.burnt[data-timed] {
+  animation: burn 5s linear both paused;
+}
+
+.burnt[data-timed="running"] {
+  animation-play-state: running;
+}
+
+.arrow {
+  position: absolute;
+  bottom: 2rem;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1.5px solid color-mix(in oklab, currentColor 42%, transparent);
+  border-radius: 50%;
+  background: rgb(8 4 2 / 0.5);
+  cursor: pointer;
+  transition:
+    background-color 240ms,
+    scale 120ms;
+}
+
+.arrow[data-side="left"] {
+  left: clamp(0.75rem, 2.5cqw, 2.25rem);
+}
+
+.arrow[data-side="right"] {
+  right: clamp(0.75rem, 2.5cqw, 2.25rem);
+}
+
+.arrow:hover {
+  background: rgb(8 4 2 / 0.78);
+}
+
+.arrow:active {
+  scale: 0.92;
+}
+
+.invite {
+  position: absolute;
+  bottom: 1.125rem;
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  text-align: center;
+}
+
+/* O fundo escuro garante a leitura mesmo com a chama clara por trás. */
+.invite p {
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  background: rgb(8 4 2 / 0.62);
+}
+
+.note {
+  font-size: 0.6875rem;
+  line-height: 1.2;
+}
+
+/* ------------------------------------------------------------ O palco em pé */
+
+@container stage (width <= 820px) or (orientation: portrait) {
+  .set {
+    --u: min(100cqw / 640, var(--free) / 600);
+  }
+
+  .word {
+    top: calc(var(--mid) - 264 * var(--u));
+    font-size: min(290 * var(--u), 92cqw / var(--em));
+  }
+
+  .placed {
+    left: calc(50% + var(--tall-x) * var(--u));
+    top: calc(var(--mid) + var(--tall-y) * var(--u));
+    width: calc(var(--tall-width) * var(--u));
+  }
+
+  .placed[data-wide-only] {
+    display: none;
+  }
+
+  .corner[data-corner="bottom-left"] {
+    width: calc(210 * var(--u));
+    left: calc(-84 * var(--u));
+    top: calc(var(--mid) + 344 * var(--u));
+  }
+
+  .corner[data-corner="top-right"] {
+    width: calc(180 * var(--u));
+    right: calc(-88 * var(--u));
+    top: calc(var(--mid) - 372 * var(--u));
+  }
+
+  .floating {
+    --wide-turn: var(--tall-turn);
+  }
+
+  .backdrop {
+    background:
+      radial-gradient(
+        ellipse 56cqw 30cqh at 50% 56%,
+        color-mix(in oklab, var(--scene-glow) 62%, transparent),
+        color-mix(in oklab, var(--scene-glow) 20%, transparent) 52%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 110cqw 58cqh at 50% 52%,
+        color-mix(in oklab, var(--scene-backdrop) 78%, transparent),
+        color-mix(in oklab, var(--scene-backdrop) 26%, transparent) 55%,
+        transparent 100%
+      ),
+      color-mix(in oklab, var(--scene-stage) 34%, #020101);
+  }
+}
+
+/*
+ * Com a letra em dobro no celular: as abas vão para duas fileiras, e as setas
+ * sobem para não tapar o convite. Sem o pavio, a troca também espera a pessoa.
+ */
+@container stage (width < 19rem) {
+  .set {
+    --top: calc(var(--header) + 6.25rem);
+  }
+
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 3rem;
+  }
+
+  .tab[aria-current] {
+    text-decoration: underline 2px #ff7a1f;
+    text-underline-offset: 0.4em;
+  }
+
+  .pause {
+    grid-area: 1 / 3;
+  }
+
+  .wick {
+    display: none;
+  }
+
+  .arrow {
+    bottom: calc(var(--bottom) + 0.5rem);
+  }
+}
+
+/* --------------------------------------------------------------- Movimento */
+
+/* A troca simples: sem a cortina, o ato que sai se apaga por cima. */
+.stage[data-motion="simple"] .window[data-state="leaving"] {
+  animation: fade 220ms linear forwards;
+}
+
+.stage[data-motion="simple"] .window[data-state="active"] {
+  z-index: -1;
+}
+
+/* Primeira cena: as camadas chegam das mesmas distâncias da troca. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-intro] .window[data-act="0"] [data-depth] {
+    animation: arrive 900ms cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+  }
+
+  .stage[data-intro] :is(.tabs, .invite) {
+    animation: rise 1s 250ms cubic-bezier(0.22, 0.8, 0.3, 1) backwards;
+  }
+}
+
+.stage [data-depth="word"] {
+  --from: 40cqw;
+}
+
+.stage [data-depth="shadow"] {
+  --from: 30cqw;
+}
+
+.stage [data-depth="burger"] {
+  --from: 15cqw;
+}
+
+.stage [data-depth="pieces"] {
+  --from: 55cqw;
+}
+
+.stage [data-depth="corners"] {
+  --from: 75cqw;
+}
+
+.stage[data-still] :is(.floating, .firelight, .embers) {
+  animation-play-state: paused;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes burn {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(calc(-7 * var(--u)))
+      rotate(calc(var(--wide-turn) - 3deg));
+  }
+
+  to {
+    transform: translateY(calc(7 * var(--u)))
+      rotate(calc(var(--wide-turn) + 3deg));
+  }
+}
+
+/* Chama não pisca em compasso: os degraus são desiguais de propósito. */
+@keyframes flicker {
+  0% {
+    opacity: 0.72;
+  }
+
+  17% {
+    opacity: 0.95;
+  }
+
+  31% {
+    opacity: 0.8;
+  }
+
+  52% {
+    opacity: 1;
+  }
+
+  68% {
+    opacity: 0.77;
+  }
+
+  84% {
+    opacity: 0.93;
+  }
+
+  100% {
+    opacity: 0.84;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage :is(.floating, .firelight, .embers) {
+    animation: none;
+  }
+
+  .floating {
+    transform: rotate(var(--wide-turn));
+  }
+
+  .wick {
+    transition: none;
+  }
+}
+
+/* Alto contraste: fica o hambúrguer e o nome, sem luz por cima do texto. */
+@media (forced-colors: active) {
+  .fire,
+  .embers,
+  .beams,
+  .lens {
+    display: none;
+  }
+
+  .word {
+    background: none;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (scripting: none) {
+  .tabs,
+  .arrow {
+    display: none;
+  }
+}

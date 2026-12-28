@@ -75,7 +75,7 @@ app/
   painel-exemplo/     o painel com dados inventados, idem          4
 components/
   brand/              símbolo, logotipo, tacho                     1
-  animations/         fundo de cena, explosão do banner, voo       1 → 2
+  animations/         fundo de cena, explosão do banner, voo, cortina  1 → 7
   store/              uma pasta por parte da loja                  1 → 2
   ui/                 base do shadcn/ui e campos de formulário     1 → 2
   admin/              entrada e telas do painel                    3 a 6
@@ -85,6 +85,7 @@ lib/
   calculations/       dinheiro, totais, horário, entrega           1 → 6
   scenes/             paletas das cenas                            1
   showcase/           fila de cliques e vagas do banner            2
+  opening/            abertura sem banner: atos, cortina e fogo    7
   catalog/            busca, filtro, preço e escolha de opções     2
   cart/               regras do carrinho e gravação no aparelho    2
   checkout/           troco, endereço e o que impede de finalizar  2
@@ -340,22 +341,22 @@ Orçamento e medida do fim da Fase 2, na versão de produção, com celular simu
 
 | Medida | Limite | Medido |
 | --- | --- | --- |
-| Maior elemento visível (LCP) | 2,5 s | 1,7 a 2,2 s no início; 0,8 a 1,5 s nas outras páginas |
+| Maior elemento visível (LCP) | 2,5 s | 1,7 a 2,2 s no início com banner; sem banner, 2,1 s o hambúrguer e 2,5 s a luz do fogo; 0,8 a 1,5 s nas outras páginas |
 | Resposta ao toque (INP) | 200 ms | Até 200 ms; só a primeira troca do banner passa, com 220 a 290 ms |
 | Salto de layout (CLS) | 0,1 | 0; no checkout aberto direto com a loja fechada, 0,09, quando o aviso entra |
-| JavaScript inicial da página de início | 180 KB comprimido | 170 KB |
+| JavaScript inicial da página de início | 180 KB comprimido | 188 KB (170 KB no fim da Fase 2): acima do limite |
 | Ingredientes animados ao mesmo tempo | 12 no computador, 7 no celular | O mesmo |
 
 Na primeira troca do banner, o botão já cede ao dedo antes de a cena andar. As seguintes ficam entre 120 e 160 ms.
 
 Para medir com o navegador sem janela, abra-o maior que a tela simulada (`--window-size`). O que fica fora da janela não conta como desenhado, e um toque na barra de baixo parece levar segundos.
 
-O limite de JavaScript é o da página inicial, por onde quase todos entram. Carrinho (223 KB) e checkout (216 KB) passam dele de propósito: trazem a animação da lista, o formulário e a validação.
+O limite de JavaScript é o da página inicial, por onde quase todos entram. Ela mesma passou dele nas fases seguintes (185 KB), e a abertura sem banner somou 3 KB: falta emagrecer. Carrinho (223 KB) e checkout (216 KB) passam de propósito: trazem a animação da lista, o formulário e a validação.
 
 Regras que garantem isso:
 
 - Animar só `transform` e `opacity`.
-- O primeiro slide vem pronto do servidor, e os vizinhos carregam depois. Dos 170 KB, 128 são do Next.js e do React; por isso GSAP e gaveta do carrinho só carregam depois da primeira pintura.
+- O primeiro slide vem pronto do servidor, e os vizinhos carregam depois. Dos 188 KB, uns 128 são do Next.js e do React; por isso GSAP, gaveta do carrinho e fogo da abertura só carregam depois da primeira pintura.
 - A cena para quando sai da tela ou a aba fica oculta. Com movimento reduzido, a troca é direta.
 - Nada de `html:has(...)` no CSS: ele refaz o estilo da página inteira a cada elemento que entra ou sai. Somava 0,8 s de trabalho na abertura do início, no celular simulado.
 

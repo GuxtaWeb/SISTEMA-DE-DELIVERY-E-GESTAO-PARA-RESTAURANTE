@@ -38,13 +38,14 @@ test("com slides, o banner e o título escondido", async () => {
   expect(html).toContain("banner");
 });
 
-test("sem slides, o palco de aviso com o único h1", async () => {
+test("sem slides, a abertura com o convite ao cardápio", async () => {
   vi.mocked(getShowcase).mockResolvedValue([]);
   const html = renderToString(await HomePage());
 
   expect(countH1(html)).toBe(1);
-  expect(html).not.toContain("cardápio, pedidos e entrega</h1>");
-  expect(html).toContain("Escolha, monte do seu jeito e peça.");
+  expect(html).toContain("cardápio, pedidos e entrega</h1>");
+  expect(html).toContain('aria-label="Destaques da casa"');
+  expect(html).toContain("Imagens ilustrativas");
   expect(html).toMatch(/<a[^>]*href="\/cardapio"[^>]*>Ver o cardápio<\/a>/);
   expect(html).toContain("data-above-bars");
 });
