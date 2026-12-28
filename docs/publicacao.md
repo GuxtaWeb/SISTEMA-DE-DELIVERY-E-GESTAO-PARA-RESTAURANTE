@@ -259,6 +259,7 @@ Com o banco ligado, nome, descrição, logotipo, fotos, banner, cardápio, ender
 | Símbolo do tacho na aba do navegador, nos favoritos e na tela inicial do celular | Loja e painel | `app/favicon.ico`, `app/icon.svg` e `app/apple-icon.png` |
 | Símbolo do tacho ao lado do nome, enquanto não há logotipo | Loja e painel | `components/brand/brand-mark.tsx`. Com logotipo no painel, some da marca |
 | Tacho ilustrado nas categorias, na sacola vazia, nas páginas de erro, enquanto a tela carrega e nos produtos e slides sem foto | Loja e painel | `components/brand/copper-pot.tsx` e `components/store/home/category-pots.tsx` |
+| Os quatro hambúrgueres de exemplo, com os nomes Duplo, Bacon, Black e Combo | Página inicial, só enquanto não há banner | Com um banner no painel, somem. As imagens e os nomes: `public/images/opening` e `lib/opening/acts.ts` |
 | Imagem de compartilhamento sem foto: o tacho com a marca embaixo | WhatsApp e redes | `lib/share-image/share-image.ts` |
 | Descrição dessa imagem para leitor de tela, que diz "Um tacho de cobre e o nome do restaurante" mesmo com logotipo | WhatsApp e redes | `app/(store)/opengraph-image.ts` |
 | Nome "Tacho" e "A loja está em preparo", só se o nome ou a descrição estiver vazio no painel, ou se o painel não alcançar o banco | Loja e painel | `config/brand.ts` |

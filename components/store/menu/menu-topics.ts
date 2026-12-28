@@ -19,7 +19,7 @@ export type MenuTopics = {
   categories: MenuTopic[];
 };
 
-export const INVITE = "Escolha, monte do seu jeito e peça.";
+const INVITE = "Escolha, monte do seu jeito e peça.";
 
 /** Loja aberta ao público antes de ter um produto. */
 export const NO_MENU = "O cardápio ainda está sendo montado. Volte daqui a pouco.";

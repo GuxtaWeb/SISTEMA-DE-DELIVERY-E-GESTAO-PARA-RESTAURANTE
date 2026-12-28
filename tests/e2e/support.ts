@@ -238,6 +238,30 @@ export function insertOrder({
 export const orderRow = (page: Page, id: string) =>
   page.locator(`[data-order="${id}"]:visible`);
 
+/**
+ * O último vai pelo painel: é salvar nele que renova a página inicial, já pronta. Os
+ * outros, pelo banco.
+ */
+async function showSlides(browser: Browser, [last, ...others]: string[], isActive: boolean) {
+  const list = others.map((id) => `'${id}'`).join(", ");
+  if (list) sql(`update public.featured_slides set is_active = ${isActive} where id in (${list});`);
+  const panel = await openPanel(browser);
+  await panel.goto("/admin/promocoes/banner");
+  const toggle = panel
+    .getByRole("group")
+    .filter({ has: panel.locator(`a[href$="${last}"]`) })
+    .getByRole("switch")
+    .filter({ visible: true });
+  await untilReady(toggle);
+  const answer = panel.waitForResponse((response) => response.request().method() === "POST");
+  await toggle.click();
+  await (await answer).finished();
+  expect(sql(`select is_active from public.featured_slides where id = '${last}';`)).toBe(
+    isActive ? "t" : "f",
+  );
+  await panel.context().close();
+}
+
 /** Quanto a página passa da largura da tela. */
 export const overflow = (page: Page) =>
   page.evaluate(
@@ -246,7 +270,7 @@ export const overflow = (page: Page) =>
       document.documentElement.clientWidth,
   );
 
-export const test = base.extend<{ ip: string; tidy: void }>({
+export const test = base.extend<{ ip: string; tidy: void; opening: Locator }>({
   // Cada teste com o seu: os limites de tentativas contam por endereço.
   ip: async ({}, provide) => {
     await provide(`10.77.${randomInt(256)}.${randomInt(1, 255)}`);
@@ -261,4 +285,16 @@ export const test = base.extend<{ ip: string; tidy: void }>({
     },
     { auto: true },
   ],
+  // Só para quem pede: a loja fica sem banner, e a página inicial mostra a abertura.
+  opening: async ({ page, browser }, provide) => {
+    const slides = sql("select id from public.featured_slides where is_active;").split("\n");
+    try {
+      await showSlides(browser, slides, false);
+      await provide(
+        page.getByRole("region", { name: "Destaques da casa" }).filter({ visible: true }),
+      );
+    } finally {
+      await showSlides(browser, slides, true);
+    }
+  },
 });

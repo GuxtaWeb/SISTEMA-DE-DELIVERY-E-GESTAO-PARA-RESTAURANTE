@@ -10,6 +10,8 @@ Um tacho de cobre fica sempre no mesmo lugar. O que muda é o que está dentro d
 
 Isso resolve o pedido de "cores dinâmicas de acordo com o produto" com um motivo, e não com um gradiente sorteado.
 
+A exceção é a **abertura**, que recebe quem chega à página inicial enquanto não há banner. Nela não há tacho: um hambúrguer por vez fica no meio do fogo, com luz de cinema. As cores continuam sendo as das cenas. O movimento está no [roteiro da cortina de fogo](#roteiro-da-cortina-de-fogo).
+
 ### O que veio da referência e o que é nosso
 
 | Da referência | Nosso |
@@ -90,6 +92,14 @@ Enquanto elas não chegam, a loja usa pratos e ingredientes em 3D feitos para es
 - Em ordem de importância: o celular mostra os cinco primeiros, o computador mostra seis.
 - Misture tamanhos: dois grandes, três médios, dois pequenos. Para uma costela: ramo de alecrim, dente de alho, pimenta, cristal de sal, lasca de lenha.
 
+**Abertura, quatro hambúrgueres**
+
+- As imagens ficam em `public/images/opening`; nomes, descrições e posições, em `lib/opening/acts.ts`. Um teste confere se cada arquivo existe e tem o tamanho declarado.
+- As de hoje são fotos de banco de imagens, recortadas e com a luz do fogo posta depois. Não retratam a comida do restaurante, e os nomes Duplo, Bacon, Black e Combo são exemplos. A página avisa "Imagens ilustrativas". Antes de abrir a loja, elas dão lugar às fotos e aos nomes do que o restaurante vende.
+- As fotos vêm da Unsplash, com a [licença gratuita](https://unsplash.com/license) deles, que permite uso comercial: Duplo, de [Eiliv Aceron](https://unsplash.com/photos/pu6b4yIlQF4); Bacon e Black, de David Foodphototasty ([Bacon](https://unsplash.com/photos/E94j3rMcxlw), [Black](https://unsplash.com/photos/X92WLoaQ1_o)); Combo, de [sk](https://unsplash.com/photos/uVPV_nV17Tw); ingredientes soltos, de [Pablo Merchán Montes](https://unsplash.com/photos/hyIE90CN6b0).
+- Cada hambúrguer tem dois arquivos na mesma moldura: o recorte e a luz que o fogo joga nele. O segundo treme junto com as chamas.
+- Os pedaços soltos seguem as regras dos ingredientes. Dois deles ficam grandes e fora de foco nos cantos, como em uma lente.
+
 **Card do cardápio**
 
 - Quadrada, 1200 px, mesmo ângulo e mesma luz. Aqui pode ter fundo.
@@ -109,6 +119,7 @@ Nada se move sem motivo:
 | **Gaveta** | 360 ms | Carrinho, busca, detalhe |
 | **Viagem** | 520 ms | O prato vai do card para a página dele e volta |
 | **Salto** | 820 ms | O prato pula do card para a sacola do carrinho |
+| **Cortina** | 0,97 s | Abertura, uma vez por gesto |
 | **Cena** | 1,7 s | Banner, uma vez por gesto |
 
 ### Roteiro da troca de cena
@@ -138,6 +149,25 @@ Nada se move sem motivo:
 - Com "reduzir movimento" ligado no aparelho, a cena troca em 200 ms, sem explosão, sem flutuação e sem troca automática.
 
 Os tempos ficam em dois arquivos: `components/animations/swap-scene.ts` e, para clarão, migalhas e fundo, `components/store/banner/banner.module.css`.
+
+### Roteiro da cortina de fogo
+
+```text
+0,00 s   uma linha de fogo acende na beirada do palco e hesita ali
+0,00     quem sai começa a ser arrastado para o mesmo lado
+0,40     só um décimo do palco foi descoberto
+0,53     a cortina varre quase tudo de uma vez, soltando fagulhas
+0,60     o próximo hambúrguer já está à mostra; nome, sombra, pedaços soltos e
+         cantos vêm cada um de uma distância, e daí nasce a profundidade
+0,97     tudo no lugar; as labaredas do chão se acalmam
+```
+
+- A troca automática é a cada 5 segundos, e o pavio aceso embaixo da aba mostra quanto falta. Ela para com o botão de pausa, com o mouse ou o foco no convite e quando a abertura sai da tela.
+- Abas, setas, arrastar com o dedo ou o mouse, teclado e troca automática usam a mesma cortina. Um segundo toque durante a troca entra em fila e a apressa.
+- O fogo é desenhado na hora pela placa de vídeo. Se o aparelho não puder, ficam as brasas paradas, e a cortina funciona sem chamas.
+- Com "reduzir movimento" ligado no aparelho, o fogo vira uma imagem parada e o hambúrguer troca de uma vez, sem cortina e sem troca automática.
+
+Os tempos ficam em `lib/opening/swap.ts`; as chamas, em `lib/opening/fire-shaders.ts`; a luz e o contraste do palco, em `components/store/opening/opening.module.css`.
 
 ### Na página do produto
 
